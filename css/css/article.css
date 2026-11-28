@@ -1,0 +1,2021 @@
+/* =========================================
+1. 浮動比例變數 (完全對齊全站 Figma 1728 × 1117 基準)
+   ========================================= */
+:root {
+  /* 色彩規範 */
+  --bg-black: #000000;
+  --brand-orange: #E5550D;
+  --card-gray: #D9D9D9;
+  --pure-white: #FFFFFF;
+  --hover-gray: #BEBBBA;
+
+  /* 框線與導覽列比例 */
+  --line-weight: 0.174vw;   /* 3 / 1728 */
+  --nav-pad-x: 4.63vw;      /* 80 / 1728 */
+  --logo-size: 4.05vw;      /* 70 / 1728 */
+
+  /* 章節底板外距與內部比例 (1728 × 1117) */
+  --sheet-side-gap: 12.44vw;  /* 215 / 1728 */
+  --sheet-top-gap: 20.14vh;   /* 225 / 1117 */
+  --sheet-radius: 2.60vw;     /* 45 / 1728 */
+  --space-45-h: 4.03vh;       /* 45 / 1117 */
+  --space-30-h: 2.69vh;       /* 30 / 1117 */
+  --space-22-5-h: 2.01vh;     /* 22.5 / 1117 */
+  --space-90-h: 8.06vh;       /* 90 / 1117 */
+  --space-135-h: 12.09vh;     /* 135 / 1117 */
+  --space-180-h: 16.11vh;     /* 180 / 1117 (原 135h + 45h) */
+  --space-225-h: 20.14vh;     /* 225 / 1117 */
+  --space-270-h: 24.17vh;     /* 270 / 1117 */
+  --space-90-w: 5.21vw;       /* 90 / 1728 */
+  --space-135-w: 7.81vw;      /* 135 / 1728 */
+  --space-45-w: 2.60vw;       /* 45 / 1728 */
+  --space-30-w: 1.74vw;       /* 30 / 1728 */
+  --body-col-w: 31.25vw;      /* 540 / 1728 */
+
+  /* 引腳對照圓環與章節 3 圓章 / 互動輪播浮動比例 (1728 基準) */
+  --orbit-outer-size: 19.97vw; /* 345 / 1728 */
+  --stamp-outer-size: 15.63vw; /* 270 / 1728 */
+  --orbit-inner-size: 10.42vw; /* 180 / 1728 */
+  --orbit-node-size: 5.21vw;   /* 90 / 1728 */
+  --showcase-ring-size: 36.46vw;     /* 630 / 1728 */
+  --showcase-center-size: 26.04vw;   /* 450 / 1728 */
+  --showcase-small-inner: 7.81vw;    /* 135 / 1728 */
+  --showcase-wordmark-w: 17.65vw;    /* 305 / 1728 */
+  --editorial-03-h: 60.43vh;         /* 675 / 1117 */
+  --editorial-03-circle: 31.25vw;    /* 540 / 1728 */
+
+  /* 章節 1（01）滾動標籤雲膠囊尺寸 (1728 × 1117 浮動基準) */
+  --why-question-w: 23.44vw;         /* 405 / 1728 */
+  --why-accent-w: 18.23vw;           /* 315 / 1728 */
+  --why-row-gap: 6.71vh;             /* 75 / 1117 */
+  --why-grid-h: 52.37vh;             /* 585 / 1117 (90×4 + 75×3) */
+
+  /* 字級比例 (vw) */
+  --font-64: 3.70vw;          /* 64 / 1728 */
+  --font-48: 2.78vw;          /* 48 / 1728 */
+  --font-36: 2.08vw;          /* 36 / 1728 */
+  --font-32: 1.85vw;          /* 32 / 1728 */
+  --font-24: 1.39vw;          /* 24 / 1728 */
+  --font-20: 1.16vw;          /* 20 / 1728 */
+}
+
+/* =========================================
+2. 全域重置與畫布
+   ========================================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scrollbar-gutter: stable;
+  background-color: var(--bg-black);
+}
+
+body {
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--bg-black);
+  color: var(--brand-orange);
+  /* 全站字體：英數優先 Inter，中文自動銜接 Noto Sans TC */
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  overflow-x: clip;
+}
+
+/* =========================================
+3. 固定頂部導覽列 (兩橘一白，恆駐最上層不被覆蓋)
+   ========================================= */
+.top-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 0 var(--nav-pad-x);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  z-index: 120;
+  pointer-events: none;
+}
+
+.nav-logo,
+.nav-menu-btn {
+  pointer-events: auto;
+}
+
+.nav-logo {
+  display: block;
+  margin-top: 3.58vh; /* 40 / 1117 */
+  width: var(--logo-size);
+  height: var(--logo-size);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.nav-logo:hover {
+  transform: scale(1.06);
+  opacity: 0.9;
+}
+
+.nav-logo img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.nav-menu-btn {
+  margin-top: 3.67vh; /* 41 / 1117 */
+  width: 5.79vw;      /* 100 / 1728 */
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1.34vh;        /* 15 / 1117 */
+  padding: 0;
+}
+
+.menu-bar {
+  display: block;
+  height: 1.07vh;     /* 12 / 1117 */
+  border-radius: 0.174vw;
+  transition: transform 0.2s ease, width 0.2s ease;
+}
+
+.bar-orange {
+  width: 100%;
+  background-color: var(--brand-orange);
+}
+
+.bar-white {
+  width: 50%;
+  background-color: var(--pure-white);
+}
+
+.nav-menu-btn:hover .bar-white {
+  width: 75%;
+}
+
+/* =========================================
+4. 側邊選單抽屜 (與全站同步)
+   ========================================= */
+.menu-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.menu-drawer.open {
+  pointer-events: auto;
+  opacity: 1;
+}
+
+.menu-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.72);
+}
+
+.menu-drawer-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(420px, 85vw);
+  height: 100%;
+  background-color: var(--bg-black);
+  border-left: 3px solid var(--brand-orange);
+  padding: 48px 36px;
+  overflow-x: hidden;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.menu-drawer.open .menu-drawer-panel {
+  transform: translateX(0);
+}
+
+.menu-close-btn {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  background: transparent;
+  border: none;
+  color: var(--brand-orange);
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.menu-nav-list {
+  list-style: none;
+  margin-top: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.menu-nav-list li {
+  opacity: 0;
+  transform: translateX(-28px);
+  transition: opacity 0.08s ease, transform 0.08s ease;
+  transition-delay: 0s;
+}
+
+.menu-drawer.open .menu-nav-list li {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 0.3s ease,
+    transform 0.325s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.menu-drawer.open .menu-nav-list li:nth-child(1) { transition-delay: 0.075s; }
+.menu-drawer.open .menu-nav-list li:nth-child(2) { transition-delay: 0.225s; }
+.menu-drawer.open .menu-nav-list li:nth-child(3) { transition-delay: 0.375s; }
+.menu-drawer.open .menu-nav-list li:nth-child(4) { transition-delay: 0.525s; }
+.menu-drawer.open .menu-nav-list li:nth-child(5) { transition-delay: 0.675s; }
+
+.menu-nav-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  color: var(--pure-white);
+  text-decoration: none;
+  font-size: 20px;
+  letter-spacing: 0.15em;
+  border-bottom: 1px solid var(--brand-orange);
+  transition: color 0.15s ease, padding-left 0.15s ease;
+}
+
+.menu-nav-list a:hover,
+.menu-nav-list a.is-current {
+  color: var(--brand-orange);
+}
+
+.menu-nav-list a:hover {
+  padding-left: 8px;
+}
+
+.menu-nav-arrow {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: block;
+  object-fit: contain;
+  transition: transform 0.18s ease;
+}
+
+.menu-nav-list a:hover .menu-nav-arrow {
+  transform: translateX(4px);
+}
+
+/* =========================================
+5. 章節淺灰底板（距離左右 215w、距離上方 225h，浮動寬度）
+   ========================================= */
+.article-main {
+  width: 100%;
+  min-height: 100vh;
+  padding: var(--sheet-top-gap) var(--sheet-side-gap) 0;
+  display: flow-root; /* 防止子底板 margin-bottom 外距塌陷 */
+}
+
+.chapter-sheet {
+  position: relative;
+  width: 100%;
+  min-height: calc(100vh - var(--sheet-top-gap));
+  background-color: var(--card-gray);
+  border-radius: var(--sheet-radius); /* 四角皆採 45w (2.60vw) 圓角收尾 */
+  padding-bottom: var(--space-90-h);
+  margin-bottom: var(--space-90-h);   /* 底部保留 90h (8.06vh) 黑底邊距 */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start; /* 由各區塊浮動 vh 間距精準控制垂直節奏 */
+}
+
+/* 左上角「章節 2」：距底板上緣 90h（原 45h + 45h）、左緣 90w，20 級、字距 20% */
+.chapter-label {
+  position: absolute;
+  top: calc(var(--space-45-h) + var(--space-45-h)); /* 90 / 1117 = 8.06vh */
+  left: var(--space-90-w);
+  font-size: var(--font-20);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.2em;
+  color: var(--brand-orange);
+}
+
+/* 右上角數字標題「02」：距底板上緣 75h（原 30h + 45h），64 級、字距 20%、靠右對齊 */
+.chapter-number {
+  position: absolute;
+  top: calc(2.69vh + var(--space-45-h)); /* 75 / 1117 = 6.72vh */
+  right: var(--space-90-w);
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: var(--font-64);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.2em;
+  margin-right: -0.2em; /* 抵銷尾字字距，維持右緣精準切齊 */
+  color: var(--brand-orange);
+}
+
+/* =========================================
+6. 中段雙欄主內容（左欄距左 135w、距上 180h（原 135h + 02 下方加 45h）；右欄寬 540w 與標題間距至少 45w）
+   ========================================= */
+.chapter-hero {
+  width: 100%;
+  padding: var(--space-180-h) var(--space-90-w) 0 var(--space-135-w);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-45-w); /* 確保內文與標題距離至少 45w */
+}
+
+.chapter-col-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex-shrink: 0;
+}
+
+/* 主標「你知道關於插頭的基本知識嗎？」：48 級、1.5 倍行高、字距 20% */
+.chapter-heading {
+  font-size: var(--font-48);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.2em;
+  color: var(--brand-orange);
+  white-space: nowrap;
+}
+
+/* 下方 PLUG-IN：48 級、字距 20%，黑底約 270w × 35h（高度以 0.73×48 鎖定大寫字高與上下貼齊） */
+.chapter-brand-badge {
+  margin-top: 3.6vh;
+  min-width: 15.63vw;              /* 270 / 1728 */
+  height: calc(var(--font-48) * 0.73); /* 1728w 下精準為 35px，任何螢幕比例皆與字母上下貼齊 */
+  padding: 0 0.1em 0 0.3em;        /* 補償尾字 0.2em 字距維持左右視覺置中 */
+  background-color: var(--bg-black);
+  color: var(--brand-orange);
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: var(--font-48);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.2em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+/* 右欄內文（寬 540w，20 級、1.5 倍行高、字距 20%）與下方 3 顆標籤 */
+.chapter-col-right {
+  width: var(--body-col-w); /* 540 / 1728 */
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.chapter-body {
+  width: 100%;
+  font-size: var(--font-20);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.2em;
+  color: var(--brand-orange);
+  text-align: justify;
+}
+
+/* 三顆主題膠囊標籤：距內文 45h，彼此垂直間隔 22.5h */
+.chapter-labels {
+  margin-top: var(--space-45-h); /* 45 / 1117 */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-22-5-h);      /* 22.5 / 1117 */
+}
+
+.chapter-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.72vh 2.4vw 0.72vh calc(2.4vw + 0.2em);
+  border-radius: 999px;
+  border: var(--line-weight) solid var(--brand-orange);
+  background-color: transparent;
+  color: var(--brand-orange);
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: var(--font-20);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.chapter-pill:hover,
+.chapter-pill.is-active {
+  background-color: var(--brand-orange);
+  color: var(--pure-white);
+}
+
+/* =========================================
+7. 下方兩排統計數據（第一排：種類 15 / 頻率 50 - 60；第二排：電壓 100 - 240 / 引腳 2 - 3，排距 135h）
+   ========================================= */
+.chapter-stats {
+  width: 100%;
+  margin-top: calc(7.5vh + var(--space-225-h)); /* 原 7.5vh + 225h (20.14vh) = 27.64vh */
+  padding: 0 var(--space-90-w);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: var(--space-135-h); /* 上下兩排數據以浮動 135h (原 90h + 45h = 12.09vh) 隔開 */
+  align-items: start;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.8vh;
+}
+
+.stat-kicker,
+.stat-caption {
+  font-size: var(--font-20);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.2em;
+  padding-left: 0.2em;
+  color: var(--bg-black);
+}
+
+.stat-value {
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: var(--font-48);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0.25em;
+  padding-left: 0.25em;
+  color: var(--brand-orange);
+}
+
+/* Number Counter 等寬數字設定，防止跑數過程中文字寬度變化造成抖動 */
+.counter {
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+}
+
+/* =========================================
+8. 引腳數量的差別（雙圓環軌道對照區塊）
+   - 與上方統計數據距 135h (12.09vh)
+   - 小標與下方 345w 圓環距 135h (原 90h + 45h = 12.09vh)
+   - 左右 345w 圓環距底板最靠近側邊各 135w (7.81vw)，與下排間距 180h (原 90h + 90h = 16.11vh)
+   ========================================= */
+.chapter-pin-compare {
+  width: 100%;
+  margin-top: var(--space-135-h); /* 135 / 1117 = 12.09vh */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 小標「引腳數量的差別」與下方置中細黑線 */
+.pin-compare-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.07vh; /* 約 12 / 1117 */
+}
+
+.pin-compare-heading {
+  font-size: var(--font-20); /* 20 / 1728 */
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.2em;
+  padding-left: 0.2em; /* 補償尾字字距維持視覺置中 */
+  color: var(--bg-black);
+  text-align: center;
+}
+
+.pin-compare-divider {
+  display: block;
+  width: 28.5vw; /* 約 492 / 1728，與視覺比例一致 */
+  height: 1px;
+  background-color: var(--bg-black);
+}
+
+/* 三欄對稱格線：左 345w 圓環 | 中央 VS 與按鈕 | 右 345w 圓環，左右留白各 135w */
+.pin-compare-grid {
+  width: 100%;
+  margin-top: var(--space-135-h); /* 小標至下方圓環距 135h (原 90h + 45h = 12.09vh) */
+  padding: 0 var(--space-135-w);  /* 345w 圓環距離各自最靠近側邊 135w (7.81vw) */
+  display: grid;
+  grid-template-columns: var(--orbit-outer-size) 1fr var(--orbit-outer-size);
+  row-gap: var(--space-180-h);    /* 345w 圓環下緣至下排（按鈕與左右標題）間距 180h (原 90h + 90h = 16.11vh) */
+  align-items: center;
+  justify-items: center;
+}
+
+/* 外框線圓環：直徑 345w (19.97vw) */
+.pin-orbit {
+  position: relative;
+  width: var(--orbit-outer-size);
+  height: var(--orbit-outer-size);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pin-orbit--two {
+  border: var(--line-weight) solid var(--bg-black);
+}
+
+.pin-orbit--three {
+  border: var(--line-weight) solid var(--brand-orange);
+}
+
+/* 中央兩個橘色實心黑框圓：直徑 180w (10.42vw) */
+.pin-orbit-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--orbit-inner-size);
+  height: var(--orbit-inner-size);
+  border-radius: 50%;
+  background-color: var(--brand-orange);
+  border: var(--line-weight) solid var(--bg-black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.pin-orbit-plug {
+  width: 62%;
+  height: 62%;
+  display: block;
+  object-fit: contain;
+}
+
+/* 外圍旋轉軌道層：衛星圓中心精準貼齊 300w 外框線中心並持續旋轉 */
+.pin-orbit-track {
+  position: absolute;
+  inset: calc(var(--line-weight) * -0.5);
+  border-radius: 50%;
+  z-index: 3;
+  pointer-events: none;
+  animation: pinOrbitSpin 16s linear infinite;
+  will-change: transform;
+}
+
+/* 外圍橘色衛星圓：直徑 90w (5.21vw) */
+.pin-orbit-node {
+  position: absolute;
+  width: var(--orbit-node-size);
+  height: var(--orbit-node-size);
+  border-radius: 50%;
+  background-color: var(--brand-orange);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+}
+
+/* 2 PLUG 衛星初始角度（左上 10:30 與右下 4:30 對角排列） */
+.node-2-n {
+  left: 14.64%;
+  top: 14.64%;
+}
+
+.node-2-l {
+  left: 85.36%;
+  top: 85.36%;
+}
+
+/* 3 PLUG 衛星初始角度（正上 12:00、左下 8:00、右下 4:00 正三角形排列） */
+.node-3-n {
+  left: 50%;
+  top: 0%;
+}
+
+.node-3-l {
+  left: 6.7%;
+  top: 75%;
+}
+
+.node-3-g {
+  left: 93.3%;
+  top: 75%;
+}
+
+/* N / L / G 字母圖示：高度 45h (4.03vh)，同步反向自轉保持字母始終正立 */
+.pin-orbit-letter {
+  height: var(--space-45-h); /* 45 / 1117 = 4.03vh */
+  width: auto;
+  max-width: 72%;
+  max-height: 72%;
+  display: block;
+  object-fit: contain;
+  animation: pinOrbitCounterSpin 16s linear infinite;
+  will-change: transform;
+}
+
+@keyframes pinOrbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pinOrbitCounterSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* 中央 VS：內文置中並垂直對齊兩側 300w 圓心，20 級、字距 40% */
+.pin-compare-vs {
+  align-self: center;
+  justify-self: center;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: var(--font-20); /* 20 / 1728 */
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.4em;     /* 40% 字距 */
+  padding-left: 0.4em;       /* 補償尾字字距維持視覺置中 */
+  color: var(--bg-black);
+  text-align: center;
+}
+
+/* 左右下方標題與說明（2 PLUG / 3 PLUG）：相對於中央按鈕再下移 90w (5.21vw 浮動寬度) */
+.pin-compare-meta {
+  margin-top: var(--space-90-w); /* 90 / 1728 = 5.21vw，採浮動寬度隨圓環等比縮放 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2.8vh;
+}
+
+.pin-compare-title {
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: var(--font-32);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.25em;
+  padding-left: 0.25em;
+  color: var(--brand-orange);
+  white-space: nowrap;
+}
+
+.pin-compare-desc {
+  font-size: var(--font-20);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.2em;
+  padding-left: 0.2em;
+  color: var(--bg-black);
+  white-space: nowrap;
+}
+
+/* 中央「前往插頭圖鑑 →」橘底黑字膠囊按鈕 */
+.pin-compare-cta {
+  align-self: start;
+  justify-self: center;
+  margin-top: -1.6vh; /* 微微上提，呼應設計稿位於兩圓下方與標題之間的階梯層次 */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9vw;
+  padding: 0.9vh 2.1vw 0.9vh 2.3vw;
+  border-radius: 999px;
+  background-color: var(--brand-orange);
+  color: var(--bg-black);
+  text-decoration: none;
+  font-size: var(--font-20);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.pin-compare-cta-arrow {
+  width: 1.5vw;
+  height: auto;
+  flex-shrink: 0;
+  display: block;
+  transition: transform 0.2s ease;
+}
+
+.pin-compare-cta:hover {
+  transform: translateY(-2px);
+}
+
+.pin-compare-cta:hover .pin-compare-cta-arrow {
+  transform: translateX(0.3vw);
+}
+
+/* =========================================
+9. 左右雙欄導線說明卡片（L.火線 / G.地線 / N.中性線）
+   - 與上方 2 PLUG / 3 PLUG 標題區距 90h (8.06vh)
+   - 卡片彼此垂直間距 45h (4.03vh)
+   - 小標 20 級、字距 40%；內文 20 級、字距 20%
+   ========================================= */
+.chapter-wire-cards {
+  width: 100%;
+  margin-top: var(--space-90-h); /* 與上方 2 PLUG / 3 PLUG 區距 90h (8.06vh) */
+  padding: 0 var(--space-135-w); /* 左右各距底板側邊 135w，精準對齊上方 345w 圓環 */
+  display: grid;
+  grid-template-columns: var(--orbit-outer-size) 1fr var(--orbit-outer-size);
+  align-items: start;
+}
+
+.wire-card-col {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-45-h); /* 同欄卡片彼此垂直間距 45h (4.03vh) */
+}
+
+.wire-card-col--left {
+  grid-column: 1;
+}
+
+.wire-card-col--right {
+  grid-column: 3;
+}
+
+.wire-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 小標（L.火線 / G.地線 / N.中性線）：20 級、字距 40%、下方細黑底線 */
+.wire-card-title {
+  width: 100%;
+  padding: 0 0 0.9vh 0.4em; /* 補償尾字 0.4em 字距維持視覺置中 */
+  border-bottom: max(1px, 0.06vw) solid var(--bg-black);
+  font-size: var(--font-20);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.4em; /* 40% 字距 */
+  color: var(--bg-black);
+  text-align: center;
+}
+
+/* 導線說明內文：20 級、字距 20%、左右對齊 */
+.wire-card-body {
+  margin-top: 1.16vh;
+  font-size: var(--font-20);
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0.2em; /* 20% 字距 */
+  color: var(--bg-black);
+  text-align: justify;
+}
+
+/* =========================================
+10. 底部「編輯資訊」區塊（與上方卡片距 135h）
+    - 臺藝無理編輯部兩行與 2026-11-6 設為 24 級 (1.39vw)，其餘 20 級 (1.16vw)
+    - 編輯資訊小標字距 40%，其餘皆 20%
+    ========================================= */
+.chapter-editorial {
+  width: 100%;
+  margin-top: var(--space-135-h); /* 與上方導線卡片距 135h (12.09vh) */
+  padding: 0 var(--space-45-w);   /* 上下細黑線距底板左右各 45w (2.60vw) */
+}
+
+.editorial-bar {
+  width: 100%;
+  padding: 1.34vh 0;
+  border-top: max(1px, 0.06vw) solid var(--bg-black);
+  border-bottom: max(1px, 0.06vw) solid var(--bg-black);
+  text-align: center;
+}
+
+.editorial-heading {
+  font-size: var(--font-20);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.4em; /* 小標字距 40% */
+  padding-left: 0.4em;   /* 補償尾字字距維持視覺置中 */
+  color: var(--bg-black);
+}
+
+.editorial-body {
+  width: 100%;
+  margin-top: var(--space-45-h); /* 45 / 1117 = 4.03vh */
+  padding: 0 var(--space-45-w);  /* 搭配外層 45w，內容距底板左右合計 90w (5.21vw) */
+  display: grid;
+  grid-template-columns: 18.5vw max(1px, 0.06vw) 1fr;
+  column-gap: var(--space-45-w);
+  align-items: stretch;
+}
+
+.editorial-meta {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2.4vh;
+}
+
+.editorial-meta-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9vh;
+}
+
+.editorial-meta-label {
+  font-size: var(--font-20);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  color: var(--bg-black);
+}
+
+/* 臺藝無理編輯部與 2026-11-6：24 級 (1.39vw)、字距 20% */
+.editorial-meta-value {
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: var(--font-24);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.2em;
+  color: var(--bg-black);
+}
+
+/* 左右欄之間的細黑直線 */
+.editorial-vline {
+  width: max(1px, 0.06vw);
+  background-color: var(--bg-black);
+  margin: 0.8vh 0;
+}
+
+.editorial-about {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.6vh;
+}
+
+/* 臺藝無理編輯部 ｜ 世界很大，什麼都值得聊聊：24 級 (1.39vw)、字距 20% */
+.editorial-about-title {
+  font-size: var(--font-24);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  color: var(--bg-black);
+}
+
+/* 編輯部介紹內文：20 級 (1.16vw)、字距 20% */
+.editorial-about-text {
+  font-size: var(--font-20);
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0.2em;
+  color: var(--bg-black);
+  text-align: justify;
+}
+
+/* =========================================
+11. 章節 3（03）橘底主題、黑橘圓形文繞圖與 TYPE-A～O 反向輪播
+    - 橘色底板沿用章節 2 所有外距、圓角、章節與編號設定，文字改為黑色
+    - 黑圈 270w (15.63vw)、內橘圈 180w (10.42vw)，至少第 3 排下方才開始貼合圓弧文繞圖
+    - 小標「世界上的插頭種類」距上 270h (24.17vh)，20 級、字距 20%
+    - 雙排輪播距小標 90h (8.06vh)，兩排間隔 90h (8.06vh)，各自反方向且滑動加速
+    ========================================= */
+[hidden] {
+  display: none !important;
+}
+
+.chapter-body-02,
+.chapter-body-03 {
+  width: 100%;
+}
+
+/* 章節 2 與章節 3 同頁 Layered Parallax Scroll 疊卡串接（02 灰底內縮下沉、03 橘底向上覆蓋重疊） */
+body.is-deck-mode .chapter-sheet--02 {
+  z-index: 1;
+  margin-bottom: 0;
+  transform-origin: center bottom;
+  will-change: transform;
+}
+
+.chapter-deck-next {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  margin-top: calc(var(--space-45-h) * -0.5); /* 與 02 底部緊密銜接，滑動開始即自然交疊無多餘空隙 */
+}
+
+/* 章節 3 橘色底板主題覆寫（沿用 02 所有結構、四角 45w 圓角與底部黑底留白，上緣細微陰影強化前後層次） */
+.chapter-sheet.theme-orange {
+  position: relative;
+  z-index: 2;
+  background-color: var(--brand-orange);
+  padding-bottom: 0;
+  box-shadow: 0 -1.6vh 3.8vh rgba(0, 0, 0, 0.36);
+}
+
+.chapter-sheet.theme-orange .chapter-label,
+.chapter-sheet.theme-orange .chapter-number,
+.chapter-sheet.theme-orange .chapter-heading,
+.chapter-sheet.theme-orange .chapter-body {
+  color: var(--bg-black);
+}
+
+/* 右欄文繞圖容器：使用 flow-root 完整包覆浮動 270w 黑橘圓，確保下方 135h 精準從圓底計算 */
+.chapter-wrap-body {
+  width: 100%;
+  display: flow-root;
+}
+
+/* 零寬佔位器（1px 搭配負左距）：確保所有瀏覽器精準執行 clear: right，先讓前 3 排滿寬排版，黑橘圈至少在第 3 排下方才開始文繞圖 */
+.wrap-line-spacer {
+  float: right;
+  width: 1px;
+  margin-left: -1px;
+  height: calc(var(--font-20) * 1.5 * 3);
+}
+
+/* 外黑圈 270w (15.63vw) 文繞圖主體：向下移 30h、向右微移 30w，並開啟 30w margin-box 讓 shape-margin 不被裁切，保持至少 30h/30w 文字緩衝 */
+.plug-stamp-float {
+  position: relative;
+  float: right;
+  clear: right;
+  width: var(--stamp-outer-size);  /* 270 / 1728 = 15.63vw */
+  height: var(--stamp-outer-size); /* 270 / 1728 = 15.63vw */
+  margin: var(--space-30-h) calc(var(--space-30-w) * -1) 0 var(--space-30-w);
+  border-radius: 50%;
+  shape-outside: circle(50% at 50% 50%) border-box;
+  shape-margin: var(--space-30-w);
+  background-color: var(--bg-black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 黑環上的白色弧形字樣（360° 等角座標均勻排布＋慢速旋轉） */
+.plug-stamp-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  animation: pinOrbitSpin 28s linear infinite;
+  will-change: transform;
+}
+
+.plug-stamp-ring-glyph {
+  fill: var(--pure-white);
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: 24px;
+  font-weight: 500;
+  dominant-baseline: central;
+  text-anchor: middle;
+}
+
+/* 內橘圈 180w (10.42vw)：置中包覆立體插頭圖 */
+.plug-stamp-inner {
+  position: relative;
+  z-index: 2;
+  width: var(--orbit-inner-size);  /* 180 / 1728 = 10.42vw */
+  height: var(--orbit-inner-size); /* 180 / 1728 = 10.42vw */
+  border-radius: 50%;
+  background-color: var(--brand-orange);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.plug-stamp-img {
+  width: 68%;
+  height: 68%;
+  display: block;
+  object-fit: contain;
+}
+
+/* 文繞圖內文：左右齊行（末行靠左），讓每一行右緣文字精準貼著圓弧邊界排列 */
+.chapter-body--wrap {
+  text-align: justify;
+  text-align-last: left;
+}
+
+/* 小標「世界上的插頭規格種類」與下方置中細黑線（比照章節 2 小標樣式，位於黑橘圈下方 270h） */
+.chapter-types-header {
+  width: 100%;
+  margin-top: var(--space-270-h); /* 270 / 1117 = 24.17vh */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.07vh;                    /* 與章節 2 小標細黑線間距完全一致 */
+}
+
+.chapter-types-heading {
+  font-size: var(--font-20);      /* 20 / 1728 = 1.16vw */
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.2em;          /* 20% 字距 */
+  padding-left: 0.2em;
+  color: var(--bg-black);
+  text-align: center;
+}
+
+.chapter-types-divider {
+  display: block;
+  width: 28.5vw;                  /* 與章節 2 .pin-compare-divider 同寬 */
+  height: 1px;
+  background-color: var(--bg-black);
+}
+
+/* 雙排 TYPE-A～TYPE-O 無縫反向輪播：距小標 90h (8.06vh)、兩排間距 90h (8.06vh) */
+.plug-marquee-section {
+  width: 100%;
+  margin-top: var(--space-90-h); /* 90 / 1117 = 8.06vh */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-90-h);        /* 兩排輪播垂直間距 90h (8.06vh) */
+  overflow: hidden;
+}
+
+.plug-marquee-row {
+  width: 100%;
+  overflow: hidden;
+}
+
+.plug-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+}
+
+.plug-marquee-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* 單組項目：TYPE-X 幾何字標＋對應圓形插座圖，全浮動 vw 比例 */
+.plug-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.1vw;
+  padding-right: 2.6vw;
+  flex-shrink: 0;
+}
+
+.plug-marquee-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65vw;
+}
+
+.plug-marquee-letter {
+  height: 2.65vw; /* 約 46 / 1728，與設計稿 TYPE-X 視覺比例一致 */
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.plug-marquee-dash {
+  display: block;
+  width: 1.05vw;
+  height: 0.36vw;
+  background-color: var(--bg-black);
+  flex-shrink: 0;
+}
+
+.plug-marquee-icon {
+  width: 6.6vw;  /* 約 114 / 1728 圓形插座圖示 */
+  height: 6.6vw;
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* =========================================
+12. 章節 3（03）四大規格插頭電線圖文區塊（美式 / 大陸 / 英式 / 舊英）
+    - 與上方雙排輪播距 90h (8.06vh)，四組彼此垂直間距 90h (8.06vh)
+    - 純向量 SVG（1298×300）：線粗 45w、外圓直徑 270w、水平延伸電線 900w，支援 GSAP 捲動長出動態
+    - 標題 36 級 (2.08vw) 字距 20%；內文 20 級 (1.16vw) 字距 20%、1.5 倍行高
+    ========================================= */
+.chapter-spec-cords {
+  width: 100%;
+  margin-top: var(--space-90-h); /* 與上方兩排輪播距 90h (8.06vh) */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-90-h);        /* 四組規格彼此垂直間距 90h (8.06vh) */
+  overflow: hidden;
+}
+
+.spec-cord-item {
+  position: relative;
+  width: 100%;
+}
+
+.spec-cord-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* 右側插頭版型（大陸規格 / 舊英規格）：水平鏡像反轉插頭與電線圖形 */
+.spec-cord-item--right .spec-cord-svg {
+  transform: scaleX(-1);
+}
+
+/* 電線上方的文字說明區塊：完全以浮動 vw 座標與 1298×300 SVG 等比鎖定，不與電線重疊 */
+.spec-cord-content {
+  position: absolute;
+  top: 10%;
+  bottom: 20%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 1.5vw;
+  color: var(--bg-black);
+}
+
+/* 左插頭（美式 / 英式）：文字排在右側電線上方 */
+.spec-cord-item--left .spec-cord-content {
+  left: 48%;
+  right: 6.5%;
+}
+
+/* 右插頭（大陸 / 舊英）：文字排在左側電線上方 */
+.spec-cord-item--right .spec-cord-content {
+  left: 9.5%;
+  right: 48%;
+}
+
+/* 規格標題：36 級 (2.08vw)、字距 20%、純黑 */
+.spec-cord-title {
+  font-size: var(--font-36);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.2em; /* 20% 字距 */
+  color: var(--bg-black);
+}
+
+/* 規格說明內文：20 級 (1.16vw)、字距 20%、1.5 倍行高 */
+.spec-cord-desc {
+  font-size: var(--font-20);
+  font-weight: 400;
+  line-height: 1.5;      /* 1.5 倍行高 */
+  letter-spacing: 0.2em; /* 20% 字距 */
+  color: var(--bg-black);
+  text-align: justify;
+}
+
+/* =========================================
+13. 章節 3（03）五圓同心互動輪播展示＋底部導覽按鈕區
+    - 外框細黑大圓：630w (36.46vw)
+    - 中央主圓：450w (26.04vw) 黑圈 / 270w (15.63vw) 橘圈（顯示彩色立體插圖）
+    - 左右內側次圓：270w (15.63vw) 黑圈 / 180w (10.42vw) 橘圈（顯示插座圖）
+    - 左右外側小圓：180w (10.42vw) 黑圈 / 135w (7.81vw) 橘圈（顯示插座圖）
+    - TYPE - X 寬 305w (17.65vw)；下方按鈕距 TYPE - X 90h、膠囊高 90h、橘字 20 級字距 40%
+    - 「點擊前往」20 級字距 20%，距下方 630w 細黑圓頂部 45h
+    ========================================= */
+.chapter-plug-showcase {
+  width: 100%;
+  margin-top: var(--space-135-h); /* 與上方舊英規格距 135h (12.09vh) */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* 五圓同心舞台：高對齊 630w 細黑大圓，15 顆圓圈本體隨滑鼠／觸控左右連續拖曳移動並縮放 */
+.showcase-stage {
+  position: relative;
+  width: 100%;
+  height: var(--showcase-ring-size); /* 630 / 1728 = 36.46vw */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y; /* 保留上下捲動，水平手勢交由輪播拖曳接管 */
+}
+
+.showcase-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.showcase-stage.is-dragging .showcase-card {
+  cursor: grabbing;
+}
+
+.showcase-ring-top {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--showcase-ring-size);  /* 630w */
+  height: var(--showcase-ring-size); /* 630w */
+  border-radius: 50%;
+  border: var(--line-weight) solid var(--bg-black);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 15 顆連續滑動圓圈的定位舞台層 */
+.showcase-cards {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* 單顆可滑動插頭圓圈卡（基底尺寸 450w × 450w，由 JS 即時以 GPU translate3d + scale 連續控制位置與 450w/270w/180w 大小） */
+.showcase-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--showcase-center-size);  /* 450 / 1728 = 26.04vw */
+  height: var(--showcase-center-size); /* 450 / 1728 = 26.04vw */
+  border-radius: 50%;
+  background-color: var(--bg-black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  will-change: transform, opacity;
+  outline: none;
+}
+
+.showcase-card:focus-visible {
+  box-shadow: 0 0 0 0.25vw var(--pure-white);
+}
+
+/* 黑圈環形旋轉字（中央主圓維持純白，兩側內次圓動態過渡為 --hover-gray） */
+.showcase-ring-wrap {
+  position: absolute;
+  inset: 0;
+  color: var(--pure-white);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.showcase-ring-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+  animation: pinOrbitSpin 36s linear infinite;
+  will-change: transform;
+}
+
+.showcase-ring-glyph {
+  fill: currentColor;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-weight: 500;
+  dominant-baseline: central;
+  text-anchor: middle;
+}
+
+/* 內橘圈（基底 60% = 270w；由 JS 即時微調 scale 在 270w / 180w / 135w 間平滑對應設計比例） */
+.showcase-disc-inner {
+  position: relative;
+  z-index: 2;
+  width: 60%;
+  height: 60%;
+  border-radius: 50%;
+  background-color: var(--brand-orange);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* 雙圖層疊加：進中央時彩色 3D 插頭淡入、離中央時插座圖淡入，全程零閃爍 */
+.showcase-3d-img,
+.showcase-socket-img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.showcase-3d-img {
+  width: 72%;
+  height: 72%;
+}
+
+/* 兩側插座圖：微放大至 110% 讓原 PNG 最外圈細黑線自然與外黑環融合，呈現純淨橘底黑孔插座 */
+.showcase-socket-img {
+  width: 110%;
+  height: 110%;
+}
+
+/* 中央 TYPE - X 幾何字標：總寬鎖定浮動 305w (17.65vw)，可點擊跳轉對應插頭圖鑑 */
+.showcase-wordmark {
+  width: var(--showcase-wordmark-w); /* 305 / 1728 = 17.65vw */
+  margin-top: var(--space-30-h);     /* 貼近 630w 大圓下緣 */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.showcase-wordmark:hover {
+  transform: translateY(-2px);
+  opacity: 0.78;
+}
+
+.showcase-wordmark-letter {
+  height: 2.55vw; /* 約 44 / 1728，與 305w 總寬呈完美幾何比例 */
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.showcase-wordmark-dash {
+  display: block;
+  width: 1.15vw;
+  height: 0.34vw;
+  background-color: var(--bg-black);
+  flex-shrink: 0;
+}
+
+/* 底部一體式 630w 細黑直立長圓外框：上方「點擊前往」＋左右黑膠囊，下方無縫接續高 675h 與 540w 黑圓編輯資訊 */
+.showcase-cta-zone {
+  position: relative;
+  width: 100%;
+  margin-top: var(--space-45-h);     /* 上方 630w 圓頂位於 TYPE - X 下方 45h */
+  padding-top: var(--space-45-h);    /* 搭配外距共 90h 至膠囊按鈕上緣，且圓頂距點擊前往區域精準 45h */
+  padding-bottom: var(--space-90-h); /* 橘色底板最下方保留 90h 乾淨呼吸空間 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* 單一連續直立細黑膠囊外框（寬 630w，上弧與下弧皆為完美半圓、左右直線無縫銜接） */
+.showcase-capsule-outline {
+  position: absolute;
+  top: 0;
+  bottom: var(--space-90-h);
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--showcase-ring-size);  /* 630 / 1728 = 36.46vw */
+  border-radius: 999px;
+  border: var(--line-weight) solid var(--bg-black);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.showcase-cta-row {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 0 var(--space-90-w);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: var(--space-45-w);
+}
+
+/* 「點擊前往」與正上方 45w × 20h 實心黑色向上三角箭頭（含向上輕推動態引導視線） */
+.showcase-cta-hint-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2vh;
+  color: var(--bg-black);
+}
+
+.showcase-up-arrow {
+  width: var(--space-45-w); /* 45 / 1728 = 2.60vw */
+  height: 1.79vh;           /* 20 / 1117 = 1.79vh */
+  display: block;
+  color: var(--bg-black);
+  animation: showcaseUpArrow 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes showcaseUpArrow {
+  0% {
+    transform: translateY(0);
+    opacity: 0.72;
+  }
+  45% {
+    transform: translateY(-0.9vh);
+    opacity: 1;
+  }
+  65% {
+    transform: translateY(-0.9vh);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0.72;
+  }
+}
+
+/* 「點擊前往」：20 級 (1.16vw)、字距 20%、黑色置中 */
+.showcase-cta-hint {
+  font-size: var(--font-20);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.2em; /* 20% 字距 */
+  padding-left: 0.2em;
+  color: var(--bg-black);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 左右黑色膠囊按鈕（高 90h、橘字 20 級、字距 40%） */
+.showcase-pill {
+  height: var(--space-90-h); /* 90 / 1117 = 8.06vh */
+  width: 100%;
+  max-width: 24.5vw;
+  padding: 0 2.2vw;
+  border-radius: 999px;
+  background-color: var(--bg-black);
+  color: var(--brand-orange);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1vw;
+  transition: transform 0.22s ease, background-color 0.22s ease;
+}
+
+.showcase-pill--left {
+  justify-self: end;
+}
+
+.showcase-pill--right {
+  justify-self: start;
+}
+
+.showcase-pill-label {
+  flex: 1;
+  text-align: center;
+  font-size: var(--font-20);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.4em; /* 40% 字距 */
+  padding-left: 0.4em;   /* 補償尾字字距維持按鈕內視覺置中 */
+  white-space: nowrap;
+}
+
+.showcase-pill-arrow {
+  width: 1.5vw;
+  height: 1.5vw;
+  flex-shrink: 0;
+  display: block;
+  transition: transform 0.22s ease;
+}
+
+.showcase-pill:hover {
+  transform: translateY(-2px);
+}
+
+.showcase-pill--left:hover .showcase-pill-arrow--left {
+  transform: translate(-0.25vw, -0.25vw);
+}
+
+.showcase-pill--right:hover .showcase-pill-arrow--right {
+  transform: translate(0.25vw, -0.25vw);
+}
+
+/* =========================================
+14. 章節 3（03）底部接續區塊（寬同上方 630w、高 675h）＋ 540w 黑色圓形「編輯資訊」
+    - 外框延續 630w 細黑直立膠囊；內圓直徑 540w (31.25vw)，左／右／下各留均等 45w 同心橘邊
+    - 文字規範比照章節 2 編輯資訊：編輯資訊小標 20 級字距 40%；臺藝無理編輯部與 2026-11-6 為 24 級；其餘 20 級字距 20%
+    ========================================= */
+.editorial-03-zone {
+  position: relative;
+  z-index: 2;
+  width: var(--showcase-ring-size);  /* 630 / 1728 = 36.46vw，與上方外框完全同寬 */
+  padding-top: calc(var(--space-225-h) + var(--space-180-h)); /* 編輯資訊黑圓與上方導覽按鈕間距 405h (原 225h + 180h = 36.26vh) */
+  padding-bottom: var(--space-45-w); /* 45w 使 540w 黑圓與底部 630w 半圓精準同心 */
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+/* 直徑 540w 實心黑圓容器（具備開關撥動互動，支援捲動 ease-in 落位與點擊上下切換） */
+.editorial-03-circle {
+  width: var(--editorial-03-circle);  /* 540 / 1728 = 31.25vw */
+  height: var(--editorial-03-circle); /* 540 / 1728 = 31.25vw */
+  border-radius: 50%;
+  background-color: var(--bg-black);
+  color: var(--pure-white);
+  padding: 3.7vw 2.15vw 3.2vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+  transition: box-shadow 0.22s ease;
+}
+
+.editorial-03-circle:hover {
+  box-shadow: 0 0 0 0.35vw rgba(0, 0, 0, 0.18);
+}
+
+.editorial-03-circle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 0.3vw var(--pure-white);
+}
+
+/* 上方雙細白線夾置中「編輯資訊」（20 級、字距 40%） */
+.editorial-03-bar {
+  width: 62%;
+  padding: 0.72vw 0;
+  border-top: max(1px, 0.06vw) solid var(--pure-white);
+  border-bottom: max(1px, 0.06vw) solid var(--pure-white);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.editorial-03-heading {
+  font-size: var(--font-20); /* 20 / 1728 = 1.16vw */
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.4em;     /* 40% 字距（比照章節 2 編輯資訊小標） */
+  padding-left: 0.4em;
+  color: var(--pure-white);
+}
+
+/* 圓內左右雙欄（中央細白直線分隔） */
+.editorial-03-body {
+  width: 100%;
+  flex: 1;
+  margin-top: 2vw;
+  display: grid;
+  grid-template-columns: 1.14fr max(1px, 0.06vw) 1fr;
+  column-gap: 1.25vw;
+  align-items: stretch;
+}
+
+.editorial-03-meta {
+  padding-left: 0.75vw;
+  padding-top: 0.4vw;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75vw;
+}
+
+.editorial-03-meta-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55vw;
+}
+
+/* 標籤（作者 / 刊登資訊）：20 級、字距 20% */
+.editorial-03-label {
+  display: block;
+  font-size: var(--font-20);
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0.2em;
+  color: var(--pure-white);
+}
+
+/* 臺藝無理編輯部與 2026-11-6：24 級 (1.39vw)、字距 20% */
+.editorial-03-value {
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: var(--font-24);
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0.2em;
+  color: var(--pure-white);
+  white-space: nowrap;
+}
+
+/* 中央細白直線 */
+.editorial-03-vline {
+  width: max(1px, 0.06vw);
+  background-color: var(--pure-white);
+  margin: 0.1vw 0 1.4vw;
+}
+
+/* 右欄作者介紹（右下以斜切 shape-outside 順著黑圓弧度自然收窄換行，不貼邊截斷） */
+.editorial-03-about {
+  padding-top: 0.4vw;
+  display: flex;
+  flex-direction: column;
+}
+
+.editorial-03-about-heading {
+  margin-bottom: 0.9vw;
+}
+
+.editorial-03-text-wrap {
+  width: 100%;
+  display: flow-root;
+}
+
+/* 依 540w 內圓弧座標計算的多點圓弧避讓區：前段滿寬、下段貼合黑圓右下外凸弧度平滑收窄 */
+.editorial-03-arc-spacer {
+  float: right;
+  width: 100%;
+  height: 15vw;
+  shape-outside: polygon(
+    100% 45%,
+    100% 100%,
+    42% 100%,
+    58% 92%,
+    72% 82%,
+    84% 70%,
+    93% 58%
+  );
+}
+
+.editorial-03-text {
+  font-size: var(--font-20);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.2em;
+  color: var(--pure-white);
+  text-align: left;
+}
+
+/* =========================================
+15. 章節 1（01）黑底專題與滾動驅動「為什麼／WHY」標籤雲（?id=featured）
+    - 標題、章節與編號沿用 02 / 03 設計；底板採純黑 #000000
+    - 灰底問題膠囊 405w × 90h（20 級字距 20%）、橘底 WHY 膠囊 315w × 90h（36 級字距 40%）
+    - 四排間距 75h、總高 585h、上下各留 90h；捲動前先置中聚攏，往下滑散開為整齊 4×3 陣列
+    ========================================= */
+.chapter-sheet.theme-black {
+  background-color: var(--bg-black);
+  padding-bottom: var(--space-90-h);
+}
+
+.chapter-sheet.theme-black .chapter-body {
+  color: var(--card-gray);
+}
+
+/* 滾動驅動標籤雲軌道（240vh 提供細膩充裕的定格綻放捲動行程，收短上方留白讓首屏往下微滑即見聚攏群） */
+.why-cloud-section {
+  width: 100%;
+  margin-top: var(--space-45-h);
+  height: 240vh;
+  position: relative;
+}
+
+/* 定格舞台：滑入視窗後鎖定正中，上下各保留 90h (8.06vh) */
+.why-cloud-stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  padding: var(--space-90-h) 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 4×3 標籤雲容器：總高精準 585h (90×4 + 75×3 = 52.37vh) */
+.why-cloud-grid {
+  position: relative;
+  width: 100%;
+  height: var(--why-grid-h);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--why-row-gap); /* 每排之間 75h (6.71vh) */
+}
+
+.why-cloud-row {
+  width: 100%;
+  height: var(--space-90-h); /* 90 / 1117 = 8.06vh */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* 12 顆膠囊共用基底 */
+.why-pill {
+  position: relative;
+  height: var(--space-90-h); /* 90 / 1117 = 8.06vh */
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  will-change: transform;
+  transition: background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+}
+
+/* 灰底橘框問題膠囊：405w × 90h、20 級、字距 20% */
+.why-pill--question {
+  width: var(--why-question-w); /* 405 / 1728 = 23.44vw */
+  background-color: var(--card-gray);
+  border: var(--line-weight) solid var(--brand-orange);
+  color: var(--bg-black);
+  font-size: var(--font-20);    /* 20 / 1728 = 1.16vw */
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.2em;        /* 20% 字距 */
+  padding: 0 1.2vw 0 calc(1.2vw + 0.2em);
+  cursor: pointer;
+}
+
+.why-pill--question:hover {
+  background-color: var(--brand-orange);
+  color: var(--pure-white);
+  box-shadow: 0 0 0 0.25vw rgba(229, 85, 13, 0.28);
+}
+
+/* 實心橘底 WHY 膠囊：315w × 90h、36 級粗體、字距 40% */
+.why-pill--accent {
+  width: var(--why-accent-w);   /* 315 / 1728 = 18.23vw */
+  background-color: var(--brand-orange);
+  border: var(--line-weight) solid var(--brand-orange);
+  color: var(--bg-black);
+  font-size: var(--font-36);    /* 36 / 1728 = 2.08vw */
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.4em;        /* 40% 字距 */
+  padding-left: 0.4em;          /* 補償尾字字距維持左右視覺置中 */
+  user-select: none;
+}
+
+/* =========================================
+16. 章節 1（01）瑞士工業規格表風 WHY 01～13 問答手風琴（參考 Teenage Engineering）
+    - 滿版 100vw 寬度，上方含極簡分類篩選表頭列（ALL / #用電安全 / #日常保養 / #出國必備）
+    - 單列行高壓縮至 90h (8.06vh)＋1px 細水平分隔線；平時低干擾黑底，hover 與展開時反轉為品牌橘 #E5550D＋黑字
+    - 四欄等寬切齊：WHY 01～13（36 級 Light 字距 40% tabular-nums）｜ 問題標題（20 級）｜ #標籤（20 級）｜ OPEN+/CLOSE− 微字號狀態
+    ========================================= */
+.why-accordion-section {
+  width: 100vw;
+  margin-left: calc(50% - 50vw); /* 突破底板兩側留白達成全幅滿版 100vw */
+  margin-top: var(--space-90-h);
+  display: flex;
+  flex-direction: column;
+}
+
+/* 極簡表頭篩選列 */
+.why-filter-bar {
+  width: 100%;
+  height: 5.73vh; /* 約 64 / 1117 */
+  padding: 0 9vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid rgba(217, 217, 217, 0.24);
+  border-bottom: 1px solid rgba(217, 217, 217, 0.24);
+  background-color: var(--bg-black);
+}
+
+.why-filter-count {
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: 0.87vw; /* 約 15 / 1728 工業微字號 */
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  font-variant-numeric: tabular-nums;
+  color: var(--hover-gray);
+}
+
+.why-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 1.6vw;
+}
+
+.why-filter-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.48vh 1.15vw 0.48vh calc(1.15vw + 0.2em);
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: 0.93vw; /* 約 16 / 1728 */
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.2em;
+  color: var(--hover-gray);
+  cursor: pointer;
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.why-filter-btn:hover {
+  color: var(--pure-white);
+  border-color: rgba(217, 217, 217, 0.35);
+}
+
+.why-filter-btn.is-active {
+  background-color: var(--brand-orange);
+  border-color: var(--brand-orange);
+  color: var(--bg-black);
+  font-weight: 500;
+}
+
+.why-accordion-item {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid rgba(217, 217, 217, 0.22);
+}
+
+.why-accordion-header {
+  width: 100%;
+  height: var(--space-90-h); /* 90 / 1117 = 8.06vh 緊湊行高，一屏可總覽 10 列以上 */
+  padding: 0 9vw;
+  border: none;
+  background-color: var(--bg-black);
+  display: grid;
+  grid-template-columns: 16.5vw 1fr 11vw auto; /* 四欄對齊：編號｜標題｜分類標籤｜膠囊狀態按鈕 */
+  align-items: center;
+  column-gap: 2vw;
+  text-align: left;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+/* 滑鼠移入或展開中：整條反轉亮起品牌橘 #E5550D＋純黑字，取代靜態斑馬條紋 */
+.why-accordion-header:hover,
+.why-accordion-item.is-open .why-accordion-header {
+  background-color: var(--brand-orange);
+}
+
+.why-acc-code {
+  font-size: var(--font-36); /* 36 / 1728 = 2.08vw */
+  font-weight: 300;          /* 輕盈工業字重 */
+  line-height: 1.1;
+  letter-spacing: 0.4em;     /* 40% 字距 */
+  font-variant-numeric: tabular-nums; /* WHY 01～13 數字等寬筆直切齊 */
+  color: var(--brand-orange);
+  white-space: nowrap;
+  transition: color 0.18s ease;
+}
+
+.why-acc-title {
+  font-size: var(--font-20); /* 中文問題標題：20 級 (1.16vw) */
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.2em;
+  color: var(--card-gray);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.18s ease, transform 0.22s ease;
+}
+
+.why-acc-tag {
+  font-size: var(--font-20); /* 右側分類標籤：20 級 (1.16vw) */
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.2em;
+  color: var(--hover-gray);
+  white-space: nowrap;
+  text-align: left;
+  transition: color 0.18s ease;
+}
+
+/* 第 4 欄膠囊狀狀態按鈕（[ OPEN ↓ ] ↔ [ CLOSE ↑ ]，hover 或展開時反轉為實心黑底橘字膠囊） */
+.why-acc-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55vw;
+  min-width: 7.4vw;
+  padding: 0.62vh 1.15vw 0.62vh 1.3vw;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 217, 217, 0.45);
+  background-color: rgba(255, 255, 255, 0.06);
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: 0.81vw; /* 約 14 / 1728 */
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.2em;
+  font-variant-numeric: tabular-nums;
+  color: var(--card-gray);
+  white-space: nowrap;
+  justify-self: end;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.why-acc-arrow {
+  width: 0.9vw;
+  height: 0.9vw;
+  flex-shrink: 0;
+  display: block;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.why-acc-status .status-close {
+  display: none;
+}
+
+.why-accordion-item.is-open .why-acc-status .status-open {
+  display: none;
+}
+
+.why-accordion-item.is-open .why-acc-status .status-close {
+  display: inline;
+}
+
+.why-accordion-item.is-open .why-acc-arrow {
+  transform: rotate(180deg); /* 展開時由向下箭頭平滑翻轉為向上箭頭 */
+}
+
+.why-accordion-header:hover .why-acc-title {
+  transform: translateX(0.4vw);
+}
+
+.why-accordion-header:hover .why-acc-code,
+.why-accordion-header:hover .why-acc-title,
+.why-accordion-header:hover .why-acc-tag,
+.why-accordion-item.is-open .why-acc-code,
+.why-accordion-item.is-open .why-acc-title,
+.why-accordion-item.is-open .why-acc-tag {
+  color: var(--bg-black);
+}
+
+/* 橘色整列（hover / 展開）上，右側膠囊按鈕呈現高對比實心黑底橘字 */
+.why-accordion-header:hover .why-acc-status,
+.why-accordion-item.is-open .why-acc-status {
+  background-color: var(--bg-black);
+  border-color: var(--bg-black);
+  color: var(--brand-orange);
+}
+
+/* 純白展開內文抽屜（採 CSS Grid 0fr → 1fr 平滑伸縮，自動推移下方列） */
+.why-accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  background-color: var(--pure-white);
+  transition: grid-template-rows 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.why-accordion-item.is-open .why-accordion-panel {
+  grid-template-rows: 1fr;
+}
+
+.why-accordion-panel-inner {
+  overflow: hidden;
+}
+
+.why-accordion-answer {
+  padding: var(--space-45-h) calc(14vw + var(--space-135-w)) var(--space-45-h) 9vw; /* 左緣對齊上方 WHY 字首，右緣向左縮減 135w (7.81vw) */
+  font-size: var(--font-20);
+  font-weight: 400;
+  line-height: 1.75;
+  letter-spacing: 0.2em;
+  color: var(--bg-black);
+  text-align: justify;
+}
+
+/* =========================================
+17. 無障礙：尊重使用者「減少動態效果」偏好
+    ========================================= */
+@media (prefers-reduced-motion: reduce) {
+  .menu-drawer,
+  .menu-drawer-panel,
+  .menu-nav-list li,
+  .chapter-pill,
+  .pin-compare-cta,
+  .pin-compare-cta-arrow,
+  .showcase-wordmark,
+  .showcase-pill,
+  .showcase-pill-arrow,
+  .why-accordion-panel,
+  .why-acc-title {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+
+  .pin-orbit-track,
+  .pin-orbit-letter,
+  .plug-stamp-ring,
+  .showcase-ring-svg,
+  .showcase-up-arrow {
+    animation: none !important;
+  }
+}

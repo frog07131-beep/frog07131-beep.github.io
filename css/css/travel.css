@@ -1,0 +1,718 @@
+/* =========================================
+1. 浮動比例變數 (與 search.css 統一的 1728 × 1117 基準)
+   ========================================= */
+:root {
+  /* 色彩規範 */
+  --bg-black: #000000;
+  --brand-orange: #E5550D;
+  --pure-white: #FFFFFF;
+  --text-muted: #464444;
+  --hover-gray: #BEBBBA;
+
+  /* 框線粗度 (3 / 1728 = 0.1736vw) */
+  --line-weight: 0.174vw;
+
+  /* 頂部導覽與主區塊垂直比例 (vh) */
+  --nav-pad-x: 4.63vw;        /* 80 / 1728 */
+  --logo-size: 4.05vw;        /* 70 / 1728 */
+  --nav-h: 15.67vh;           /* 175 / 1117 (與 search 頁一致) */
+  --gap-top: 12.17vh;         /* 311 - 175 = 136 -> 136 / 1117，總頂距維持 311h */
+  --gap-bottom: 11.64vh;      /* 底間隔 (130 / 1117) */
+  --main-h: 60.52vh;          /* 主區塊高 (676 / 1117) */
+  --row-bar-h: 16.11vh;       /* 上下排框高 (180 / 1117) */
+  --row-mid-h: 12.09vh;       /* 中排高 (135 / 1117) */
+  --space-45-h: 4.03vh;       /* 上下內距 / 國家選項高 (45 / 1117) */
+
+  /* 下拉選單比例 (與 search.css 統一) */
+  --dropdown-gap: 1.34vh;     /* 15 / 1117 */
+  --dropdown-cap-2h: 6.71vh;  /* 75 / 1117 */
+  --dropdown-cap-h: 2.69vh;   /* 30 / 1117 */
+  --option-h: 4.03vh;         /* 45 / 1117 */
+
+  /* 水平寬度與間距比例 (vw & %) */
+  --top-left-w: 79.40vw;      /* 上排左框寬：對齊中排查詢器右緣 (80 + 1292 = 1372 / 1728) */
+  --mid-side-pad: 4.63vw;     /* 中排左右間隔 (80 / 1728) */
+  --bot-left-w: 28.01%;       /* 下排左框寬 (484 / 1728) */
+  --bot-right-w: 66.84%;      /* 下排右框寬 (1155 / 1728) */
+  --space-45-w: 2.60vw;       /* 45 / 1728 */
+  --space-90-w: 5.21vw;       /* 90 / 1728 */
+  --icon-90: 5.21vw;          /* 90 / 1728 */
+
+  /* 字級比例 (vw，與 search.css 統一) */
+  --font-36: 2.08vw;          /* 36 / 1728 */
+  --font-32: 1.85vw;          /* 32 / 1728 */
+  --font-20: 1.16vw;          /* 20 / 1728 */
+  --font-14: 0.81vw;          /* 14 / 1728 */
+  --font-10: max(10px, 0.58vw);
+}
+
+/* =========================================
+2. 全域重置與畫布
+   ========================================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--bg-black);
+  color: var(--brand-orange);
+  /* 全站字體：英數優先 Inter，中文自動銜接 Noto Sans TC */
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  overflow-x: hidden;
+}
+
+/* =========================================
+3. 頂部導覽列 (Logo + Menu，與 search.css 同步)
+   ========================================= */
+.top-nav {
+  position: relative;
+  width: 100%;
+  height: var(--nav-h);
+  padding: 0 var(--nav-pad-x);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.nav-left {
+  margin-top: 3.49vh; /* 39 / 1117，與右側 Menu 中心線齊平 */
+  display: flex;
+  align-items: center;
+  gap: 1.74vw;        /* 30 / 1728：讓標題左緣維持於 10.42vw (80 + 70 + 30) */
+}
+
+.nav-logo {
+  display: block;
+  width: var(--logo-size);
+  height: var(--logo-size);
+  flex-shrink: 0;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.main-title {
+  font-size: var(--font-36);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.6em;
+  color: var(--brand-orange);
+  white-space: nowrap;
+}
+
+.nav-logo:hover {
+  transform: scale(1.06);
+  opacity: 0.9;
+}
+
+.nav-logo img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.nav-menu-btn {
+  margin-top: 3.67vh; /* 41 / 1117 */
+  width: 5.79vw;      /* 100 / 1728 */
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1.34vh;        /* 15 / 1117 */
+  padding: 0;
+}
+
+.menu-bar {
+  display: block;
+  height: 1.07vh;     /* 12 / 1117 */
+  border-radius: 0.174vw;
+  transition: transform 0.2s ease, width 0.2s ease;
+}
+
+.bar-orange {
+  width: 100%;
+  background-color: var(--brand-orange);
+}
+
+.bar-white {
+  width: 50%;
+  background-color: var(--pure-white);
+}
+
+.nav-menu-btn:hover .bar-white {
+  width: 75%;
+}
+
+/* =========================================
+4. 主視覺畫布與雙排架構 (保留原上排佔位，中排與下排維持原位不動)
+   ========================================= */
+.canvas {
+  width: 100%;
+  padding-top: var(--gap-top);
+  padding-bottom: var(--gap-bottom);
+}
+
+.query-grid {
+  width: 100%;
+  height: var(--main-h);
+  padding-top: 24.22vh; /* 原上排 16.11vh + 原排間距 8.11vh，讓查詢列與使用說明維持原位不上移 */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* =========================================
+6. 中排區塊與自訂下拉選單
+   ========================================= */
+.row-middle {
+  width: 100%;
+  height: var(--row-mid-h);
+  padding: 2.24vh var(--mid-side-pad); /* 上下各內縮 25h (25 / 1117)，查詢列實高 85h (7.61vh)，不影響上下排定位 */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 30;
+}
+
+/* 左側兩顆膠囊 + 置中交換按鈕 (與 search.css 統一) */
+.search-action-area {
+  position: relative;
+  width: 74.77vw; /* 1292 / 1728 */
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.input-pill {
+  position: relative;
+  width: 35.88vw; /* 620 / 1728 */
+  height: 100%;
+  background-color: var(--pure-white); /* 膠囊底色改為純白 */
+  border: var(--line-weight) solid var(--brand-orange);
+  border-radius: 999px;
+  transition: box-shadow 0.2s ease;
+}
+
+.input-pill.active,
+.input-pill:focus-within {
+  box-shadow: 0 0 0 0.15vw var(--brand-orange);
+}
+
+.pill-trigger {
+  width: 100%;
+  height: 100%;
+  padding-left: 5.73vw; /* 99 / 1728 (與 search 頁對齊) */
+  padding-right: 3.5vw;
+  display: flex;
+  align-items: center;
+  gap: 2.2vw;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* 未選取時顯示橘色佔位文字；選取後轉為黑色大字並顯示右側小標 */
+.pill-text {
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: var(--font-32);
+  font-weight: 500;
+  letter-spacing: 0.6em;
+  color: var(--brand-orange);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.input-pill.has-value .pill-text {
+  color: var(--bg-black);
+}
+
+.pill-sublabel {
+  font-size: var(--font-20);
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.input-pill.has-value .pill-sublabel {
+  opacity: 1;
+}
+
+/* 中間交換按鈕：置中重疊於兩顆膠囊之間 */
+.btn-swap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  width: auto;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  z-index: 5;
+  transition: transform 0.25s ease;
+}
+
+.btn-swap.rotated {
+  transform: translate(-50%, -50%) rotate(180deg);
+}
+
+.btn-swap img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+/* 查詢按鈕 (與 search.css 統一) */
+.btn-submit {
+  width: 12.96vw; /* 224 / 1728 */
+  height: 100%;
+  background-color: var(--brand-orange);
+  border: var(--line-weight) solid var(--brand-orange);
+  border-radius: 999px;
+  color: var(--bg-black);
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: var(--font-36);
+  font-weight: 500;
+  letter-spacing: 0.6em;
+  padding-left: 0.6em;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-submit:hover {
+  background-color: var(--bg-black);
+  color: var(--brand-orange);
+}
+
+/* --- 下拉選單面板 (與 search.css 同步) --- */
+.dropdown-panel {
+  position: absolute;
+  top: calc(100% + var(--dropdown-gap));
+  left: 0;
+  width: 100%;
+  background-color: var(--pure-white);
+  border: var(--line-weight) solid var(--brand-orange);
+  border-radius: 2.03vw; /* 35 / 1728 */
+  overflow: hidden;
+  z-index: 100;
+  display: none;
+}
+
+.dropdown-panel.open {
+  display: block;
+}
+
+.dropdown-cap {
+  width: 100%;
+  height: var(--dropdown-cap-2h);
+  background-color: var(--pure-white);
+  display: flex;
+  align-items: center;
+  padding-left: var(--space-90-w);
+  font-size: calc(var(--font-20) * 0.85);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--bg-black);
+}
+
+.dropdown-cap-bottom {
+  height: var(--dropdown-cap-h);
+}
+
+.option-list {
+  list-style: none;
+  width: 100%;
+}
+
+.option-item {
+  width: 100%;
+  height: var(--option-h);
+  background-color: var(--pure-white);
+  color: var(--bg-black);
+  display: flex;
+  align-items: center;
+  padding-left: var(--space-90-w);
+  font-size: var(--font-20);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+  border-top: 1px solid #000000;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.option-icon {
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.6em;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+}
+
+.option-item:hover,
+.option-item:active {
+  background-color: var(--hover-gray);
+  color: var(--brand-orange);
+}
+
+.option-item.disabled {
+  opacity: 0.3;
+  pointer-events: none;
+  background-color: var(--pure-white); /* 停用選項底色改為純白 */
+  color: var(--bg-black);
+}
+
+/* =========================================
+7. 下排使用說明區塊
+   ========================================= */
+.row-bottom {
+  width: 100%;
+  height: var(--row-bar-h);
+  padding: 2.24vh 0; /* 上下各內縮 25h (25 / 1117)，線框實高 130h (11.63vh)，不影響中排定位 */
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--font-20);
+  letter-spacing: 0.1em;
+}
+
+.box-guide-label {
+  width: var(--bot-left-w);
+  height: 100%;
+  border: var(--line-weight) solid var(--brand-orange);
+  border-left: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: var(--space-45-w);
+}
+
+.box-guide-steps {
+  width: var(--bot-right-w);
+  height: 100%;
+  border: var(--line-weight) solid var(--brand-orange);
+  border-right: none;
+  display: flex;
+  align-items: center;
+  padding-left: var(--space-45-w);
+}
+
+.step-list {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-45-w);
+}
+
+.step-list li {
+  white-space: nowrap;
+}
+
+/* =========================================
+8. 側邊選單抽屜 (與 search.css 同步)
+   ========================================= */
+.menu-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.menu-drawer.open {
+  pointer-events: auto;
+  opacity: 1;
+}
+
+.menu-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.72);
+}
+
+.menu-drawer-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(420px, 85vw);
+  height: 100%;
+  background-color: var(--bg-black);
+  border-left: 3px solid var(--brand-orange);
+  padding: 48px 36px;
+  overflow-x: hidden;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.menu-drawer.open .menu-drawer-panel {
+  transform: translateX(0);
+}
+
+.menu-close-btn {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  background: transparent;
+  border: none;
+  color: var(--brand-orange);
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.menu-nav-list {
+  list-style: none;
+  margin-top: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* 選單選項預設（收合）狀態：向左偏移並隱藏，關閉時立即歸零延遲以便下次重播 */
+.menu-nav-list li {
+  opacity: 0;
+  transform: translateX(-28px);
+  transition: opacity 0.08s ease, transform 0.08s ease;
+  transition-delay: 0s;
+}
+
+/* 選單開啟狀態：由左至右平滑滑入並淡入 */
+.menu-drawer.open .menu-nav-list li {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 0.3s ease,
+    transform 0.325s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 選項逐項進場（Stagger）延遲設定：起始 0.075s，每項間隔 0.15s */
+.menu-drawer.open .menu-nav-list li:nth-child(1) { transition-delay: 0.075s; }
+.menu-drawer.open .menu-nav-list li:nth-child(2) { transition-delay: 0.225s; }
+.menu-drawer.open .menu-nav-list li:nth-child(3) { transition-delay: 0.375s; }
+.menu-drawer.open .menu-nav-list li:nth-child(4) { transition-delay: 0.525s; }
+.menu-drawer.open .menu-nav-list li:nth-child(5) { transition-delay: 0.675s; }
+.menu-drawer.open .menu-nav-list li:nth-child(6) { transition-delay: 0.825s; }
+
+/* 尊重使用者「減少動態效果」偏好設定，關閉過場與延遲 */
+@media (prefers-reduced-motion: reduce) {
+  .menu-drawer,
+  .menu-drawer-panel,
+  .menu-nav-list li {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+.menu-nav-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  color: var(--pure-white);
+  text-decoration: none;
+  font-size: 20px;
+  letter-spacing: 0.15em;
+  border-bottom: 1px solid var(--brand-orange);
+  transition: color 0.15s ease, padding-left 0.15s ease;
+}
+
+.menu-nav-list a:hover {
+  color: var(--brand-orange);
+  padding-left: 8px;
+}
+
+/* 目前所在頁面：選單文字變橘色 */
+.menu-nav-list a.is-current {
+  color: var(--brand-orange);
+}
+
+.menu-nav-arrow {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: block;
+  object-fit: contain;
+  transition: transform 0.18s ease;
+}
+
+.menu-nav-list a:hover .menu-nav-arrow {
+  transform: translateX(4px);
+}
+
+.menu-nav-list a.is-coming-soon {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.menu-nav-list a.is-coming-soon:hover {
+  color: var(--pure-white);
+  padding-left: 0;
+}
+
+.menu-nav-list a.is-coming-soon:hover .menu-nav-arrow {
+  transform: none;
+}
+
+
+/* ==================== 未選擇提示框（M3 dialog） ==================== */
+.m3-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  /* 消失：M3 emphasized accelerate，快速收掉 */
+  transition: opacity 0.2s cubic-bezier(0.3, 0, 0.8, 0.15);
+}
+
+.m3-dialog.open {
+  opacity: 1;
+  pointer-events: auto;
+  /* 出現：M3 emphasized decelerate，滑進來站穩 */
+  transition: opacity 0.35s cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+.m3-dialog-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.32);
+  cursor: pointer;
+}
+
+/* 淺色底提示框：寬度、最小高度與圓角放大 1.5 倍，上下內距對齊 45h 並將標題與標籤推向兩端 */
+.m3-dialog-box {
+  position: relative;
+  width: min(468px, calc(100vw - 48px)); /* 312 × 1.5 */
+  min-height: 276px;                     /* 原高約 184 × 1.5 */
+  padding: var(--space-45-h) 36px;       /* 上下內距 45h (4.03vh)，左右維持 36px */
+  border-radius: 42px;                   /* 28 × 1.5 */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--hover-gray);
+  --brand-orange: #E5550D;
+  color: var(--brand-orange);
+  /* 全站字體：英數優先 Inter，中文自動銜接 Noto Sans TC */
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  transform: scale(0.9);
+  transition: transform 0.2s cubic-bezier(0.3, 0, 0.8, 0.15);
+}
+
+.m3-dialog.open .m3-dialog-box {
+  transform: scale(1);
+  transition: transform 0.35s cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+.m3-dialog-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.m3-dialog-title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 400;
+}
+
+.m3-dialog-close {
+  width: 48px;
+  height: 48px;
+  margin: -12px -12px 0 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--hover-gray);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.m3-dialog-close:hover {
+  background: rgba(216, 194, 186, 0.08);
+}
+
+/* 提示框內文：使用純白色提升灰底可讀性，移除上外距讓 flex space-between 對稱置中 */
+.m3-dialog-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+  color: var(--pure-white);
+}
+
+/* 出發地與目的地標籤列：貼齊底距 45h，中間間隔至少 15h (15 / 1117 ≈ 1.34vh) */
+.m3-dialog-chips {
+  display: flex;
+  gap: max(16px, 1.43vh);
+  margin: 0;
+}
+
+/* 出發地／目的地未選提示標籤：框線、文字與左側虛線圓點統一為品牌橘色 */
+.m3-dialog-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px 0 8px;
+  border: 1px solid var(--brand-orange);
+  border-radius: 8px;
+  color: var(--brand-orange);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+}
+
+.m3-dialog-chip::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border: 1.5px dashed currentColor;
+  border-radius: 50%;
+}
+
+/* ==================== 提示框關掉後：標出沒選的欄位 ==================== */
+.input-pill.is-missing {
+  border-color: #ffb4ab;
+  box-shadow: 0 0 0 0.15vw #ffb4ab;
+}
+
+.input-pill.is-shaking {
+  animation: pill-shake 0.3s ease;
+}
+
+@keyframes pill-shake {
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-4px); }
+}
+
+/* 使用者開啟「減少動態效果」時：不縮放、不抖，只保留淡入與亮框 */
+@media (prefers-reduced-motion: reduce) {
+  .m3-dialog-box,
+  .m3-dialog.open .m3-dialog-box {
+    transform: none;
+  }
+
+  .input-pill.is-shaking {
+    animation: none;
+  }
+}
