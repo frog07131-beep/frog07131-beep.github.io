@@ -65,15 +65,16 @@
     </nav>
   </aside>
 
-  <!-- ==================== 文章章節底板 (距左右 215w、距上方 225h) ==================== -->
+  <!-- ==================== 文章章節底板 (距左右 215w、距上方 225h；02 與 03 同頁支援往下滑動疊卡接續) ==================== -->
   <main class="article-main">
-    <article class="chapter-sheet" aria-labelledby="chapter-heading">
+    <!-- ==================== 章節 2（02）灰底卡片 ==================== -->
+    <article class="chapter-sheet chapter-sheet--02" id="chapter-sheet-02" aria-labelledby="chapter-heading">
 
-      <!-- 頂部左右資訊：左上「章節 2」(距上 45h、左 90w)，右上數字標題「02」(64 級置右置上) -->
+      <!-- 頂部左右資訊：左上「章節 2」(距上 90h、左 90w)，右上數字標題「02」(64 級置右置上) -->
       <span class="chapter-label" id="chapter-label">章節 2</span>
       <span class="chapter-number" id="chapter-number" aria-label="章節編號 02">02</span>
 
-      <!-- 中段雙欄主內容：左欄距左 135w、距上 135h；右欄寬 540w 與標題間隔至少 45w -->
+      <!-- 中段雙欄主內容：左欄距左 135w、距上 180h；右欄寬 540w 與標題間隔至少 45w -->
       <section class="chapter-hero">
         <div class="chapter-col-left">
           <h1 class="chapter-heading" id="chapter-heading">你知道關於插頭的<br>基本知識嗎？</h1>
@@ -92,6 +93,8 @@
         </div>
       </section>
 
+      <!-- ==================== 章節 2（02）主體區塊 ==================== -->
+      <div class="chapter-body-02" id="chapter-body-02">
       <!-- 下方兩排統計數據（GSAP ScrollTrigger 數字跳動效果，上下排間隔 90h） -->
       <section class="chapter-stats" id="chapter-stats" aria-label="插頭重點數據">
         <div class="stat-item">
@@ -185,7 +188,265 @@
         </div>
       </section>
 
+      <!-- 下方左右雙欄導線說明卡片（與上方 2 PLUG / 3 PLUG 距 90h、卡片彼此距 45h） -->
+      <section class="chapter-wire-cards" aria-label="火線、地線與中性線說明">
+        <!-- 左欄：對應 2 PLUG（L.火線、N.中性線） -->
+        <div class="wire-card-col wire-card-col--left">
+          <div class="wire-card">
+            <h3 class="wire-card-title">L.火線</h3>
+            <p class="wire-card-body">火線(代號:L)是負責輸送電力的電線，將電流從電源帶入電器，使電器能夠正常運作。火線具有電壓，因此直接接觸可能造成觸電危險。</p>
+          </div>
+
+          <div class="wire-card">
+            <h3 class="wire-card-title">N.中性線</h3>
+            <p class="wire-card-body">中性線(代號:N)主要負責形成電流的回流路徑，讓電流通過電器後回到電源，形成完整的電路。正常情況下，中性線的電壓接近零，但仍不能隨意觸碰。</p>
+          </div>
+        </div>
+
+        <!-- 右欄：對應 3 PLUG（L.火線、G.地線、N.中性線） -->
+        <div class="wire-card-col wire-card-col--right">
+          <div class="wire-card">
+            <h3 class="wire-card-title">L.火線</h3>
+            <p class="wire-card-body">火線(代號:L)是負責輸送電力的電線，將電流從電源帶入電器，使電器能夠正常運作。火線具有電壓，因此直接接觸可能造成觸電危險。</p>
+          </div>
+
+          <div class="wire-card">
+            <h3 class="wire-card-title">G.地線</h3>
+            <p class="wire-card-body">地線(代號:G)是一種安全保護裝置，平時不負責供應電器運作所需的電流。當電器內部發生漏電或故障時，地線能提供電流通往大地的路徑，並協助保護裝置切斷電源，降低人體觸電的風險。</p>
+          </div>
+
+          <div class="wire-card">
+            <h3 class="wire-card-title">N.中性線</h3>
+            <p class="wire-card-body">中性線(代號:N)主要負責形成電流的回流路徑，讓電流通過電器後回到電源，形成完整的電路。正常情況下，中性線的電壓接近零，但仍不能隨意觸碰。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 底部「編輯資訊」區塊（與上方導線卡片距 135h） -->
+      <footer class="chapter-editorial" aria-labelledby="editorial-heading">
+        <div class="editorial-bar">
+          <h2 class="editorial-heading" id="editorial-heading">編輯資訊</h2>
+        </div>
+
+        <div class="editorial-body">
+          <div class="editorial-meta">
+            <div class="editorial-meta-group">
+              <span class="editorial-meta-label">作者</span>
+              <p class="editorial-meta-value">臺藝無理編輯部</p>
+            </div>
+            <div class="editorial-meta-group">
+              <span class="editorial-meta-label">刊登資訊</span>
+              <time class="editorial-meta-value" datetime="2026-11-06">2026-11-6</time>
+            </div>
+          </div>
+
+          <span class="editorial-vline" aria-hidden="true"></span>
+
+          <div class="editorial-about">
+            <h3 class="editorial-about-title">臺藝無理編輯部 ｜ 世界很大，什麼都值得聊聊</h3>
+            <p class="editorial-about-text">這是一個收集各種觀點與故事的作家，從時事新聞、社會議題到生活大小事，只要有值得分享的內容，都可能成為我們的刊物。無論是認真的分析，還是天馬行空的想法，都能在這裡找到自己的位置。</p>
+          </div>
+        </div>
+      </footer>
+      </div>
     </article>
+
+    <!-- ==================== 章節 3（03）橘底卡片（緊接在 02 下方，Layered Parallax Scroll 向上覆蓋收起 02） ==================== -->
+    <section class="chapter-deck-next" id="chapter-deck-03" aria-label="章節 3">
+      <article class="chapter-sheet chapter-sheet--03 theme-orange" id="chapter-sheet-03" aria-labelledby="chapter-heading-03">
+        <!-- 頂部左右資訊：沿用 02 設定，文字為純黑 -->
+        <span class="chapter-label">章節 3</span>
+        <span class="chapter-number" aria-label="章節編號 03">03</span>
+
+        <!-- 中段雙欄主內容：左主標＋右欄文繞圖黑橘圓章 -->
+        <section class="chapter-hero">
+          <div class="chapter-col-left">
+            <h1 class="chapter-heading" id="chapter-heading-03">15種插頭你認識<br>幾種？</h1>
+          </div>
+
+          <div class="chapter-col-right">
+            <!-- 章節 3 專用文繞圖區塊：前三排滿寬、至少第 3 排下方出現 270w 黑圈＋180w 橘圈文繞圖 -->
+            <div class="chapter-wrap-body" id="chapter-wrap-body">
+              <span class="wrap-line-spacer" aria-hidden="true"></span>
+              <div class="plug-stamp-float" aria-label="TYPE-A PLUG IN 立體插頭圓章">
+                <!-- 由 article.js 以 360° 等角座標動態生成均勻環形文字 -->
+                <svg class="plug-stamp-ring" id="plug-stamp-ring" viewBox="0 0 270 270" aria-hidden="true"></svg>
+                <div class="plug-stamp-inner">
+                  <img src="./img/plug-3d-D.png" alt="立體插頭示意圖" class="plug-stamp-img">
+                </div>
+              </div>
+              <p class="chapter-body chapter-body--wrap" id="chapter-wrap-text">世界各國因為歷史背景、工業發展與用電安全標準不同，目前全球共演化出從 Type-A 到 Type-O 共十五種主要插頭規格。除了常見的兩腳扁平與圓柱外型，還包含專為高功率電器設計的三腳接地與內建保險絲結構。無論你是經常跨國旅行的旅人，或是對日常工業設計充滿好奇，認識這十五種插頭的差異，都能讓你更安心地連結世界各地的電力。</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 章節 3（03）主體區塊：世界上的插頭規格種類＋雙排反向輪播＋四大規格＋五圓互動輪播＋黑圓開關 -->
+        <div class="chapter-body-03" id="chapter-body-03">
+        <!-- 小標「世界上的插頭規格種類」與下方置中細黑底線（比照章節 2 小標樣式，距上方黑橘圈 270h、20 級、字距 20%） -->
+        <div class="chapter-types-header">
+          <h2 class="chapter-types-heading">世界上的插頭規格種類</h2>
+          <span class="chapter-types-divider" aria-hidden="true"></span>
+        </div>
+
+        <!-- 雙排 TYPE-A～TYPE-O 反向無限輪播（距小標 90h、兩排間隔 90h、滑動時同步加速） -->
+        <section class="plug-marquee-section" id="plug-marquee-section" aria-label="世界上的 15 種插頭規格輪播">
+          <div class="plug-marquee-row" data-direction="-1">
+            <div class="plug-marquee-track" id="plug-marquee-track-top"></div>
+          </div>
+          <div class="plug-marquee-row" data-direction="1">
+            <div class="plug-marquee-track" id="plug-marquee-track-bottom"></div>
+          </div>
+        </section>
+
+        <!-- 下方四大規格交錯插頭電線區塊（距上方輪播 90h、彼此垂直間距 90h；捲動進入視窗時依序長出電線、繞圈與插頭） -->
+        <section class="chapter-spec-cords" id="chapter-spec-cords" aria-label="全球四大插頭規格介紹">
+          <!-- 1. 美式規格（左插頭繞圈＋右延伸電線） -->
+          <article class="spec-cord-item spec-cord-item--left">
+            <svg class="spec-cord-svg" viewBox="0 0 1298 300" aria-hidden="true">
+              <path class="cord-line-path" d="M 1298 277.5 H 398 A 112.5 112.5 0 0 1 398 52.5 A 112.5 112.5 0 0 1 398 277.5 A 112.5 112.5 0 0 1 285.5 165 V 98 Q 285.5 68 255.5 68 H 176" fill="none" stroke="#000000" stroke-width="45" stroke-linecap="butt" stroke-linejoin="round" />
+              <g class="cord-plug-prongs">
+                <rect x="42" y="34" width="58" height="16" rx="8" fill="#000000" />
+                <rect x="42" y="86" width="58" height="16" rx="8" fill="#000000" />
+              </g>
+              <path class="cord-plug-head" d="M 94 6 H 134 C 166 6, 186 30, 186 68 C 186 106, 166 130, 134 130 H 94 Z" fill="#000000" />
+            </svg>
+            <div class="spec-cord-content">
+              <h3 class="spec-cord-title">美式規格</h3>
+              <p class="spec-cord-desc">主要對應 Type-A 與 Type-B，採兩片平行扁腳（B 型附圓柱接地腳），常見電壓為 100–127V，廣泛通行於臺灣、美國、日本、加拿大與墨西哥等地區。</p>
+            </div>
+          </article>
+
+          <!-- 2. 大陸規格（右插頭繞圈＋左延伸電線） -->
+          <article class="spec-cord-item spec-cord-item--right">
+            <svg class="spec-cord-svg" viewBox="0 0 1298 300" aria-hidden="true">
+              <path class="cord-line-path" d="M 1298 277.5 H 398 A 112.5 112.5 0 0 1 398 52.5 A 112.5 112.5 0 0 1 398 277.5 A 112.5 112.5 0 0 1 285.5 165 V 98 Q 285.5 68 255.5 68 H 176" fill="none" stroke="#000000" stroke-width="45" stroke-linecap="butt" stroke-linejoin="round" />
+              <g class="cord-plug-prongs">
+                <rect x="42" y="34" width="58" height="16" rx="8" fill="#000000" />
+                <rect x="42" y="86" width="58" height="16" rx="8" fill="#000000" />
+              </g>
+              <path class="cord-plug-head" d="M 94 6 H 134 C 166 6, 186 30, 186 68 C 186 106, 166 130, 134 130 H 94 Z" fill="#000000" />
+            </svg>
+            <div class="spec-cord-content">
+              <h3 class="spec-cord-title">大陸規格</h3>
+              <p class="spec-cord-desc">涵蓋歐規 Type-C、E、F 以及澳規八字扁腳 Type-I 等多種規格，電壓普遍為 220–240V，通行於中國大陸、歐洲多數國家與紐澳地區。</p>
+            </div>
+          </article>
+
+          <!-- 3. 英式規格（左插頭繞圈＋右延伸電線） -->
+          <article class="spec-cord-item spec-cord-item--left">
+            <svg class="spec-cord-svg" viewBox="0 0 1298 300" aria-hidden="true">
+              <path class="cord-line-path" d="M 1298 277.5 H 398 A 112.5 112.5 0 0 1 398 52.5 A 112.5 112.5 0 0 1 398 277.5 A 112.5 112.5 0 0 1 285.5 165 V 98 Q 285.5 68 255.5 68 H 176" fill="none" stroke="#000000" stroke-width="45" stroke-linecap="butt" stroke-linejoin="round" />
+              <g class="cord-plug-prongs">
+                <rect x="42" y="34" width="58" height="16" rx="8" fill="#000000" />
+                <rect x="42" y="86" width="58" height="16" rx="8" fill="#000000" />
+              </g>
+              <path class="cord-plug-head" d="M 94 6 H 134 C 166 6, 186 30, 186 68 C 186 106, 166 130, 134 130 H 94 Z" fill="#000000" />
+            </svg>
+            <div class="spec-cord-content">
+              <h3 class="spec-cord-title">英式規格</h3>
+              <p class="spec-cord-desc">以安全性著稱的 Type-G 為主，採三根粗矩形扁腳呈品字排列並內建保險絲，電壓為 220–250V，主要用於英國、香港、新加坡與馬來西亞等地。</p>
+            </div>
+          </article>
+
+          <!-- 4. 舊英規格（右插頭繞圈＋左延伸電線） -->
+          <article class="spec-cord-item spec-cord-item--right">
+            <svg class="spec-cord-svg" viewBox="0 0 1298 300" aria-hidden="true">
+              <path class="cord-line-path" d="M 1298 277.5 H 398 A 112.5 112.5 0 0 1 398 52.5 A 112.5 112.5 0 0 1 398 277.5 A 112.5 112.5 0 0 1 285.5 165 V 98 Q 285.5 68 255.5 68 H 176" fill="none" stroke="#000000" stroke-width="45" stroke-linecap="butt" stroke-linejoin="round" />
+              <g class="cord-plug-prongs">
+                <rect x="42" y="34" width="58" height="16" rx="8" fill="#000000" />
+                <rect x="42" y="86" width="58" height="16" rx="8" fill="#000000" />
+              </g>
+              <path class="cord-plug-head" d="M 94 6 H 134 C 166 6, 186 30, 186 68 C 186 106, 166 130, 134 130 H 94 Z" fill="#000000" />
+            </svg>
+            <div class="spec-cord-content">
+              <h3 class="spec-cord-title">舊英規格</h3>
+              <p class="spec-cord-desc">對應早期英式標準 Type-D 與 Type-M，特徵為三根粗圓柱腳呈三角形排列（上方接地腳較粗），電壓為 220–240V，常見於印度、南非與部分國協地區。</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- 下方五圓同心互動輪播展示＋底部導覽按鈕區（僅中央顯示該型號彩色立體插圖，兩側顯示插座圖，點擊左右圓可循環切換 A–O） -->
+        <section class="chapter-plug-showcase" id="chapter-plug-showcase" aria-label="插頭型號互動輪播與導覽">
+          <!-- 五圓同心舞台（背景 630w 細黑圓置中固定，15 顆插頭圓圈本體隨滑鼠左右拖曳連續滑動、縮放與換位） -->
+          <div class="showcase-stage" id="showcase-stage" role="region" aria-roledescription="carousel" aria-label="全球 15 種插頭互動輪播（可左右拖曳滑動整排圓圈，點擊中央前往對應插頭圖鑑）">
+            <div class="showcase-ring-top" aria-hidden="true"></div>
+            <!-- 由 article.js 動態建立 A–O 共 15 顆連續滑動圓圈卡 -->
+            <div class="showcase-cards" id="showcase-cards"></div>
+          </div>
+
+          <!-- 中央幾何字標 TYPE - X（總寬 305w，隨互動輪播同步切換，點擊亦跳轉對應插頭圖鑑） -->
+          <a href="./guide.html?view=detail&type=A" class="showcase-wordmark" id="showcase-wordmark" draggable="false" aria-label="前往 TYPE-A 插頭圖鑑詳情">
+            <img src="./img/letter-T.png" alt="" class="showcase-wordmark-letter" draggable="false">
+            <img src="./img/letter-Y.png" alt="" class="showcase-wordmark-letter" draggable="false">
+            <img src="./img/letter-P.png" alt="" class="showcase-wordmark-letter" draggable="false">
+            <img src="./img/letter-E.png" alt="" class="showcase-wordmark-letter" draggable="false">
+            <span class="showcase-wordmark-dash" aria-hidden="true"></span>
+            <img src="./img/letter-A.png" alt="" class="showcase-wordmark-letter" id="showcase-wordmark-type" draggable="false">
+          </a>
+
+          <!-- 底部一體式 630w 細黑直立長圓外框：上方「點擊前往」＋左右黑色導覽膠囊，下方無縫接續高 675h 與 540w 黑色圓形編輯資訊 -->
+          <div class="showcase-cta-zone">
+            <div class="showcase-capsule-outline" aria-hidden="true"></div>
+
+            <div class="showcase-cta-row">
+              <a href="./guide.html?view=map" class="showcase-pill showcase-pill--left">
+                <svg class="showcase-pill-arrow showcase-pill-arrow--left" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M18 18L6 6M6 6H15.5M6 6V15.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="showcase-pill-label">插頭世界地圖</span>
+              </a>
+
+              <div class="showcase-cta-hint-wrap">
+                <svg class="showcase-up-arrow" viewBox="0 0 45 20" preserveAspectRatio="none" aria-hidden="true">
+                  <polygon points="22.5,0 45,20 0,20" fill="currentColor" />
+                </svg>
+                <span class="showcase-cta-hint">點擊前往</span>
+              </div>
+
+              <a href="./guide.html?view=gallery&spec=all&page=1" class="showcase-pill showcase-pill--right">
+                <span class="showcase-pill-label">插頭圖鑑</span>
+                <svg class="showcase-pill-arrow showcase-pill-arrow--right" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M6 18L18 6M18 6H8.5M18 6V15.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </a>
+            </div>
+
+            <!-- 下方接續區塊（寬同上方 630w、上方距 405h），內置可捲動落位並支援點擊上下撥動的 540w 實心黑圓「編輯資訊」開關 -->
+            <footer class="editorial-03-zone" id="editorial-03-zone" aria-labelledby="editorial-03-heading">
+              <div class="editorial-03-circle" id="editorial-03-circle" role="button" tabindex="0" aria-pressed="true" aria-label="切換編輯資訊開關位置">
+                <div class="editorial-03-bar">
+                  <h2 class="editorial-03-heading" id="editorial-03-heading">編輯資訊</h2>
+                </div>
+
+                <div class="editorial-03-body">
+                  <div class="editorial-03-meta">
+                    <div class="editorial-03-meta-group">
+                      <span class="editorial-03-label">作者</span>
+                      <p class="editorial-03-value">臺藝無理編輯部</p>
+                    </div>
+                    <div class="editorial-03-meta-group">
+                      <span class="editorial-03-label">刊登資訊</span>
+                      <time class="editorial-03-value" datetime="2026-11-06">2026-11-6</time>
+                    </div>
+                  </div>
+
+                  <span class="editorial-03-vline" aria-hidden="true"></span>
+
+                  <div class="editorial-03-about">
+                    <span class="editorial-03-label editorial-03-about-heading">作者</span>
+                    <div class="editorial-03-text-wrap">
+                      <span class="editorial-03-arc-spacer" aria-hidden="true"></span>
+                      <p class="editorial-03-text">這是一個收集各種觀點與故事的編輯部，從時事、社會議題到生活大小事，只要值得分享，都能找到位置。</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </footer>
+          </div>
+        </section>
+      </div>
+    </article>
+    </section>
   </main>
 
   <!-- GSAP 與 ScrollTrigger 外掛（供下方 Number Counter 捲動觸發動畫使用） -->
