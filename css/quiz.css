@@ -8,6 +8,7 @@
   --card-gray: #D9D9D9;
   --pure-white: #FFFFFF;
   --text-muted: #464444;
+  --hover-gray: #BEBBBA;
 
   /* 框線粗度 (3 / 1728 = 0.1736vw) */
   --line-weight: 0.174vw;
@@ -46,20 +47,27 @@
   padding: 0;
 }
 
+/* 測驗頁固定滿版長寬（100vw × 100vh），禁止畫面上下左右捲動 */
+html,
 body {
-  width: 100%;
-  min-height: 100vh;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+body {
   background-color: var(--bg-black);
   color: var(--pure-white);
-  font-family: 'Noto Sans TC', sans-serif;
-  overflow-x: hidden;
+  /* 全站字體：英數優先 Inter，中文自動銜接 Noto Sans TC */
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
 }
 
 .quiz-stage {
   display: none;
   position: relative;
-  width: 100%;
-  min-height: 100vh;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
 }
 
 .quiz-stage.is-active {
@@ -77,7 +85,7 @@ body {
   padding: 0 var(--nav-pad-x);
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
+  justify-content: flex-end; /* 遊戲頁沒有 logo，選單按鈕維持在右邊 */
   z-index: 120;
   pointer-events: none;
 }
@@ -264,6 +272,11 @@ body[data-stage="question"] .bar-orange {
 .menu-nav-list a:hover {
   color: var(--brand-orange);
   padding-left: 8px;
+}
+
+/* 目前所在頁面：選單文字變橘色 */
+.menu-nav-list a.is-current {
+  color: var(--brand-orange);
 }
 
 .menu-nav-arrow {
@@ -511,7 +524,7 @@ body[data-stage="question"] .bar-orange {
   padding: 0.6vh 1.4vw;
   border: var(--line-weight) solid var(--brand-orange);
   border-radius: 999px;
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
   font-size: var(--font-20);
   font-weight: 700;
   letter-spacing: 0.15em;
@@ -675,25 +688,60 @@ body[data-stage="question"] .bar-orange {
 }
 
 /* 提示訊息 */
+/* 放在 NEXT 右邊的橘底上，只用一行黑字，不再用膠囊框 */
 .quiz-hint {
   position: absolute;
-  left: 17.59vw;
-  top: 72vh;
-  z-index: 3;
+  left: calc(12.38vw + 20.78vw + 1.6vw); /* 導覽圓鈕右邊 */
+  top: calc(81.83vh + var(--circle-btn-size) / 2);
+  z-index: 5;
+  margin: 0;
   font-size: var(--font-20);
   font-weight: 700;
   letter-spacing: 0.12em;
   color: var(--bg-black);
-  background-color: var(--brand-orange);
-  padding: 0.7vh 1.6vw;
-  border-radius: 999px;
+  white-space: nowrap;
   opacity: 0;
+  transform: translate(-0.6vw, -50%);
   pointer-events: none;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .quiz-hint.is-visible {
   opacity: 1;
+  transform: translate(0, -50%);
+}
+
+/* 還沒選答案：NEXT 變淡，看起來還不能按 */
+.quiz-circle-btn.btn-next.is-locked {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.quiz-circle-btn.btn-next.is-locked:hover {
+  background-color: var(--bg-black);
+  color: var(--brand-orange);
+  transform: none;
+}
+
+.quiz-circle-btn.btn-next.is-locked:hover .circle-btn-icon {
+  filter: invert(41%) sepia(93%) saturate(2258%) hue-rotate(4deg) brightness(95%) contrast(94%);
+}
+
+/* 沒選就按 NEXT：選項輕輕晃一下、外框亮起來，提醒要先選 */
+.options-row.needs-answer .option-card {
+  border-color: var(--brand-orange);
+  animation: quizNudge 0.45s ease;
+}
+
+@keyframes quizNudge {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .options-row.needs-answer .option-card { animation: none; }
 }
 
 /* 左下導覽雙圓鈕 (button: x=214, y=914, w=359, 兩顆 118×118，位於左下橘底區) */
@@ -813,7 +861,7 @@ body[data-stage="question"] .bar-orange {
 }
 
 .loading-title {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
   font-size: var(--font-40);
   font-weight: 700;
   letter-spacing: 0.55em;
@@ -846,7 +894,7 @@ body[data-stage="question"] .bar-orange {
 }
 
 .loading-percent {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
   font-size: var(--font-24);
   font-weight: 500;
   letter-spacing: 0.2em;
@@ -869,35 +917,37 @@ body[data-stage="question"] .bar-orange {
 }
 
 /* ========================================================================
-   9. STAGE 4: 測驗結算 (承接 4-3 並對應 4-4 GOOD / PASS / FAIL)
+   9. STAGE 4: 測驗結算 (固定收斂於 100vh 單屏內，不可捲動)
    ======================================================================== */
 .stage-result {
-  padding: 15vh 8vw 8vh;
+  padding: 11vh 8vw 4vh;
   background-color: var(--bg-black);
 }
 
 .result-panel {
   width: 100%;
   max-width: 84vw;
+  height: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 5vh;
+  gap: 3vh;
 }
 
 .result-hero {
+  flex: 0 0 auto;
   background-color: var(--brand-orange);
   border-radius: var(--board-radius);
-  padding: 5vh 5vw;
+  padding: 3.2vh 4.5vw;
   color: var(--bg-black);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2.6vh;
+  gap: 1.8vh;
 }
 
 .result-score-pill {
-  padding: 0.7vh 1.8vw;
+  padding: 0.55vh 1.6vw;
   border-radius: 999px;
   background-color: var(--bg-black);
   color: var(--brand-orange);
@@ -910,14 +960,14 @@ body[data-stage="question"] .bar-orange {
   display: flex;
   align-items: center;
   gap: 1.5vw;
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
   font-size: var(--font-64);
   font-weight: 700;
   letter-spacing: 0.28em;
 }
 
 .result-grade-letters img {
-  height: min(8.15vh, 5.2vw);
+  height: min(6.8vh, 4.6vw);
   width: auto;
   display: block;
 }
@@ -925,7 +975,7 @@ body[data-stage="question"] .bar-orange {
 .result-subhead {
   font-size: var(--font-24);
   font-weight: 500;
-  line-height: 1.6;
+  line-height: 1.5;
   letter-spacing: 0.1em;
 }
 
@@ -933,15 +983,15 @@ body[data-stage="question"] .bar-orange {
   display: flex;
   align-items: center;
   gap: 2vw;
-  margin-top: 1vh;
+  margin-top: 0.4vh;
 }
 
 .result-btn {
   width: 15.57vw; /* 269 / 1728 */
-  height: 5vh;
+  height: 4.6vh;
   border-radius: 999px;
   border: var(--line-weight) solid var(--bg-black);
-  font-family: 'Noto Sans TC', sans-serif;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
   font-size: var(--font-20);
   font-weight: 700;
   letter-spacing: 0.2em;
@@ -951,7 +1001,16 @@ body[data-stage="question"] .bar-orange {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.55em; /* icon 與按鈕文字間距 */
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* 結算頁按鈕左側 icon（button-7 重來 / button-6 返回） */
+.result-btn-icon {
+  width: 1.15em;
+  height: 1.15em;
+  flex-shrink: 0;
+  display: block;
 }
 
 .btn-playagain {
@@ -974,64 +1033,375 @@ body[data-stage="question"] .bar-orange {
   color: var(--pure-white);
 }
 
-.result-review h3 {
-  font-size: var(--font-32);
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  color: var(--brand-orange);
-  margin-bottom: 2.5vh;
+
+
+/* ==================== 選完答案：立即顯示對錯與解析 ==================== */
+/* 作答後選項鎖住：不再有 hover 框 */
+.options-row.is-answered .option-card {
+  cursor: default;
 }
 
-.review-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 1.8vh;
+.options-row.is-answered .option-card:not(.is-selected):hover {
+  border-color: transparent;
 }
 
-.review-item {
-  padding: 2.2vh 2.4vw;
-  border: var(--line-weight) solid rgba(229, 85, 13, 0.55);
-  border-radius: 1.4vw;
-  background-color: #111111;
-  display: flex;
-  flex-direction: column;
-  gap: 0.9vh;
-}
-
-.review-item.is-correct {
+/* 選錯的那張：留橘框、變淡，正確答案則是實心橘底 */
+.options-row.is-answered .option-card.is-wrong,
+.options-row.is-answered .option-card.is-wrong:hover {
   border-color: var(--brand-orange);
+  opacity: 0.45;
 }
 
-.review-head {
+/* 放在黑色面板右下的空白處 */
+.quiz-feedback {
+  position: absolute;
+  left: 47vw;
+  top: 70vh;
+  width: 38vw;
+  z-index: 4;
+  color: var(--brand-orange);
+  opacity: 0;
+  transform: translateY(1.2vh);
+  pointer-events: none;
+  transition: opacity 0.35s cubic-bezier(0.05, 0.7, 0.1, 1), transform 0.35s cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+.quiz-feedback.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.feedback-head {
   display: flex;
+  align-items: flex-start; /* 正確答案太長換行時，標籤維持在第一行 */
+  gap: 1.4vw;
+  margin-bottom: 1.4vh;
+}
+
+.feedback-verdict {
+  padding: 0.5vh 1.4vw;
+  border: var(--line-weight) solid var(--brand-orange);
+  border-radius: 999px;
+  background-color: var(--brand-orange);
+  color: var(--bg-black);
+  font-size: var(--font-20);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  padding-left: calc(1.4vw + 0.2em);
+  line-height: 1.3;
+  white-space: nowrap; /* 「答對／答錯」不換行 */
+  flex-shrink: 0;      /* 旁邊文字再長也不會把標籤擠扁 */
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 2vw;
+}
+
+.feedback-verdict.is-wrong {
+  /* 答錯：淺灰底 (--hover-gray) 配品牌橘字，與結算回顧的「答錯」標籤一致 */
+  background-color: var(--hover-gray);
+  border-color: var(--hover-gray);
+  color: var(--brand-orange);
+}
+
+/* 答對標籤內的幾何圓圈：以純 CSS 圓環取代過細的字元「○」，粗度對齊粗體文字與 ✕ */
+.verdict-circle {
+  display: inline-block;
+  width: 0.78em;
+  height: 0.78em;
+  margin-right: 0.35em;
+  border: 0.15em solid currentColor;
+  border-radius: 50%;
+  vertical-align: -0.08em;
+  flex-shrink: 0;
+}
+
+.feedback-answer {
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
   font-size: var(--font-20);
   font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  padding-top: 0.5vh; /* 跟標籤文字的第一行對齊 */
 }
 
-.review-tag {
-  padding: 0.35vh 1vw;
-  border-radius: 999px;
+.feedback-explain {
+  margin: 0;
   font-size: var(--font-16);
-  font-weight: 700;
-  white-space: nowrap;
+  line-height: 1.7;
+  letter-spacing: 0.06em;
+  color: var(--card-gray);
 }
 
-.review-tag.ok {
+@media (prefers-reduced-motion: reduce) {
+  .quiz-feedback { transform: none; }
+}
+
+/* ==================== 結算頁：7 個圈圈 ==================== */
+.result-dots {
+  display: flex;
+  align-items: center;
+  gap: 1.2vw;
+}
+
+.result-dot {
+  position: relative;
+  width: min(3.6vw, 5.6vh);
+  height: min(3.6vw, 5.6vh);
+  padding: 0;
+  border-radius: 50%;
+  border: var(--line-weight) solid var(--bg-black);
+  background-color: transparent;
+  color: var(--bg-black);
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: var(--font-20);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+/* 答對：實心黑；答錯：空心 */
+.result-dot.is-correct {
+  background-color: var(--bg-black);
+  color: var(--brand-orange);
+}
+
+.result-dot:hover,
+.result-dot:focus-visible {
+  transform: translateY(-0.4vh);
+  outline: none;
+}
+
+/* 目前顯示在下方卡片的那一題：外圈多一道黑環 */
+.result-dot.is-active {
+  box-shadow: 0 0 0 0.3vw var(--brand-orange), 0 0 0 0.5vw var(--bg-black);
+}
+
+.dot-tip-title {
+  color: var(--brand-orange);
+  font-size: var(--font-20);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.dot-tip-title b {
+  font-weight: 700;
+}
+
+/* 結算回顧答錯標籤：與答題頁一致採用淺灰底 (--hover-gray) 配品牌橘字 */
+.detail-card.is-wrong .dot-tip-title b {
+  padding: 0.1vh 0.6vw;
+  border-radius: 999px;
+  background-color: var(--hover-gray);
+  color: var(--brand-orange);
+}
+
+.dot-tip-q {
+  color: var(--pure-white);
+}
+
+.dot-tip-row {
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+}
+
+.dot-tip-explain {
+  margin-top: 0.4vh;
+  padding-top: 0.8vh;
+  border-top: 1px solid #333333;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result-dot:hover,
+  .result-dot:focus-visible { transform: none; }
+}
+
+/* ==================== 結算圈圈的解析卡片內容 ==================== */
+.detail-card.is-correct .dot-tip-title b {
+  padding: 0.1vh 0.6vw;
+  border-radius: 999px;
   background-color: var(--brand-orange);
   color: var(--bg-black);
 }
 
-.review-tag.wrong {
-  background-color: var(--text-muted);
+.dot-tip-q {
+  display: flex;
+  align-items: center;
+  gap: 0.8vw;
+}
+
+.tip-q-img {
+  width: 3.2vw;
+  min-width: 44px;
+  height: auto;
+  flex-shrink: 0;
+  filter: url(#quiz-orange-tint);
+}
+
+.tip-tiles {
+  display: flex;
+  align-items: stretch;
+  gap: 0.8vw;
+  margin-top: 0.6vh;
+}
+
+.tip-tile {
+  flex: 1;
+  min-width: 0;
+  padding: 1.2vh 0.8vw;
+  border: 1px solid #333333;
+  border-radius: 0.8vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8vh;
+  text-align: center;
+}
+
+.tip-tile.is-mine {
+  opacity: 0.6;
+}
+
+.tip-tile.is-right {
+  border-color: var(--brand-orange);
+}
+
+.tip-tile-label {
+  align-self: flex-start;
+  font-size: max(12px, 0.75vw);
+  color: var(--card-gray);
+  letter-spacing: 0.1em;
+}
+
+.tip-tile.is-right .tip-tile-label {
+  color: var(--brand-orange);
+}
+
+/* 結算解析插圖統一鎖定為正方形容器並以 object-fit: contain 等比縮放，避免直長型插頭（如 Type-L）撐高卡片 */
+.tip-tile-img {
+  width: 4.2vw;
+  height: 4.2vw;
+  min-width: 56px;
+  min-height: 56px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+  filter: url(#quiz-orange-tint);
+}
+
+.tip-tile-name {
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: var(--font-16);
+  color: var(--pure-white);
+  line-height: 1.4;
+}
+
+.tip-arrow {
+  align-self: center;
+  color: var(--brand-orange);
+  font-size: var(--font-20);
+}
+
+/* ==================== 結算頁：解析卡片（固定高度填滿單屏剩餘空間，切換 1–7 題長寬不跳動） ==================== */
+.result-detail {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+}
+
+.detail-card {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3.5vw;
+  padding: 2.8vh 3.5vw;
+  border: var(--line-weight) solid var(--brand-orange);
+  border-radius: var(--board-radius);
+  background-color: #111111;
+  color: var(--card-gray);
+  overflow: hidden;
+  animation: detailIn 0.3s cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+.detail-card.is-wrong {
+  border-color: rgba(229, 85, 13, 0.55);
+}
+
+@keyframes detailIn {
+  from { opacity: 0; transform: translateY(1vh); }
+}
+
+.detail-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4vh;
+}
+
+.detail-card .dot-tip-title {
+  font-size: var(--font-24);
+}
+
+.detail-card .dot-tip-q {
+  font-size: var(--font-24);
+  font-weight: 500;
+  line-height: 1.45;
   color: var(--pure-white);
 }
 
-.review-detail {
-  font-size: var(--font-16);
+.detail-card .dot-tip-explain {
+  margin: 0;
+  padding-top: 1.4vh;
+  border-top: 1px solid #333333;
+  font-size: var(--font-20);
   line-height: 1.65;
-  color: var(--card-gray);
+}
+
+.detail-card .tip-tiles {
+  margin: 0;
+  gap: 1.2vw;
+  align-items: center;
+}
+
+/* 左右答案卡固定長寬，上方標籤固定位置，內部插圖與文字垂直置中，避免不同題型高低不一 */
+.detail-card .tip-tile {
+  position: relative;
+  width: 11.5vw;
+  min-width: 140px;
+  height: 24vh;
+  flex: none;
+  padding: 4.4vh 1vw 1.8vh;
+  border-radius: 1.2vw;
+  justify-content: center;
+  gap: 1.4vh;
+}
+
+.detail-card .tip-tile-label {
+  position: absolute;
+  top: 1.4vh;
+  left: 1vw;
+  font-size: var(--font-16);
+}
+
+/* 鎖定固定正方形比例框，確保直長（Type-L）與橫扁（Type-J）插頭皆與同排選項維持一致縮小比例 */
+.detail-card .tip-tile-img {
+  width: min(5.8vw, 9vh);
+  height: min(5.8vw, 9vh);
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.detail-card .tip-tile-name {
+  font-size: var(--font-20);
+}
+
+/* 第 4 題題目旁示意插頭同樣鎖定固定正方形比例框 */
+.detail-card .tip-q-img {
+  width: min(4.2vw, 6.5vh);
+  height: min(4.2vw, 6.5vh);
+  min-width: 0;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-card { animation: none; }
 }

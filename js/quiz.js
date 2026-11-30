@@ -2,7 +2,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // =========================================
   // 1. 7 題小測驗題庫 (完全對應 Figma 4-2 關卡 1 ～ 關卡 7)
   // =========================================
-  const QUESTIONS = [
+  // 題庫：共 11 題，每次遊戲隨機抽 7 題
+  const QUESTION_BANK = [
     {
       id: 1,
       question: '如果要去英國旅行，請問當地是哪一型轉接頭？',
@@ -87,8 +88,79 @@ document.addEventListener('DOMContentLoaded', () => {
         { key: 'C', label: 'TYPE-B、F' }
       ],
       explanation: '臺灣主要使用無接地雙扁腳 Type-A 與附圓形接地腳的三孔 Type-B 插座。'
+    },
+    {
+      id: 8,
+      question: '請問瑞士的插座是哪一型？',
+      kind: 'image',
+      correct: 'B',
+      options: [
+        { key: 'A', label: 'TYPE-L', img: './img/plug-type-L.png' },
+        { key: 'B', label: 'TYPE-J', img: './img/plug-type-J.png' },
+        { key: 'C', label: 'TYPE-F', img: './img/plug-type-F.png' }
+      ],
+      explanation: '瑞士使用三根圓腳的 Type-J，中間的接地腳稍微偏離中線；雙圓腳的 Type-C 插頭也能插進瑞士插座。'
+    },
+    {
+      id: 9,
+      question: '吹風機上只標示「110V」，要帶去英國使用，只帶轉接頭可以嗎？',
+      kind: 'text',
+      correct: 'C',
+      options: [
+        { key: 'A', label: '可以，轉接頭會自動轉換電壓' },
+        { key: 'B', label: '可以，只要把吹風機開到最小檔' },
+        { key: 'C', label: '不行，還需要搭配變壓器' }
+      ],
+      explanation: '轉接頭只改變插頭形狀，不會改變電壓。英國是 230V，只支援 110V 的電器直接插上可能燒壞，要搭配變壓器，或改帶標示 100–240V 的電器。'
+    },
+    {
+      id: 10,
+      question: '手機充電器上標示「INPUT：100–240V ～ 50/60Hz」，代表什麼？',
+      kind: 'text',
+      correct: 'A',
+      options: [
+        { key: 'A', label: '全世界大部分國家的電壓都能用，只要注意插頭形狀' },
+        { key: 'B', label: '只能在 100V 的日本使用' },
+        { key: 'C', label: '一定要搭配變壓器才能出國使用' }
+      ],
+      explanation: '這是國際通用電壓的標示，100V 到 240V 都能正常運作，出國只要準備對應的轉接頭，不需要變壓器。'
+    },
+    {
+      id: 11,
+      question: '巴西的 Type-N 插座跟大多數國家不一樣，插上電器前要先確認什麼？',
+      kind: 'text',
+      questionImg: './img/plug-type-N.png',
+      correct: 'B',
+      options: [
+        { key: 'A', label: '插座是不是附有獨立開關' },
+        { key: 'B', label: '當地牆壁是 127V 還是 220V' },
+        { key: 'C', label: '插座的接地腳是朝上還是朝下' }
+      ],
+      explanation: '巴西是少數全國同時有 127V 和 220V 電網的國家，插進 Type-N 插座前，要先確認當地牆壁的電壓。'
     }
   ];
+
+  // 每一局的題數，以及這一局抽到的題目
+  const QUIZ_LENGTH = 7;
+  let QUESTIONS = [];
+
+  function shuffle(list) {
+    const arr = list.slice();
+    for (let i = arr.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  // 開新的一局：從題庫隨機抽 7 題（firstId 有給的話，那題固定排第一，預覽用）
+  function startNewRound(firstId) {
+    const first = QUESTION_BANK.find((q) => q.id === firstId);
+    const rest = shuffle(QUESTION_BANK.filter((q) => q !== first));
+    QUESTIONS = (first ? [first, ...rest] : rest).slice(0, QUIZ_LENGTH);
+    state.currentIndex = 0;
+    state.answers = new Array(QUESTIONS.length).fill(null);
+  }
 
   // =========================================
   // 2. DOM 元素參照
@@ -121,6 +193,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnPrevLabel = document.getElementById('btn-prev-label');
   const btnNext = document.getElementById('btn-next');
   const btnNextLabel = document.getElementById('btn-next-label');
+  const quizFeedback = document.getElementById('quiz-feedback');
+  const feedbackVerdict = document.getElementById('feedback-verdict');
+  const feedbackAnswer = document.getElementById('feedback-answer');
+  const feedbackExplain = document.getElementById('feedback-explain');
 
   // 4-3 加載中
   const loadingBarFill = document.getElementById('loading-bar-fill');
@@ -130,7 +206,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const resultScorePill = document.getElementById('result-score-pill');
   const resultGradeLetters = document.getElementById('result-grade-letters');
   const resultSubhead = document.getElementById('result-subhead');
-  const reviewList = document.getElementById('review-list');
+  const resultDetail = document.getElementById('result-detail');
+  let detailCards = [];
+  const resultDots = document.getElementById('result-dots');
   const btnPlayAgain = document.getElementById('btn-playagain');
 
   // =========================================
@@ -138,7 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // =========================================
   const state = {
     currentIndex: 0,
-    answers: new Array(QUESTIONS.length).fill(null),
+    answers: new Array(QUIZ_LENGTH).fill(null),
     loadingTimer: null
   };
 
@@ -153,14 +231,77 @@ document.addEventListener('DOMContentLoaded', () => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
+  let hintTimer = null;
+  let nudgeTimer = null;
+
   function showHint(message) {
     quizHint.textContent = message;
     quizHint.classList.add('is-visible');
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(clearHint, 2500);
   }
 
   function clearHint() {
+    clearTimeout(hintTimer);
     quizHint.textContent = '';
     quizHint.classList.remove('is-visible');
+  }
+
+  // 還沒選答案時 NEXT 變淡
+  function updateNextLock() {
+    const locked = !state.answers[state.currentIndex];
+    btnNext.classList.toggle('is-locked', locked);
+    btnNext.setAttribute('aria-disabled', String(locked));
+  }
+
+  // 沒選就按 NEXT：選項晃一下
+  function nudgeOptions() {
+    optionsRow.classList.remove('needs-answer');
+    void optionsRow.offsetWidth; // 重新觸發動畫
+    optionsRow.classList.add('needs-answer');
+    clearTimeout(nudgeTimer);
+    nudgeTimer = setTimeout(() => optionsRow.classList.remove('needs-answer'), 700);
+  }
+
+  // 選完答案：鎖住選項、標出正確答案，並在右下顯示解析
+  function optionLabel(q, key) {
+    const opt = q.options.find((o) => o.key === key);
+    return opt ? `${key}・${opt.label}` : key;
+  }
+
+  let revealTimer = null; // 保留給 renderQuestion / hideAnswerResult 清除用
+
+  // 顯示作答結果（選項卡不再標記右上角圈圈／叉叉，僅透過卡面高亮與下方回饋列顯示對錯）
+  function showAnswerResult(index) {
+    const q = QUESTIONS[index];
+    const chosenKey = state.answers[index];
+    const isCorrect = chosenKey === q.correct;
+
+    clearTimeout(revealTimer);
+    optionsRow.classList.add('is-answered');
+    optionsRow.querySelectorAll('.option-card').forEach((btn) => {
+      const key = btn.dataset.optionKey;
+      const isAnswer = key === q.correct;
+      btn.classList.toggle('is-selected', isAnswer);
+      btn.classList.toggle('is-wrong', key === chosenKey && !isCorrect);
+      btn.setAttribute('aria-checked', String(key === chosenKey));
+      btn.setAttribute('aria-disabled', 'true');
+    });
+
+    // 答對顯示粗圓環「○ 答對」（CSS 幾何圓圈以對齊粗體字重）、答錯顯示「✕ 答錯」
+    feedbackVerdict.innerHTML = isCorrect
+      ? '<span class="verdict-circle" aria-hidden="true"></span>答對'
+      : '✕ 答錯';
+    feedbackVerdict.classList.toggle('is-wrong', !isCorrect);
+    feedbackAnswer.textContent = `正確答案　${optionLabel(q, q.correct)}`;
+    feedbackExplain.textContent = q.explanation;
+    quizFeedback.classList.add('is-visible');
+  }
+
+  function hideAnswerResult() {
+    clearTimeout(revealTimer);
+    optionsRow.classList.remove('is-answered');
+    quizFeedback.classList.remove('is-visible');
   }
 
   // =========================================
@@ -171,8 +312,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const selectedKey = state.answers[index];
 
     clearHint();
-    questionIndexNum.textContent = String(q.id);
-    questionProgress.textContent = `${q.id} / ${QUESTIONS.length}`;
+    // 題號用「這一局的第幾題」，不是題庫編號
+    questionIndexNum.textContent = String(index + 1);
+    questionProgress.textContent = `${index + 1} / ${QUESTIONS.length}`;
     questionText.textContent = q.question;
 
     if (q.questionImg) {
@@ -216,6 +358,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const isLast = index === QUESTIONS.length - 1;
     btnNextLabel.textContent = isLast ? 'END' : 'NEXT';
     btnNext.setAttribute('aria-label', isLast ? '完成測驗並查看結果' : '前往下一題');
+    updateNextLock();
+
+    // 回到已作答的題目時，直接顯示當時的對錯與解析（不再閃框）
+    clearTimeout(revealTimer);
+    if (selectedKey) {
+      showAnswerResult(index);
+    } else {
+      hideAnswerResult();
+    }
   }
 
   // =========================================
@@ -281,24 +432,51 @@ document.addEventListener('DOMContentLoaded', () => {
     resultGradeLetters.innerHTML = buildGradeVisual(grade);
     resultSubhead.textContent = subhead;
 
-    reviewList.innerHTML = QUESTIONS.map((q, idx) => {
+    // 每一題做成一張解析卡片，圈圈只負責切換
+    detailCards = QUESTIONS.map((q, idx) => {
       const userKey = state.answers[idx];
       const isCorrect = userKey === q.correct;
-      const userOpt = q.options.find((o) => o.key === userKey);
-      const correctOpt = q.options.find((o) => o.key === q.correct);
+      const answerTile = (key, role) => {
+        const opt = q.options.find((o) => o.key === key);
+        const label = role === 'mine' ? '你選' : '正確';
+        if (!opt) return `<div class="tip-tile is-${role}"><span class="tip-tile-label">${label}</span><span class="tip-tile-name">未作答</span></div>`;
+        const visual = opt.img ? `<img src="${opt.img}" alt="" class="tip-tile-img">` : '';
+        return `
+          <div class="tip-tile is-${role}">
+            <span class="tip-tile-label">${label}</span>
+            ${visual}
+            <span class="tip-tile-name">${key}・${opt.label}</span>
+          </div>`;
+      };
+      const tiles = isCorrect
+        ? answerTile(userKey, 'right')
+        : answerTile(userKey, 'mine') + '<span class="tip-arrow" aria-hidden="true">→</span>' + answerTile(q.correct, 'right');
+      const questionImg = q.questionImg ? `<img src="${q.questionImg}" alt="" class="tip-q-img">` : '';
       return `
-        <li class="review-item ${isCorrect ? 'is-correct' : ''}">
-          <div class="review-head">
-            <span>第 ${q.id} 題：${q.question}</span>
-            <span class="review-tag ${isCorrect ? 'ok' : 'wrong'}">${isCorrect ? '答對' : '答錯'}</span>
+        <div class="detail-card ${isCorrect ? 'is-correct' : 'is-wrong'}">
+          <div class="detail-text">
+            <div class="dot-tip-title">第 ${idx + 1} 題　<b>${isCorrect ? '<span class="verdict-circle" aria-hidden="true"></span>答對' : '✕ 答錯'}</b></div>
+            <div class="dot-tip-q">${questionImg}<span>${q.question}</span></div>
+            <p class="dot-tip-explain">${q.explanation}</p>
           </div>
-          <p class="review-detail">
-            你的作答：${userKey ? `${userKey}（${userOpt ? userOpt.label : ''}）` : '未作答'}　｜　正確答案：${q.correct}（${correctOpt ? correctOpt.label : ''}）<br>
-            解析：${q.explanation}
-          </p>
-        </li>
+          <div class="tip-tiles">${tiles}</div>
+        </div>`;
+    });
+
+    // 7 個圈圈：答對實心、答錯空心
+    resultDots.innerHTML = QUESTIONS.map((q, idx) => {
+      const isCorrect = state.answers[idx] === q.correct;
+      return `
+        <button type="button" class="result-dot ${isCorrect ? 'is-correct' : 'is-wrong'}"
+          data-index="${idx}" aria-label="第 ${idx + 1} 題，${isCorrect ? '答對' : '答錯'}" aria-controls="result-detail">
+          <span class="dot-num">${idx + 1}</span>
+        </button>
       `;
     }).join('');
+
+    // 預設先顯示第一題答錯的；全對就顯示第 1 題
+    const firstWrong = QUESTIONS.findIndex((q, idx) => state.answers[idx] !== q.correct);
+    showDetail(firstWrong === -1 ? 0 : firstWrong);
 
     showStage('result');
   }
@@ -308,8 +486,7 @@ document.addEventListener('DOMContentLoaded', () => {
       clearInterval(state.loadingTimer);
       state.loadingTimer = null;
     }
-    state.currentIndex = 0;
-    state.answers = new Array(QUESTIONS.length).fill(null);
+    startNewRound();
     showStage('intro');
   }
 
@@ -317,7 +494,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 7. 互動事件綁定
   // =========================================
   btnStartQuiz.addEventListener('click', () => {
-    state.currentIndex = 0;
+    startNewRound();
     renderQuestion(0);
     showStage('question');
   });
@@ -325,16 +502,15 @@ document.addEventListener('DOMContentLoaded', () => {
   optionsRow.addEventListener('click', (e) => {
     const card = e.target.closest('.option-card');
     if (!card) return;
+    // 每題只能作答一次，選了就鎖住
+    if (state.answers[state.currentIndex]) return;
     const chosenKey = card.dataset.optionKey;
     state.answers[state.currentIndex] = chosenKey;
     clearHint();
 
-    // 原地切換選取狀態，避免重建 innerHTML 導致插頭圖片閃爍並保留 CSS 填滿過渡動畫
-    optionsRow.querySelectorAll('.option-card').forEach((btn) => {
-      const isSelected = btn.dataset.optionKey === chosenKey;
-      btn.classList.toggle('is-selected', isSelected);
-      btn.setAttribute('aria-checked', String(isSelected));
-    });
+    optionsRow.classList.remove('needs-answer');
+    showAnswerResult(state.currentIndex, true);
+    updateNextLock();
   });
 
   btnPrev.addEventListener('click', () => {
@@ -348,7 +524,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   btnNext.addEventListener('click', () => {
     if (!state.answers[state.currentIndex]) {
-      showHint('請先選擇一個答案再繼續！');
+      showHint('先選一個答案');
+      nudgeOptions();
       return;
     }
 
@@ -361,6 +538,24 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   btnPlayAgain.addEventListener('click', resetQuiz);
+
+  // 滑過、鍵盤移到、或點一下圈圈（手機），下方解析卡片就換成那一題
+  function showDetail(idx) {
+    if (!detailCards[idx]) return;
+    resultDetail.innerHTML = detailCards[idx];
+    resultDots.querySelectorAll('.result-dot').forEach((d) => {
+      const active = Number(d.dataset.index) === idx;
+      d.classList.toggle('is-active', active);
+      d.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  ['mouseover', 'focusin', 'click'].forEach((type) => {
+    resultDots.addEventListener(type, (e) => {
+      const dot = e.target.closest('.result-dot');
+      if (dot && !dot.classList.contains('is-active')) showDetail(Number(dot.dataset.index));
+    });
+  });
 
   // 側邊選單開關
   function setDrawerOpen(open) {
@@ -380,14 +575,17 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // 支援網址參數直接預覽特定階段（例如 ?stage=loading 或 ?q=4）
+  startNewRound();
+
   const params = new URLSearchParams(window.location.search);
   const stageParam = params.get('stage');
   const qParam = Number(params.get('q'));
   if (stageParam === 'loading') {
     startLoadingAndFinish();
-  } else if (Number.isInteger(qParam) && qParam >= 1 && qParam <= QUESTIONS.length) {
-    state.currentIndex = qParam - 1;
-    renderQuestion(state.currentIndex);
+  } else if (Number.isInteger(qParam) && qParam >= 1 && qParam <= QUESTION_BANK.length) {
+    // ?q=8 → 預覽題庫第 8 題（排在這一局的第 1 題）
+    startNewRound(qParam);
+    renderQuestion(0);
     showStage('question');
   } else {
     showStage('intro');

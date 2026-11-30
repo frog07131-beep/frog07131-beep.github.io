@@ -22,7 +22,8 @@ document.addEventListener('DOMContentLoaded', () => {
         twoPin: 'A'
       },
       socketTypes: ['A', 'B'],
-      notes: '臺灣主要使用 110V / 60Hz，常見雙扁腳 Type-A 與三孔接地 Type-B 插座。'
+      notes: '臺灣主要使用 110V / 60Hz，常見雙扁腳 Type-A 與三孔接地 Type-B 插座。',
+      tip: '臺灣常見雙扁腳 Type-A 與三孔接地 Type-B 插座。'
     },
     JP: {
       code: 'JP',
@@ -35,7 +36,8 @@ document.addEventListener('DOMContentLoaded', () => {
         twoPin: 'A'
       },
       socketTypes: ['A'],
-      notes: '日本電壓為 100V（東日本 50Hz、西日本 60Hz），牆面插座多為無接地的兩孔 Type-A，三孔插頭通常需 3 轉 2 轉接頭。'
+      notes: '日本電壓為 100V（東日本 50Hz、西日本 60Hz），牆面插座多為無接地的兩孔 Type-A，三孔插頭通常需 3 轉 2 轉接頭。',
+      tip: '日本東部 50Hz、西部 60Hz；牆面多為兩孔插座，三孔插頭要準備 3 轉 2 轉接頭。'
     },
     US: {
       code: 'US',
@@ -48,7 +50,8 @@ document.addEventListener('DOMContentLoaded', () => {
         twoPin: 'A'
       },
       socketTypes: ['A', 'B'],
-      notes: '美國電壓為 120V / 60Hz，與臺灣同為美規 Type-A / Type-B 插座，一般電器皆可直接插入使用。'
+      notes: '美國電壓為 120V / 60Hz，與臺灣同為美規 Type-A / Type-B 插座，一般電器皆可直接插入使用。',
+      tip: '美國與臺灣同為 Type-A／B 插座，一般電器可以直接插。'
     },
     CN: {
       code: 'CN',
@@ -61,7 +64,8 @@ document.addEventListener('DOMContentLoaded', () => {
         twoPin: 'A'
       },
       socketTypes: ['A', 'C', 'I'],
-      notes: '中國為 220V / 50Hz，牆面常見「兩孔扁腳 Type-A」與「八字三孔 Type-I」複合插座；美規三孔 Type-B 無法插入 Type-I 插座。'
+      notes: '中國為 220V / 50Hz，牆面常見「兩孔扁腳 Type-A」與「八字三孔 Type-I」複合插座；美規三孔 Type-B 無法插入 Type-I 插座。',
+      tip: '中國常見兩孔 Type-A 與八字三孔 Type-I 複合插座，美規三孔插頭插不進去。'
     },
     UK: {
       code: 'UK',
@@ -74,7 +78,8 @@ document.addEventListener('DOMContentLoaded', () => {
         twoPin: 'G'
       },
       socketTypes: ['G'],
-      notes: '英國全面使用品字形三方腳 Type-G（230V / 50Hz），且插座通常附有獨立實體開關；所有其他規格插頭皆須轉接頭。'
+      notes: '英國全面使用品字形三方腳 Type-G（230V / 50Hz），且插座通常附有獨立實體開關；所有其他規格插頭皆須轉接頭。',
+      tip: '英國插座多附獨立開關，插上後要打開才會通電。'
     }
   };
 
@@ -104,7 +109,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalCloseBtn = document.getElementById('modal-close-btn');
   const modalBadge = document.getElementById('modal-badge');
   const modalTitle = document.getElementById('modal-title');
-  const modalSpecs = document.getElementById('modal-specs');
+  const modalPin = document.getElementById('modal-pin');
+  const modalPlugs = document.getElementById('modal-plugs');
+  const modalStats = document.getElementById('modal-stats');
   const modalTipsList = document.getElementById('modal-tips-list');
 
   // =========================================
@@ -177,26 +184,27 @@ document.addEventListener('DOMContentLoaded', () => {
       const needsAdapter = !compatible;
       const voltageDiff = to.voltageNum - from.voltageNum;
 
+      // 用電指引：每條一句話，數字已經在上方三欄，這裡只講「要做什麼」
       const tips = [];
       if (needsAdapter) {
-        tips.push(`出發地「TYPE - ${slot.fromPlug}」插頭無法直接插入目的地「TYPE - ${slot.toPlug}」插座，務必攜帶對應轉接頭。`);
+        tips.push(`Type-${slot.fromPlug} 插頭插不進 Type-${slot.toPlug} 插座，記得帶轉接頭。`);
       } else {
-        tips.push(`出發地「TYPE - ${slot.fromPlug}」插頭可直接插入目的地「TYPE - ${slot.toPlug}」插座，無需額外轉接頭。`);
+        tips.push(`Type-${slot.fromPlug} 插頭可以直接插進 Type-${slot.toPlug} 插座。`);
       }
 
       if (voltageDiff >= 50) {
-        tips.push(`目的地電壓較高（${from.voltage} → ${to.voltage}）：手機、筆電等標示「100–240V」的 3C 充電器可直接安心使用；單一電壓（僅 110V）的吹風機、電棒捲或快煮壺不可直接插上，需使用變壓器。`);
+        tips.push(`目的地電壓較高：標示 100–240V 的手機、筆電充電器可直接用；只支援 ${from.voltage} 的吹風機、電棒捲、快煮壺不能直接插，要搭配變壓器。`);
       } else if (voltageDiff <= -50) {
-        tips.push(`目的地電壓較低（${from.voltage} → ${to.voltage}）：支援 100–240V 的裝置可正常使用，但純高壓電器可能因電壓不足無法啟動或功率大幅減弱。`);
+        tips.push('目的地電壓較低：標示 100–240V 的裝置可正常使用；只支援高電壓的電器可能無法啟動或功率變弱。');
       } else {
-        tips.push(`兩地電壓接近（${from.voltage} → ${to.voltage}），大多數日常電器皆可正常運作。`);
+        tips.push('兩地電壓接近，大多數電器可以直接使用。');
       }
 
       if (from.freq !== to.freq) {
-        tips.push(`頻率由 ${from.freq} 變為 ${to.freq}：一般充電器與現代家電不受影響，僅少數馬達或計時類電器可能有轉速差異。`);
+        tips.push('頻率不同：充電器和多數家電不受影響，少數馬達或計時類電器可能轉速不同。');
       }
 
-      tips.push(to.notes);
+      tips.push(to.tip);
 
       return {
         needsAdapter,
@@ -425,13 +433,47 @@ document.addEventListener('DOMContentLoaded', () => {
 
     modalBadge.textContent = card.actionTitle;
     modalTitle.textContent = `${card.fromName} → ${card.toName}（${card.pinTag}）`;
-    modalSpecs.innerHTML = `
-      <div><strong>插頭規格</strong>TYPE - ${card.fromPlug} → TYPE - ${card.toPlug}</div>
-      <div><strong>電壓比較</strong>${card.fromVoltage} → ${card.toVoltage}（${card.voltageTag.text}）</div>
-      <div><strong>頻率比較</strong>${card.fromFreq} → ${card.toFreq}</div>
-      <div><strong>轉接建議</strong>${card.needsAdapter ? '需準備轉接頭' : '可直接插入使用'}</div>
+    modalPin.textContent = card.pinTag;
+
+    // 插座對照圖
+    modalPlugs.innerHTML = `
+      <figure class="modal-plug">
+        <img src="${PLUG_ASSETS[card.fromPlug]}" alt="${card.fromName} TYPE - ${card.fromPlug} 插座">
+        <figcaption>${card.fromName}</figcaption>
+      </figure>
+      <span class="modal-plug-line" aria-hidden="true"></span>
+      <figure class="modal-plug">
+        <img src="${PLUG_ASSETS[card.toPlug]}" alt="${card.toName} TYPE - ${card.toPlug} 插座">
+        <figcaption>${card.toName}</figcaption>
+      </figure>
     `;
-    modalTipsList.innerHTML = card.tips.map((tip) => `<li>${tip}</li>`).join('');
+
+    // 三欄數字：只留數字本身，單位與狀態放在下方小字
+    const num = (v) => v.replace(/V|Hz/g, '');
+    const voltNote = card.voltageTag.text.startsWith('高') ? '較高'
+      : card.voltageTag.text.startsWith('低') ? '較低' : '相近';
+    const sameFreq = card.fromFreq === card.toFreq;
+    modalStats.innerHTML = `
+      <div class="modal-stat">
+        <span class="modal-stat-label">插頭</span>
+        <span class="modal-stat-value">${card.fromPlug} → ${card.toPlug}</span>
+        <span class="modal-stat-note">TYPE</span>
+      </div>
+      <div class="modal-stat">
+        <span class="modal-stat-label">電壓</span>
+        <span class="modal-stat-value">${num(card.fromVoltage)} → ${num(card.toVoltage)}</span>
+        <span class="modal-stat-note ${card.voltageTag.isWarning ? 'is-warning' : ''}">V・${voltNote}</span>
+      </div>
+      <div class="modal-stat">
+        <span class="modal-stat-label">頻率</span>
+        <span class="modal-stat-value">${num(card.fromFreq)} → ${num(card.toFreq)}</span>
+        <span class="modal-stat-note">Hz・${sameFreq ? '相同' : '不同'}</span>
+      </div>
+    `;
+
+    modalTipsList.innerHTML = card.tips
+      .map((tip, i) => `<li><span class="modal-tip-num">${String(i + 1).padStart(2, '0')}</span><span>${tip}</span></li>`)
+      .join('');
     detailModal.classList.add('open');
     detailModal.setAttribute('aria-hidden', 'false');
   });
