@@ -67,6 +67,265 @@
 
   <!-- ==================== 文章章節底板 (距左右 215w、距上方 225h；02 與 03 同頁支援往下滑動疊卡接續) ==================== -->
   <main class="article-main">
+    <!-- ==================== 章節 1（01）黑底精選專題卡片（?id=featured 顯示） ==================== -->
+    <article class="chapter-sheet chapter-sheet--01 theme-black" id="chapter-sheet-01" aria-labelledby="chapter-heading-01" hidden>
+      <!-- 頂部左右資訊：沿用 02 / 03 位置與字級設定 -->
+      <span class="chapter-label">章節 1</span>
+      <span class="chapter-number" aria-label="章節編號 01">01</span>
+
+      <!-- 中段雙欄主內容：沿用 02 / 03 結構（左 135w / 48 級主標；右 540w / 20 級導言） -->
+      <section class="chapter-hero">
+        <div class="chapter-col-left">
+          <h1 class="chapter-heading" id="chapter-heading-01">關於插頭的<br>為什麼、為什麼<br>以及<br>為什麼？</h1>
+        </div>
+
+        <div class="chapter-col-right">
+          <p class="chapter-body">每天插拔的插頭背後，藏著許多習以為常卻少有人深究的小疑問——從插片上的圓孔、浴室裡的防潮設計，到出國帶了萬用轉接頭為何仍需要變壓器。往下滑動，一起揭開關於插頭的六個關鍵「為什麼」。</p>
+        </div>
+      </section>
+
+      <!-- 下方 4×3 滾動驅動標籤雲（sticky 舞台：先置中聚攏 → 往下滑 360° 散開成整齊 4×3 陣列；高 585h、上下距 90h、行距 75h） -->
+      <section class="why-cloud-section" id="why-cloud-section" aria-label="關於插頭的六個為什麼互動標籤雲">
+        <div class="why-cloud-stage" id="why-cloud-stage">
+          <div class="why-cloud-grid" id="why-cloud-grid">
+            <!-- 第 1 排 -->
+            <div class="why-cloud-row">
+              <button type="button" class="why-pill why-pill--question" data-why-idx="0">為什麼不可以拉扯插頭？</button>
+              <span class="why-pill why-pill--accent" aria-hidden="true">WHY</span>
+              <button type="button" class="why-pill why-pill--question" data-why-idx="1">為什麼要常常清潔插頭？</button>
+            </div>
+            <!-- 第 2 排 -->
+            <div class="why-cloud-row">
+              <span class="why-pill why-pill--accent" aria-hidden="true">WHY</span>
+              <button type="button" class="why-pill why-pill--question" data-why-idx="2">為什麼插頭在浴室有特別版？</button>
+              <span class="why-pill why-pill--accent" aria-hidden="true">WHY</span>
+            </div>
+            <!-- 第 3 排 -->
+            <div class="why-cloud-row">
+              <button type="button" class="why-pill why-pill--question" data-why-idx="3">為什麼插頭末端會有孔？</button>
+              <span class="why-pill why-pill--accent" aria-hidden="true">WHY</span>
+              <button type="button" class="why-pill why-pill--question" data-why-idx="4">為什麼臺灣會有兩種插頭？</button>
+            </div>
+            <!-- 第 4 排 -->
+            <div class="why-cloud-row">
+              <span class="why-pill why-pill--accent" aria-hidden="true">WHY</span>
+              <button type="button" class="why-pill why-pill--question" data-why-idx="5">為什麼用萬用插頭還是需要變壓器？</button>
+              <span class="why-pill why-pill--accent" aria-hidden="true">WHY</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 下方瑞士工業規格風 WHY 01～13 問答手風琴（含分類篩選表頭、1px 細線、90h 緊湊行高、hover/展開亮橘反轉與微字號狀態提示） -->
+      <section class="why-accordion-section" id="why-accordion-section" aria-label="關於插頭的十三個為什麼詳細解答">
+        <!-- 極簡表頭篩選列（ALL 位於對齊線左側，右側三分類與下方 13 列標籤精準垂直切齊） -->
+        <div class="why-filter-bar" id="why-filter-group" role="tablist" aria-label="問題分類篩選">
+          <span class="why-filter-count" id="why-filter-count">TOTAL · 13</span>
+          <button type="button" class="why-filter-btn is-active" data-filter="all" role="tab" aria-selected="true">ALL</button>
+          <div class="why-filter-tags">
+            <button type="button" class="why-filter-btn" data-filter="#用電安全" role="tab" aria-selected="false">#用電安全</button>
+            <button type="button" class="why-filter-btn" data-filter="#日常保養" role="tab" aria-selected="false">#日常保養</button>
+            <button type="button" class="why-filter-btn" data-filter="#出國必備" role="tab" aria-selected="false">#出國必備</button>
+          </div>
+        </div>
+
+        <!-- WHY 01 -->
+        <div class="why-accordion-item" data-why-item="0" data-why-tag="#用電安全">
+          <button type="button" class="why-accordion-header" aria-expanded="false" aria-controls="why-panel-0">
+            <span class="why-acc-code">WHY 01</span>
+            <span class="why-acc-title">為什麼不可以拉扯插頭？</span>
+            <span class="why-acc-tag">#用電安全</span>
+            <span class="why-acc-status" aria-hidden="true"><span class="status-open">OPEN</span><span class="status-close">CLOSE</span><svg class="why-acc-arrow" viewBox="0 0 16 16" fill="none"><path d="M8 3V13M8 13L3.8 8.8M8 13L12.2 8.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+          <div class="why-accordion-panel" id="why-panel-0" aria-hidden="true">
+            <div class="why-accordion-panel-inner">
+              <p class="why-accordion-answer">許多人習慣直接拉著電線把插頭拔離插座，但長期拉扯容易讓電線內部的銅線斷裂、外層絕緣皮破損，甚至造成接觸不良與電線走火。拔插頭時務必確實握住插頭本體垂直施力，才能避免潛在的觸電與短路風險唷！</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- WHY 02 -->
+        <div class="why-accordion-item" data-why-item="1" data-why-tag="#日常保養">
+          <button type="button" class="why-accordion-header" aria-expanded="false" aria-controls="why-panel-1">
+            <span class="why-acc-code">WHY 02</span>
+            <span class="why-acc-title">為什麼要常常清潔插頭？</span>
+            <span class="why-acc-tag">#日常保養</span>
+            <span class="why-acc-status" aria-hidden="true"><span class="status-open">OPEN</span><span class="status-close">CLOSE</span><svg class="why-acc-arrow" viewBox="0 0 16 16" fill="none"><path d="M8 3V13M8 13L3.8 8.8M8 13L12.2 8.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+          <div class="why-accordion-panel" id="why-panel-1" aria-hidden="true">
+            <div class="why-accordion-panel-inner">
+              <p class="why-accordion-answer">長期插在插座上的插頭容易在兩根插片之間累積灰塵與毛髮，遇到臺灣潮濕的氣候時，灰塵吸收水氣就可能導電並引發「積污導電」起火現象。建議定期拔下插頭，用乾燥的布輕輕擦拭金屬片與插座表面，簡單動作就能大幅提升居家安全！</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- WHY 03 -->
+        <div class="why-accordion-item" data-why-item="2" data-why-tag="#用電安全">
+          <button type="button" class="why-accordion-header" aria-expanded="false" aria-controls="why-panel-2">
+            <span class="why-acc-code">WHY 03</span>
+            <span class="why-acc-title">為什麼插頭在浴室有特別版？</span>
+            <span class="why-acc-tag">#用電安全</span>
+            <span class="why-acc-status" aria-hidden="true"><span class="status-open">OPEN</span><span class="status-close">CLOSE</span><svg class="why-acc-arrow" viewBox="0 0 16 16" fill="none"><path d="M8 3V13M8 13L3.8 8.8M8 13L12.2 8.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+          <div class="why-accordion-panel" id="why-panel-2" aria-hidden="true">
+            <div class="why-accordion-panel-inner">
+              <p class="why-accordion-answer">浴室與廚房屬於高濕度且容易濺水的環境，一般插座一旦進水極易導致漏電觸電。因此浴室專用插座常搭配防濺水蓋板，並強制連接漏電斷路器（GFCI），只要偵測到極微小的異常漏電流就能在千分之一秒內自動切斷電源，保護使用者安全！</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- WHY 04 -->
+        <div class="why-accordion-item" data-why-item="3" data-why-tag="#用電安全">
+          <button type="button" class="why-accordion-header" aria-expanded="false" aria-controls="why-panel-3">
+            <span class="why-acc-code">WHY 04</span>
+            <span class="why-acc-title">為什麼插頭末端會有孔？</span>
+            <span class="why-acc-tag">#用電安全</span>
+            <span class="why-acc-status" aria-hidden="true"><span class="status-open">OPEN</span><span class="status-close">CLOSE</span><svg class="why-acc-arrow" viewBox="0 0 16 16" fill="none"><path d="M8 3V13M8 13L3.8 8.8M8 13L12.2 8.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+          <div class="why-accordion-panel" id="why-panel-3" aria-hidden="true">
+            <div class="why-accordion-panel-inner">
+              <p class="why-accordion-answer">不知道大家有沒有發現...有些插頭的兩隻腳上有洞？這兩個洞是要做什麼呢？阿編來告訴大家這個小秘密～原來這與插座孔內的構造有關，裡頭相對的位置會有個小凸起，當插頭插入時這個凸起地方就可以卡進插頭的兩個洞裡，讓插頭的兩個腳就可以被固定不易鬆開唷！</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- WHY 05 -->
+        <div class="why-accordion-item" data-why-item="4" data-why-tag="#用電安全">
+          <button type="button" class="why-accordion-header" aria-expanded="false" aria-controls="why-panel-4">
+            <span class="why-acc-code">WHY 05</span>
+            <span class="why-acc-title">為什麼臺灣會有兩種插頭？</span>
+            <span class="why-acc-tag">#用電安全</span>
+            <span class="why-acc-status" aria-hidden="true"><span class="status-open">OPEN</span><span class="status-close">CLOSE</span><svg class="why-acc-arrow" viewBox="0 0 16 16" fill="none"><path d="M8 3V13M8 13L3.8 8.8M8 13L12.2 8.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+          <div class="why-accordion-panel" id="why-panel-4" aria-hidden="true">
+            <div class="why-accordion-panel-inner">
+              <p class="why-accordion-answer">臺灣常見的兩種插頭分別是沒有接地腳的兩腳扁型（Type-A）與多了一根圓柱接地腳的三腳型（Type-B）。一般小功率家電使用雙層絕緣的兩腳插頭即可，而電腦、冰箱或微波爐等高功率與金屬外殼電器則需透過第三根接地腳導走漏電，確保用電安全！</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- WHY 06 -->
+        <div class="why-accordion-item" data-why-item="5" data-why-tag="#出國必備">
+          <button type="button" class="why-accordion-header" aria-expanded="false" aria-controls="why-panel-5">
+            <span class="why-acc-code">WHY 06</span>
+            <span class="why-acc-title">為什麼用萬用插頭還是需要變壓器？</span>
+            <span class="why-acc-tag">#出國必備</span>
+            <span class="why-acc-status" aria-hidden="true"><span class="status-open">OPEN</span><span class="status-close">CLOSE</span><svg class="why-acc-arrow" viewBox="0 0 16 16" fill="none"><path d="M8 3V13M8 13L3.8 8.8M8 13L12.2 8.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+          <div class="why-accordion-panel" id="why-panel-5" aria-hidden="true">
+            <div class="why-accordion-panel-inner">
+              <p class="why-accordion-answer">萬用轉接頭的作用只是改變插腳的「物理形狀」，讓你的插頭能順利插進當地插座，但並不會改變電壓！如果你的電器不支援 100–240V 國際電壓（例如只吃 110V 的吹風機或電棒捲），帶去 220V 國家時仍須搭配變壓器，否則電器可能會瞬間燒毀唷！</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- WHY 07 -->
+        <div class="why-accordion-item" data-why-item="6" data-why-tag="#用電安全">
+          <button type="button" class="why-accordion-header" aria-expanded="false" aria-controls="why-panel-6">
+            <span class="why-acc-code">WHY 07</span>
+            <span class="why-acc-title">為什麼插頭的兩片金屬會一寬一窄？</span>
+            <span class="why-acc-tag">#用電安全</span>
+            <span class="why-acc-status" aria-hidden="true"><span class="status-open">OPEN</span><span class="status-close">CLOSE</span><svg class="why-acc-arrow" viewBox="0 0 16 16" fill="none"><path d="M8 3V13M8 13L3.8 8.8M8 13L12.2 8.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+          <div class="why-accordion-panel" id="why-panel-6" aria-hidden="true">
+            <div class="why-accordion-panel-inner">
+              <p class="why-accordion-answer">美規與臺規常見的「極性插頭」刻意將中性線插片做得較寬、火線較窄，確保插頭只能以單一方向插入插座，避免開關關閉後電器內部仍殘留高電壓，能大幅降低觸電與短路風險！</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- WHY 08 -->
+        <div class="why-accordion-item" data-why-item="7" data-why-tag="#用電安全">
+          <button type="button" class="why-accordion-header" aria-expanded="false" aria-controls="why-panel-7">
+            <span class="why-acc-code">WHY 08</span>
+            <span class="why-acc-title">為什麼有些插頭拔下來時會有火花？</span>
+            <span class="why-acc-tag">#用電安全</span>
+            <span class="why-acc-status" aria-hidden="true"><span class="status-open">OPEN</span><span class="status-close">CLOSE</span><svg class="why-acc-arrow" viewBox="0 0 16 16" fill="none"><path d="M8 3V13M8 13L3.8 8.8M8 13L12.2 8.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+          <div class="why-accordion-panel" id="why-panel-7" aria-hidden="true">
+            <div class="why-accordion-panel-inner">
+              <p class="why-accordion-answer">當電器仍在運轉狀態（特別是吹風機、電暖器或吸塵器等高功率設備）就直接拔插頭，電流瞬間被切斷會擊穿空氣產生微小的「電弧火花」。養成先關掉電器開關再拔插頭的習慣，就能避免火花損壞插座接點！</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- WHY 09 -->
+        <div class="why-accordion-item" data-why-item="8" data-why-tag="#用電安全">
+          <button type="button" class="why-accordion-header" aria-expanded="false" aria-controls="why-panel-8">
+            <span class="why-acc-code">WHY 09</span>
+            <span class="why-acc-title">為什麼延長線不能接延長線？</span>
+            <span class="why-acc-tag">#用電安全</span>
+            <span class="why-acc-status" aria-hidden="true"><span class="status-open">OPEN</span><span class="status-close">CLOSE</span><svg class="why-acc-arrow" viewBox="0 0 16 16" fill="none"><path d="M8 3V13M8 13L3.8 8.8M8 13L12.2 8.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+          <div class="why-accordion-panel" id="why-panel-8" aria-hidden="true">
+            <div class="why-accordion-panel-inner">
+              <p class="why-accordion-answer">將延長線層層串接（俗稱「章魚接法」）會讓所有電器的總電流全部集中在第一條延長線與牆面插座上，極容易超過額定負載（通常為 15A／1650W），導致電線過熱融化甚至起火，務必避免串接使用！</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- WHY 10 -->
+        <div class="why-accordion-item" data-why-item="9" data-why-tag="#日常保養">
+          <button type="button" class="why-accordion-header" aria-expanded="false" aria-controls="why-panel-9">
+            <span class="why-acc-code">WHY 10</span>
+            <span class="why-acc-title">為什麼插頭用久了會發燙？</span>
+            <span class="why-acc-tag">#日常保養</span>
+            <span class="why-acc-status" aria-hidden="true"><span class="status-open">OPEN</span><span class="status-close">CLOSE</span><svg class="why-acc-arrow" viewBox="0 0 16 16" fill="none"><path d="M8 3V13M8 13L3.8 8.8M8 13L12.2 8.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+          <div class="why-accordion-panel" id="why-panel-9" aria-hidden="true">
+            <div class="why-accordion-panel-inner">
+              <p class="why-accordion-answer">插頭在使用高功率電器時微溫屬正常現象，但若摸起來明顯燙手，通常是插座內部銅片老化鬆動導致接觸電阻升高，或是電線內部銅絲受損。遇到插頭異常發燙或插座鬆脫，應立即停用並更換插座或電器，避免走火！</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- WHY 11 -->
+        <div class="why-accordion-item" data-why-item="10" data-why-tag="#出國必備">
+          <button type="button" class="why-accordion-header" aria-expanded="false" aria-controls="why-panel-10">
+            <span class="why-acc-code">WHY 11</span>
+            <span class="why-acc-title">為什麼日本插頭跟臺灣一樣卻要注意電壓？</span>
+            <span class="why-acc-tag">#出國必備</span>
+            <span class="why-acc-status" aria-hidden="true"><span class="status-open">OPEN</span><span class="status-close">CLOSE</span><svg class="why-acc-arrow" viewBox="0 0 16 16" fill="none"><path d="M8 3V13M8 13L3.8 8.8M8 13L12.2 8.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+          <div class="why-accordion-panel" id="why-panel-10" aria-hidden="true">
+            <div class="why-accordion-panel-inner">
+              <p class="why-accordion-answer">日本與臺灣同樣採用 Type-A 兩腳扁平插頭，外表幾乎一模一樣，但日本標準電壓為 100V、臺灣為 110V，且日本東西部交流電頻率也不同（關東 50Hz、關西 60Hz）。將日本高功率加熱家電帶回臺灣長期使用時，仍須留意電壓差對機體壽命的影響！</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- WHY 12 -->
+        <div class="why-accordion-item" data-why-item="11" data-why-tag="#出國必備">
+          <button type="button" class="why-accordion-header" aria-expanded="false" aria-controls="why-panel-11">
+            <span class="why-acc-code">WHY 12</span>
+            <span class="why-acc-title">為什麼英國插頭體積特別大？</span>
+            <span class="why-acc-tag">#出國必備</span>
+            <span class="why-acc-status" aria-hidden="true"><span class="status-open">OPEN</span><span class="status-close">CLOSE</span><svg class="why-acc-arrow" viewBox="0 0 16 16" fill="none"><path d="M8 3V13M8 13L3.8 8.8M8 13L12.2 8.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+          <div class="why-accordion-panel" id="why-panel-11" aria-hidden="true">
+            <div class="why-accordion-panel-inner">
+              <p class="why-accordion-answer">英式 Type-G 插頭被公認為世界上最安全的插頭之一！它的三根粗壯矩形扁腳呈品字排列，較長的接地腳會先頂開插座內的安全防護門，且插頭本體內部強制配備獨立保險絲，發生異常電流時會立刻熔斷保護，因此體積比一般插頭更厚實。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- WHY 13 -->
+        <div class="why-accordion-item" data-why-item="12" data-why-tag="#日常保養">
+          <button type="button" class="why-accordion-header" aria-expanded="false" aria-controls="why-panel-12">
+            <span class="why-acc-code">WHY 13</span>
+            <span class="why-acc-title">為什麼電線不能捆綁成一捲使用？</span>
+            <span class="why-acc-tag">#日常保養</span>
+            <span class="why-acc-status" aria-hidden="true"><span class="status-open">OPEN</span><span class="status-close">CLOSE</span><svg class="why-acc-arrow" viewBox="0 0 16 16" fill="none"><path d="M8 3V13M8 13L3.8 8.8M8 13L12.2 8.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+          <div class="why-accordion-panel" id="why-panel-12" aria-hidden="true">
+            <div class="why-accordion-panel-inner">
+              <p class="why-accordion-answer">電流通過電線時會產生熱量，若將過長的電線緊緊纏繞或打結使用，熱能會集中無法散出，加上線圈效應會讓溫度持續攀升，久了容易使絕緣外皮軟化甚至短路起火。使用延長線或高功率電器時，記得將電線攤開保持通風散熱唷！</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </article>
+
     <!-- ==================== 章節 2（02）灰底卡片 ==================== -->
     <article class="chapter-sheet chapter-sheet--02" id="chapter-sheet-02" aria-labelledby="chapter-heading">
 

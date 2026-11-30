@@ -45,13 +45,14 @@ document.addEventListener('DOMContentLoaded', () => {
       stats: DEFAULT_STATS
     },
     featured: {
+      theme: 'black',
       chapterLabel: '章節 1',
       number: '01',
-      headingLines: ['精選專題文章', '探索插頭世界'],
-      badge: 'PLUG-IN',
-      body: '此區為精選文章（大框）專屬分頁模板，後續可直接填入正式章節內容、主題標籤與重點統計數據。',
-      labels: ['專題導讀', '用電安全', '各國規範'],
-      stats: DEFAULT_STATS
+      headingLines: ['關於插頭的', '為什麼、為什麼', '以及', '為什麼？'],
+      badge: '',
+      body: '每天插拔的插頭背後，藏著許多習以為常卻少有人深究的小疑問——從插片上的圓孔、浴室裡的防潮設計，到出國帶了萬用轉接頭為何仍需要變壓器。往下滑動，一起揭開關於插頭的六個關鍵「為什麼」。',
+      labels: [],
+      stats: []
     },
     '2': {
       theme: 'orange',
@@ -74,12 +75,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  // 讀取網址 ?id= 參數：?id=1（章節 2）與 ?id=2（章節 3）採同頁上下串接疊卡模式；其餘維持單頁模板
+  // 讀取網址 ?id= 參數：
+  // - ?id=featured → 顯示章節 1（01 黑底＋滾動驅動標籤雲）
+  // - ?id=1（章節 2）與 ?id=2（章節 3）→ 採同頁上下串接 Layered Parallax Scroll 疊卡模式
+  // - 其餘（如 ?id=3）→ 維持單頁模板
   const params = new URLSearchParams(window.location.search);
   const chapterId = params.get('id') || '1';
+  const isChapter01 = chapterId === 'featured';
   const isDeckMode = chapterId === '1' || chapterId === '2';
   const primaryData = isDeckMode ? CHAPTERS['1'] : (CHAPTERS[chapterId] || CHAPTERS['1']);
 
+  const sheet01El = document.getElementById('chapter-sheet-01');
   const sheet02El = document.getElementById('chapter-sheet-02');
   const deck03El = document.getElementById('chapter-deck-03');
   const sheet03El = document.getElementById('chapter-sheet-03');
@@ -92,27 +98,31 @@ document.addEventListener('DOMContentLoaded', () => {
   const statsWrap = document.getElementById('chapter-stats');
 
   document.body.classList.toggle('is-deck-mode', isDeckMode);
+  if (sheet01El) sheet01El.hidden = !isChapter01;
+  if (sheet02El) sheet02El.hidden = isChapter01;
   if (deck03El) deck03El.hidden = !isDeckMode;
 
   document.title = `PLUG IN - ${(CHAPTERS[chapterId] || primaryData).chapterLabel}`;
-  if (labelEl) labelEl.textContent = primaryData.chapterLabel;
-  if (numberEl) {
-    numberEl.textContent = primaryData.number;
-    numberEl.setAttribute('aria-label', `章節編號 ${primaryData.number}`);
-  }
-  if (headingEl) {
-    headingEl.innerHTML = primaryData.headingLines.join('<br>');
-  }
-  if (badgeEl) {
-    badgeEl.textContent = primaryData.badge;
-    badgeEl.hidden = !primaryData.badge;
-  }
-  if (bodyEl) {
-    bodyEl.textContent = primaryData.body;
+  if (!isChapter01) {
+    if (labelEl) labelEl.textContent = primaryData.chapterLabel;
+    if (numberEl) {
+      numberEl.textContent = primaryData.number;
+      numberEl.setAttribute('aria-label', `章節編號 ${primaryData.number}`);
+    }
+    if (headingEl) {
+      headingEl.innerHTML = primaryData.headingLines.join('<br>');
+    }
+    if (badgeEl) {
+      badgeEl.textContent = primaryData.badge;
+      badgeEl.hidden = !primaryData.badge;
+    }
+    if (bodyEl) {
+      bodyEl.textContent = primaryData.body;
+    }
   }
 
   // 渲染 3 顆膠囊標籤並支援點擊切換實心選取態
-  if (labelsWrap && primaryData.labels.length) {
+  if (!isChapter01 && labelsWrap && primaryData.labels.length) {
     const fragment = document.createDocumentFragment();
     primaryData.labels.forEach((text, idx) => {
       const btn = document.createElement('button');
@@ -130,7 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // 渲染下方兩排重點統計數據（內嵌 .counter 供 GSAP 執行 Number Counter 動畫；靜態項目如「2 - 3」直接呈現）
-  if (statsWrap && primaryData.stats.length) {
+  if (!isChapter01 && statsWrap && primaryData.stats.length) {
     const fragment = document.createDocumentFragment();
     primaryData.stats.forEach((item) => {
       const div = document.createElement('div');
@@ -153,8 +163,255 @@ document.addEventListener('DOMContentLoaded', () => {
   //    第一排「0 → 15」與「50 - 50 → 50 - 60」同步開跑；
   //    捲動至第二排時「100 - 100 → 100 - 240」接續開跑
   // =========================================
-  const counterEls = document.querySelectorAll('.counter');
+  const counterEls = !isChapter01 ? document.querySelectorAll('.counter') : [];
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // =========================================
+  // 3-0. 章節 1（01）滾動驅動標籤雲（原生 sticky 舞台＋rAF 絲滑插值，離線亦 100% 穩定）
+  //      先置中聚攏成扇形標籤堆 → 往下滑動時 360° 綻放歸位為整齊 4×3 陣列；往上滑反向聚攏
+  // =========================================
+  if (isChapter01) {
+    const whySection = document.getElementById('why-cloud-section');
+    const whyGrid = document.getElementById('why-cloud-grid');
+    const whyPills = whyGrid ? Array.from(whyGrid.querySelectorAll('.why-pill')) : [];
+
+    if (whySection && whyGrid && whyPills.length && !prefersReducedMotion) {
+      // 為 12 顆膠囊設定聚攏時的扇形傾角、微距散點、層級與錯峰起始進度（外圈先綻放、內圈柔和跟隨）
+      const clusterPresets = [
+        { jx: -2.4, jy: -2.2, rot: -15, scale: 0.86, z: 4,  stagger: 0.00 },
+        { jx: 0.6,  jy: -1.8, rot: 7,   scale: 0.96, z: 10, stagger: 0.08 },
+        { jx: 2.6,  jy: -1.6, rot: 14,  scale: 0.86, z: 5,  stagger: 0.02 },
+        { jx: -2.1, jy: -0.4, rot: -9,  scale: 0.94, z: 11, stagger: 0.10 },
+        { jx: 0.0,  jy: 0.2,  rot: -4,  scale: 0.92, z: 8,  stagger: 0.16 },
+        { jx: 2.2,  jy: 0.5,  rot: 10,  scale: 0.94, z: 12, stagger: 0.11 },
+        { jx: -2.5, jy: 1.5,  rot: -13, scale: 0.88, z: 6,  stagger: 0.04 },
+        { jx: -0.4, jy: 1.2,  rot: 6,   scale: 0.98, z: 13, stagger: 0.14 },
+        { jx: 2.4,  jy: 1.8,  rot: 16,  scale: 0.88, z: 7,  stagger: 0.01 },
+        { jx: -1.8, jy: 2.5,  rot: -8,  scale: 0.92, z: 9,  stagger: 0.09 },
+        { jx: 0.5,  jy: 2.2,  rot: 5,   scale: 0.90, z: 3,  stagger: 0.18 },
+        { jx: 1.9,  jy: 2.6,  rot: 12,  scale: 0.95, z: 14, stagger: 0.06 }
+      ];
+
+      // 快取每顆膠囊聚攏到容器中央所需的 (x, y) 偏移量（僅於初始化與 resize 讀取，動畫期間零 reflow）
+      let pillOffsets = [];
+      function measureClusterOffsets() {
+        const gridW = whyGrid.offsetWidth;
+        const gridH = whyGrid.offsetHeight;
+        pillOffsets = whyPills.map((pill, idx) => {
+          const preset = clusterPresets[idx % clusterPresets.length];
+          pill.style.zIndex = String(preset.z);
+          const pillCenterX = pill.offsetLeft + pill.offsetWidth / 2;
+          const pillCenterY = pill.offsetTop + pill.offsetHeight / 2;
+          return {
+            x: gridW / 2 - pillCenterX + (preset.jx / 100) * window.innerWidth,
+            y: gridH / 2 - pillCenterY + (preset.jy / 100) * window.innerHeight,
+            rot: preset.rot,
+            scale: preset.scale,
+            stagger: preset.stagger
+          };
+        });
+      }
+
+      function getTargetProgress() {
+        const rect = whySection.getBoundingClientRect();
+        const maxTravel = Math.max(1, whySection.offsetHeight - window.innerHeight);
+        // 舞台接近視窗頂端 (+20vh) 時柔和起跑，滑完 sticky 行程前 82% 完全展開並平穩停留供閱讀
+        const startTop = window.innerHeight * 0.20;
+        const endTop = -maxTravel * 0.82;
+        return Math.max(0, Math.min(1, (startTop - rect.top) / (startTop - endTop)));
+      }
+
+      function applyCloudTransforms(progress) {
+        whyPills.forEach((pill, idx) => {
+          const item = pillOffsets[idx];
+          if (!item) return;
+          // 套用五次 smootherstep（起滑與落位加速度皆為零），消除起跑瞬間突兀感
+          const t = Math.max(0, Math.min(1, (progress - item.stagger) / (1 - item.stagger)));
+          const eased = t * t * t * (t * (t * 6 - 15) + 10);
+          const inv = 1 - eased;
+
+          const curX = item.x * inv;
+          const curY = item.y * inv;
+          const curRot = item.rot * inv;
+          const curScale = item.scale + (1 - item.scale) * eased;
+
+          pill.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0) rotate(${curRot.toFixed(2)}deg) scale(${curScale.toFixed(4)})`;
+        });
+      }
+
+      let curProgress = 0;
+      let targetProgress = 0;
+      let cloudRafId = null;
+      let lastCloudTime = 0;
+
+      // 與螢幕更新率無關的指數平滑阻尼，自動抹平滑鼠滾輪每一格的段落感
+      function tickCloud(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastCloudTime) / 1000));
+        lastCloudTime = now;
+
+        const diff = targetProgress - curProgress;
+        if (Math.abs(diff) < 0.0004) {
+          curProgress = targetProgress;
+          applyCloudTransforms(curProgress);
+          cloudRafId = null;
+          return;
+        }
+        curProgress += diff * (1 - Math.exp(-7.5 * dt));
+        applyCloudTransforms(curProgress);
+        cloudRafId = requestAnimationFrame(tickCloud);
+      }
+
+      function onCloudScroll() {
+        targetProgress = getTargetProgress();
+        if (cloudRafId === null) {
+          lastCloudTime = performance.now();
+          cloudRafId = requestAnimationFrame(tickCloud);
+        }
+      }
+
+      measureClusterOffsets();
+      curProgress = getTargetProgress();
+      targetProgress = curProgress;
+      applyCloudTransforms(curProgress);
+
+      window.addEventListener('scroll', onCloudScroll, { passive: true });
+      window.addEventListener('resize', () => {
+        measureClusterOffsets();
+        targetProgress = getTargetProgress();
+        curProgress = targetProgress;
+        applyCloudTransforms(curProgress);
+      });
+      window.addEventListener('load', () => {
+        measureClusterOffsets();
+        onCloudScroll();
+      });
+    }
+
+    // =========================================
+    // 3-1. 章節 1（01）分類篩選＋點擊問題膠囊快速滑動展開＋點擊標題列收合
+    // =========================================
+    const accordionSection = document.getElementById('why-accordion-section');
+    const accordionItems = accordionSection
+      ? Array.from(accordionSection.querySelectorAll('.why-accordion-item'))
+      : [];
+    const filterBarEl = accordionSection
+      ? accordionSection.querySelector('.why-filter-bar')
+      : null;
+    const filterCountEl = document.getElementById('why-filter-count');
+    const filterBtns = accordionSection
+      ? Array.from(accordionSection.querySelectorAll('.why-filter-btn'))
+      : [];
+    const questionPills = whyGrid
+      ? Array.from(whyGrid.querySelectorAll('.why-pill--question'))
+      : [];
+
+    if (accordionSection && accordionItems.length) {
+      let scrollAnimId = null;
+
+      function setAccordionOpen(item, open) {
+        const headerBtn = item.querySelector('.why-accordion-header');
+        const panel = item.querySelector('.why-accordion-panel');
+        item.classList.toggle('is-open', open);
+        if (headerBtn) headerBtn.setAttribute('aria-expanded', String(open));
+        if (panel) panel.setAttribute('aria-hidden', String(!open));
+      }
+
+      // 切換主題篩選（ALL / #用電安全 / #日常保養 / #出國必備）並更新左側索引筆數
+      function applyWhyFilter(tag) {
+        let visibleCount = 0;
+        accordionItems.forEach((item) => {
+          const match = tag === 'all' || item.dataset.whyTag === tag;
+          item.hidden = !match;
+          if (!match) setAccordionOpen(item, false);
+          if (match) visibleCount += 1;
+        });
+
+        filterBtns.forEach((btn) => {
+          const active = btn.dataset.filter === tag;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+
+        if (filterCountEl) {
+          filterCountEl.textContent = `TOTAL · ${String(visibleCount).padStart(2, '0')}`;
+        }
+      }
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyWhyFilter(btn.dataset.filter || 'all');
+        });
+      });
+
+      // 快速俐落的平滑捲動至目標 Y（約 480ms 三次緩出，比原生 scrollIntoView 更明快順手）
+      function fastSmoothScrollTo(destY) {
+        if (scrollAnimId !== null) {
+          cancelAnimationFrame(scrollAnimId);
+          scrollAnimId = null;
+        }
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const targetY = Math.max(0, Math.min(maxScroll, destY));
+
+        if (prefersReducedMotion) {
+          window.scrollTo(0, targetY);
+          return;
+        }
+
+        const startY = window.scrollY;
+        const delta = targetY - startY;
+        const durationMs = 480;
+        const startTime = performance.now();
+
+        function stepScroll(now) {
+          const t = Math.min(1, (now - startTime) / durationMs);
+          const eased = 1 - Math.pow(1 - t, 3);
+          window.scrollTo(0, startY + delta * eased);
+          if (t < 1) {
+            scrollAnimId = requestAnimationFrame(stepScroll);
+          } else {
+            scrollAnimId = null;
+          }
+        }
+
+        scrollAnimId = requestAnimationFrame(stepScroll);
+      }
+
+      // 點擊任一條標題長條：展開或收回該題白色內文
+      accordionItems.forEach((item) => {
+        const headerBtn = item.querySelector('.why-accordion-header');
+        if (!headerBtn) return;
+        headerBtn.addEventListener('click', () => {
+          const isOpen = item.classList.contains('is-open');
+          setAccordionOpen(item, !isOpen);
+        });
+      });
+
+      // 點擊上方 4×3 標籤雲的任一問題膠囊：切回 ALL、展開對應 WHY 並快速下滑定位至該標題列
+      questionPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const idx = parseInt(pill.dataset.whyIdx, 10);
+          const targetItem = accordionItems[idx];
+          if (!targetItem) return;
+
+          applyWhyFilter('all');
+
+          // 先收起其他已展開的題目並展開目標題目，精準鎖定最終高度位置
+          accordionItems.forEach((item, i) => {
+            setAccordionOpen(item, i === idx);
+          });
+
+          const sectionTop = accordionSection.getBoundingClientRect().top + window.scrollY;
+          const filterBarH = filterBarEl ? filterBarEl.offsetHeight : 0;
+          const headerEl = targetItem.querySelector('.why-accordion-header');
+          const headerHeight = headerEl ? headerEl.offsetHeight : window.innerHeight * 0.0806;
+          const topMargin = window.innerHeight * 0.14; // 避開頂部固定 Logo / Menu
+          const finalY = sectionTop + filterBarH + idx * headerHeight - topMargin;
+
+          fastSmoothScrollTo(finalY);
+        });
+      });
+    }
+  }
 
   if (counterEls.length && typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined' && !prefersReducedMotion) {
     gsap.registerPlugin(ScrollTrigger);

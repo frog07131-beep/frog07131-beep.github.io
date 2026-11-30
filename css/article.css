@@ -44,6 +44,12 @@
   --editorial-03-h: 60.43vh;         /* 675 / 1117 */
   --editorial-03-circle: 31.25vw;    /* 540 / 1728 */
 
+  /* 章節 1（01）滾動標籤雲膠囊尺寸 (1728 × 1117 浮動基準) */
+  --why-question-w: 23.44vw;         /* 405 / 1728 */
+  --why-accent-w: 18.23vw;           /* 315 / 1728 */
+  --why-row-gap: 6.71vh;             /* 75 / 1117 */
+  --why-grid-h: 52.37vh;             /* 585 / 1117 (90×4 + 75×3) */
+
   /* 字級比例 (vw) */
   --font-64: 3.70vw;          /* 64 / 1728 */
   --font-48: 2.78vw;          /* 48 / 1728 */
@@ -1658,7 +1664,343 @@ body.is-deck-mode .chapter-sheet--02 {
 }
 
 /* =========================================
-15. 無障礙：尊重使用者「減少動態效果」偏好
+15. 章節 1（01）黑底專題與滾動驅動「為什麼／WHY」標籤雲（?id=featured）
+    - 標題、章節與編號沿用 02 / 03 設計；底板採純黑 #000000
+    - 灰底問題膠囊 405w × 90h（20 級字距 20%）、橘底 WHY 膠囊 315w × 90h（36 級字距 40%）
+    - 四排間距 75h、總高 585h、上下各留 90h；捲動前先置中聚攏，往下滑散開為整齊 4×3 陣列
+    ========================================= */
+.chapter-sheet.theme-black {
+  background-color: var(--bg-black);
+  padding-bottom: var(--space-90-h);
+}
+
+.chapter-sheet.theme-black .chapter-body {
+  color: var(--card-gray);
+}
+
+/* 滾動驅動標籤雲軌道（240vh 提供細膩充裕的定格綻放捲動行程，收短上方留白讓首屏往下微滑即見聚攏群） */
+.why-cloud-section {
+  width: 100%;
+  margin-top: var(--space-45-h);
+  height: 240vh;
+  position: relative;
+}
+
+/* 定格舞台：滑入視窗後鎖定正中，上下各保留 90h (8.06vh) */
+.why-cloud-stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  padding: var(--space-90-h) 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 4×3 標籤雲容器：總高精準 585h (90×4 + 75×3 = 52.37vh) */
+.why-cloud-grid {
+  position: relative;
+  width: 100%;
+  height: var(--why-grid-h);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--why-row-gap); /* 每排之間 75h (6.71vh) */
+}
+
+.why-cloud-row {
+  width: 100%;
+  height: var(--space-90-h); /* 90 / 1117 = 8.06vh */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* 12 顆膠囊共用基底 */
+.why-pill {
+  position: relative;
+  height: var(--space-90-h); /* 90 / 1117 = 8.06vh */
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  will-change: transform;
+  transition: background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+}
+
+/* 灰底橘框問題膠囊：405w × 90h、20 級、字距 20% */
+.why-pill--question {
+  width: var(--why-question-w); /* 405 / 1728 = 23.44vw */
+  background-color: var(--card-gray);
+  border: var(--line-weight) solid var(--brand-orange);
+  color: var(--bg-black);
+  font-size: var(--font-20);    /* 20 / 1728 = 1.16vw */
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.2em;        /* 20% 字距 */
+  padding: 0 1.2vw 0 calc(1.2vw + 0.2em);
+  cursor: pointer;
+}
+
+.why-pill--question:hover {
+  background-color: var(--brand-orange);
+  color: var(--pure-white);
+  box-shadow: 0 0 0 0.25vw rgba(229, 85, 13, 0.28);
+}
+
+/* 實心橘底 WHY 膠囊：315w × 90h、36 級粗體、字距 40% */
+.why-pill--accent {
+  width: var(--why-accent-w);   /* 315 / 1728 = 18.23vw */
+  background-color: var(--brand-orange);
+  border: var(--line-weight) solid var(--brand-orange);
+  color: var(--bg-black);
+  font-size: var(--font-36);    /* 36 / 1728 = 2.08vw */
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.4em;        /* 40% 字距 */
+  padding-left: 0.4em;          /* 補償尾字字距維持左右視覺置中 */
+  user-select: none;
+}
+
+/* =========================================
+16. 章節 1（01）瑞士工業規格表風 WHY 01～13 問答手風琴（參考 Teenage Engineering）
+    - 滿版 100vw 寬度，上方含極簡分類篩選表頭列（ALL / #用電安全 / #日常保養 / #出國必備）
+    - 單列行高壓縮至 90h (8.06vh)＋1px 細水平分隔線；平時低干擾黑底，hover 與展開時反轉為品牌橘 #E5550D＋黑字
+    - 四欄等寬切齊：WHY 01～13（36 級 Light 字距 40% tabular-nums）｜ 問題標題（20 級）｜ #標籤（20 級）｜ OPEN+/CLOSE− 微字號狀態
+    ========================================= */
+.why-accordion-section {
+  --why-right-col: 26.5vw;       /* 表頭三分類與下方 13 列標籤＋按鈕共用的右側精準對齊欄寬 */
+  width: 100vw;
+  margin-left: calc(50% - 50vw); /* 突破底板兩側留白達成全幅滿版 100vw */
+  margin-top: var(--space-90-h);
+  display: flex;
+  flex-direction: column;
+}
+
+/* 極簡表頭篩選列（三欄網格：INDEX · 13 ｜ ALL ｜ 右側 26.5vw 三分類） */
+.why-filter-bar {
+  width: 100%;
+  height: 5.73vh; /* 約 64 / 1117 */
+  padding: 0 9vw;
+  display: grid;
+  grid-template-columns: 1fr auto var(--why-right-col);
+  align-items: center;
+  column-gap: 1.6vw;
+  border-top: 1px solid rgba(217, 217, 217, 0.24);
+  border-bottom: 1px solid rgba(217, 217, 217, 0.24);
+  background-color: var(--bg-black);
+}
+
+.why-filter-count {
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: 0.87vw; /* 約 15 / 1728 工業微字號 */
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  font-variant-numeric: tabular-nums;
+  color: var(--hover-gray);
+}
+
+.why-filter-tags {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.why-filter-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.48vh 1.15vw 0.48vh calc(1.15vw + 0.2em);
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: 0.93vw; /* 約 16 / 1728 */
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.2em;
+  color: var(--hover-gray);
+  cursor: pointer;
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.why-filter-btn:hover {
+  color: var(--pure-white);
+  border-color: rgba(217, 217, 217, 0.35);
+}
+
+.why-filter-btn.is-active {
+  background-color: var(--brand-orange);
+  border-color: var(--brand-orange);
+  color: var(--bg-black);
+  font-weight: 500;
+}
+
+.why-accordion-item {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid rgba(217, 217, 217, 0.22);
+}
+
+.why-accordion-header {
+  width: 100%;
+  height: var(--space-90-h); /* 90 / 1117 = 8.06vh 緊湊行高，一屏可總覽 10 列以上 */
+  padding: 0 9vw;
+  border: none;
+  background-color: var(--bg-black);
+  display: grid;
+  /* 第 3、4 欄合計精準等於 --why-right-col (26.5vw)，確保每列標籤與上方 #用電安全像素級切齊 */
+  grid-template-columns: 18vw 1fr calc(var(--why-right-col) - 8.6vw) 8.6vw;
+  align-items: center;
+  column-gap: 0;
+  text-align: left;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+/* 滑鼠移入或展開中：整條反轉亮起品牌橘 #E5550D＋純黑字，取代靜態斑馬條紋 */
+.why-accordion-header:hover,
+.why-accordion-item.is-open .why-accordion-header {
+  background-color: var(--brand-orange);
+}
+
+.why-acc-code {
+  padding-right: 2vw;
+  font-size: var(--font-36); /* 36 / 1728 = 2.08vw */
+  font-weight: 300;          /* 輕盈工業字重 */
+  line-height: 1.1;
+  letter-spacing: 0.4em;     /* 40% 字距 */
+  font-variant-numeric: tabular-nums; /* WHY 01～13 數字等寬筆直切齊 */
+  color: var(--brand-orange);
+  white-space: nowrap;
+  transition: color 0.18s ease;
+}
+
+.why-acc-title {
+  padding-right: 2vw;
+  font-size: var(--font-20); /* 中文問題標題：20 級 (1.16vw) */
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.2em;
+  color: var(--card-gray);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.18s ease, transform 0.22s ease;
+}
+
+.why-acc-tag {
+  padding-left: 1.15vw; /* 與上方 .why-filter-btn 左內距一致，讓 # 符號垂直切齊上方 #用電安全 */
+  font-size: var(--font-20); /* 右側分類標籤：20 級 (1.16vw) */
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.2em;
+  color: var(--hover-gray);
+  white-space: nowrap;
+  text-align: left;
+  transition: color 0.18s ease;
+}
+
+/* 第 4 欄膠囊狀狀態按鈕（[ OPEN ↓ ] ↔ [ CLOSE ↑ ]，hover 或展開時反轉為實心黑底橘字膠囊） */
+.why-acc-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55vw;
+  min-width: 7.4vw;
+  padding: 0.62vh 1.15vw 0.62vh 1.3vw;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 217, 217, 0.45);
+  background-color: rgba(255, 255, 255, 0.06);
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: 0.81vw; /* 約 14 / 1728 */
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.2em;
+  font-variant-numeric: tabular-nums;
+  color: var(--card-gray);
+  white-space: nowrap;
+  justify-self: end;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.why-acc-arrow {
+  width: 0.9vw;
+  height: 0.9vw;
+  flex-shrink: 0;
+  display: block;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.why-acc-status .status-close {
+  display: none;
+}
+
+.why-accordion-item.is-open .why-acc-status .status-open {
+  display: none;
+}
+
+.why-accordion-item.is-open .why-acc-status .status-close {
+  display: inline;
+}
+
+.why-accordion-item.is-open .why-acc-arrow {
+  transform: rotate(180deg); /* 展開時由向下箭頭平滑翻轉為向上箭頭 */
+}
+
+.why-accordion-header:hover .why-acc-title {
+  transform: translateX(0.4vw);
+}
+
+.why-accordion-header:hover .why-acc-code,
+.why-accordion-header:hover .why-acc-title,
+.why-accordion-header:hover .why-acc-tag,
+.why-accordion-item.is-open .why-acc-code,
+.why-accordion-item.is-open .why-acc-title,
+.why-accordion-item.is-open .why-acc-tag {
+  color: var(--bg-black);
+}
+
+/* 橘色整列（hover / 展開）上，右側膠囊按鈕呈現高對比實心黑底橘字 */
+.why-accordion-header:hover .why-acc-status,
+.why-accordion-item.is-open .why-acc-status {
+  background-color: var(--bg-black);
+  border-color: var(--bg-black);
+  color: var(--brand-orange);
+}
+
+/* 純白展開內文抽屜（採 CSS Grid 0fr → 1fr 平滑伸縮，自動推移下方列） */
+.why-accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  background-color: var(--pure-white);
+  transition: grid-template-rows 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.why-accordion-item.is-open .why-accordion-panel {
+  grid-template-rows: 1fr;
+}
+
+.why-accordion-panel-inner {
+  overflow: hidden;
+}
+
+.why-accordion-answer {
+  padding: var(--space-45-h) calc(14vw + var(--space-135-w)) var(--space-45-h) 9vw; /* 左緣對齊上方 WHY 字首，右緣向左縮減 135w (7.81vw) */
+  font-size: var(--font-20);
+  font-weight: 400;
+  line-height: 1.75;
+  letter-spacing: 0.2em;
+  color: var(--bg-black);
+  text-align: justify;
+}
+
+/* =========================================
+17. 無障礙：尊重使用者「減少動態效果」偏好
     ========================================= */
 @media (prefers-reduced-motion: reduce) {
   .menu-drawer,
@@ -1669,7 +2011,9 @@ body.is-deck-mode .chapter-sheet--02 {
   .pin-compare-cta-arrow,
   .showcase-wordmark,
   .showcase-pill,
-  .showcase-pill-arrow {
+  .showcase-pill-arrow,
+  .why-accordion-panel,
+  .why-acc-title {
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
   }

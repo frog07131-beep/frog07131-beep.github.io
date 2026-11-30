@@ -1073,7 +1073,7 @@ body[data-stage="question"] .bar-orange {
 
 .feedback-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start; /* 正確答案太長換行時，標籤維持在第一行 */
   gap: 1.4vw;
   margin-bottom: 1.4vh;
 }
@@ -1089,6 +1089,10 @@ body[data-stage="question"] .bar-orange {
   letter-spacing: 0.2em;
   padding-left: calc(1.4vw + 0.2em);
   line-height: 1.3;
+  white-space: nowrap; /* 「答對／答錯」不換行 */
+  flex-shrink: 0;      /* 旁邊文字再長也不會把標籤擠扁 */
+  display: inline-flex;
+  align-items: center;
 }
 
 .feedback-verdict.is-wrong {
@@ -1115,6 +1119,8 @@ body[data-stage="question"] .bar-orange {
   font-size: var(--font-20);
   font-weight: 500;
   letter-spacing: 0.12em;
+  line-height: 1.5;
+  padding-top: 0.5vh; /* 跟標籤文字的第一行對齊 */
 }
 
 .feedback-explain {

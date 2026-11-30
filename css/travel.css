@@ -650,13 +650,13 @@ body {
   background: rgba(216, 194, 186, 0.08);
 }
 
-/* 提示框內文：使用純白色提升灰底可讀性，移除上外距讓 flex space-between 對稱置中 */
+/* 提示框內文：改為品牌橘色與標題及標籤一致，移除上外距讓 flex space-between 對稱置中 */
 .m3-dialog-text {
   margin: 0;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: 0.25px;
-  color: var(--pure-white);
+  color: var(--brand-orange);
 }
 
 /* 出發地與目的地標籤列：貼齊底距 45h，中間間隔至少 15h (15 / 1117 ≈ 1.34vh) */

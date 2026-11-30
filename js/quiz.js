@@ -2,7 +2,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // =========================================
   // 1. 7 題小測驗題庫 (完全對應 Figma 4-2 關卡 1 ～ 關卡 7)
   // =========================================
-  const QUESTIONS = [
+  // 題庫：共 11 題，每次遊戲隨機抽 7 題
+  const QUESTION_BANK = [
     {
       id: 1,
       question: '如果要去英國旅行，請問當地是哪一型轉接頭？',
@@ -87,8 +88,79 @@ document.addEventListener('DOMContentLoaded', () => {
         { key: 'C', label: 'TYPE-B、F' }
       ],
       explanation: '臺灣主要使用無接地雙扁腳 Type-A 與附圓形接地腳的三孔 Type-B 插座。'
+    },
+    {
+      id: 8,
+      question: '請問瑞士的插座是哪一型？',
+      kind: 'image',
+      correct: 'B',
+      options: [
+        { key: 'A', label: 'TYPE-L', img: './img/plug-type-L.png' },
+        { key: 'B', label: 'TYPE-J', img: './img/plug-type-J.png' },
+        { key: 'C', label: 'TYPE-F', img: './img/plug-type-F.png' }
+      ],
+      explanation: '瑞士使用三根圓腳的 Type-J，中間的接地腳稍微偏離中線；雙圓腳的 Type-C 插頭也能插進瑞士插座。'
+    },
+    {
+      id: 9,
+      question: '吹風機上只標示「110V」，要帶去英國使用，只帶轉接頭可以嗎？',
+      kind: 'text',
+      correct: 'C',
+      options: [
+        { key: 'A', label: '可以，轉接頭會自動轉換電壓' },
+        { key: 'B', label: '可以，只要把吹風機開到最小檔' },
+        { key: 'C', label: '不行，還需要搭配變壓器' }
+      ],
+      explanation: '轉接頭只改變插頭形狀，不會改變電壓。英國是 230V，只支援 110V 的電器直接插上可能燒壞，要搭配變壓器，或改帶標示 100–240V 的電器。'
+    },
+    {
+      id: 10,
+      question: '手機充電器上標示「INPUT：100–240V ～ 50/60Hz」，代表什麼？',
+      kind: 'text',
+      correct: 'A',
+      options: [
+        { key: 'A', label: '全世界大部分國家的電壓都能用，只要注意插頭形狀' },
+        { key: 'B', label: '只能在 100V 的日本使用' },
+        { key: 'C', label: '一定要搭配變壓器才能出國使用' }
+      ],
+      explanation: '這是國際通用電壓的標示，100V 到 240V 都能正常運作，出國只要準備對應的轉接頭，不需要變壓器。'
+    },
+    {
+      id: 11,
+      question: '巴西的 Type-N 插座跟大多數國家不一樣，插上電器前要先確認什麼？',
+      kind: 'text',
+      questionImg: './img/plug-type-N.png',
+      correct: 'B',
+      options: [
+        { key: 'A', label: '插座是不是附有獨立開關' },
+        { key: 'B', label: '當地牆壁是 127V 還是 220V' },
+        { key: 'C', label: '插座的接地腳是朝上還是朝下' }
+      ],
+      explanation: '巴西是少數全國同時有 127V 和 220V 電網的國家，插進 Type-N 插座前，要先確認當地牆壁的電壓。'
     }
   ];
+
+  // 每一局的題數，以及這一局抽到的題目
+  const QUIZ_LENGTH = 7;
+  let QUESTIONS = [];
+
+  function shuffle(list) {
+    const arr = list.slice();
+    for (let i = arr.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  // 開新的一局：從題庫隨機抽 7 題（firstId 有給的話，那題固定排第一，預覽用）
+  function startNewRound(firstId) {
+    const first = QUESTION_BANK.find((q) => q.id === firstId);
+    const rest = shuffle(QUESTION_BANK.filter((q) => q !== first));
+    QUESTIONS = (first ? [first, ...rest] : rest).slice(0, QUIZ_LENGTH);
+    state.currentIndex = 0;
+    state.answers = new Array(QUESTIONS.length).fill(null);
+  }
 
   // =========================================
   // 2. DOM 元素參照
@@ -144,7 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // =========================================
   const state = {
     currentIndex: 0,
-    answers: new Array(QUESTIONS.length).fill(null),
+    answers: new Array(QUIZ_LENGTH).fill(null),
     loadingTimer: null
   };
 
@@ -240,8 +312,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const selectedKey = state.answers[index];
 
     clearHint();
-    questionIndexNum.textContent = String(q.id);
-    questionProgress.textContent = `${q.id} / ${QUESTIONS.length}`;
+    // 題號用「這一局的第幾題」，不是題庫編號
+    questionIndexNum.textContent = String(index + 1);
+    questionProgress.textContent = `${index + 1} / ${QUESTIONS.length}`;
     questionText.textContent = q.question;
 
     if (q.questionImg) {
@@ -382,7 +455,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return `
         <div class="detail-card ${isCorrect ? 'is-correct' : 'is-wrong'}">
           <div class="detail-text">
-            <div class="dot-tip-title">第 ${q.id} 題　<b>${isCorrect ? '<span class="verdict-circle" aria-hidden="true"></span>答對' : '✕ 答錯'}</b></div>
+            <div class="dot-tip-title">第 ${idx + 1} 題　<b>${isCorrect ? '<span class="verdict-circle" aria-hidden="true"></span>答對' : '✕ 答錯'}</b></div>
             <div class="dot-tip-q">${questionImg}<span>${q.question}</span></div>
             <p class="dot-tip-explain">${q.explanation}</p>
           </div>
@@ -395,8 +468,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const isCorrect = state.answers[idx] === q.correct;
       return `
         <button type="button" class="result-dot ${isCorrect ? 'is-correct' : 'is-wrong'}"
-          data-index="${idx}" aria-label="第 ${q.id} 題，${isCorrect ? '答對' : '答錯'}" aria-controls="result-detail">
-          <span class="dot-num">${q.id}</span>
+          data-index="${idx}" aria-label="第 ${idx + 1} 題，${isCorrect ? '答對' : '答錯'}" aria-controls="result-detail">
+          <span class="dot-num">${idx + 1}</span>
         </button>
       `;
     }).join('');
@@ -413,8 +486,7 @@ document.addEventListener('DOMContentLoaded', () => {
       clearInterval(state.loadingTimer);
       state.loadingTimer = null;
     }
-    state.currentIndex = 0;
-    state.answers = new Array(QUESTIONS.length).fill(null);
+    startNewRound();
     showStage('intro');
   }
 
@@ -422,7 +494,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 7. 互動事件綁定
   // =========================================
   btnStartQuiz.addEventListener('click', () => {
-    state.currentIndex = 0;
+    startNewRound();
     renderQuestion(0);
     showStage('question');
   });
@@ -503,14 +575,17 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // 支援網址參數直接預覽特定階段（例如 ?stage=loading 或 ?q=4）
+  startNewRound();
+
   const params = new URLSearchParams(window.location.search);
   const stageParam = params.get('stage');
   const qParam = Number(params.get('q'));
   if (stageParam === 'loading') {
     startLoadingAndFinish();
-  } else if (Number.isInteger(qParam) && qParam >= 1 && qParam <= QUESTIONS.length) {
-    state.currentIndex = qParam - 1;
-    renderQuestion(state.currentIndex);
+  } else if (Number.isInteger(qParam) && qParam >= 1 && qParam <= QUESTION_BANK.length) {
+    // ?q=8 → 預覽題庫第 8 題（排在這一局的第 1 題）
+    startNewRound(qParam);
+    renderQuestion(0);
     showStage('question');
   } else {
     showStage('intro');

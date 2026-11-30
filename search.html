@@ -53,7 +53,7 @@
           </a>
         </li>
         <li>
-          <a href="#" class="is-coming-soon" aria-disabled="true" title="尚未製作，敬請期待" onclick="return false;">
+          <a href="./info.html">
             <span>資訊與文章</span>
             <img src="./img/arrow-menu.svg" alt="" class="menu-nav-arrow" aria-hidden="true">
           </a>
@@ -172,12 +172,20 @@
       <button type="button" class="modal-close-btn" id="modal-close-btn" aria-label="關閉詳細資訊">✕</button>
       <div class="modal-header">
         <span class="modal-badge" id="modal-badge">需要轉接頭</span>
+        <span class="modal-pin" id="modal-pin">三孔</span>
+        <!-- 標題給螢幕報讀器用，畫面上由下方插座圖呈現 -->
         <h2 class="modal-title" id="modal-title">臺灣 → 中國（三孔）</h2>
       </div>
-      <div class="modal-specs" id="modal-specs"></div>
+
+      <!-- 插座對照：出發地 → 目的地 -->
+      <div class="modal-plugs" id="modal-plugs"></div>
+
+      <!-- 插頭／電壓／頻率 三欄數字 -->
+      <div class="modal-stats" id="modal-stats"></div>
+
       <div class="modal-tips">
-        <h3>用電指引與注意事項</h3>
-        <ul id="modal-tips-list"></ul>
+        <h3>用電指引</h3>
+        <ol id="modal-tips-list"></ol>
       </div>
     </div>
   </div>
