@@ -57,6 +57,8 @@
   --font-32: 1.85vw;          /* 32 / 1728 */
   --font-24: 1.39vw;          /* 24 / 1728 */
   --font-20: 1.16vw;          /* 20 / 1728 */
+  --font-16: 0.93vw;          /* 16 / 1728 */
+  --font-14: 0.81vw;          /* 14 / 1728 */
 }
 
 /* =========================================
@@ -283,6 +285,14 @@ body {
   min-height: 100vh;
   padding: var(--sheet-top-gap) var(--sheet-side-gap) 0;
   display: flow-root; /* 防止子底板 margin-bottom 外距塌陷 */
+  transition: opacity 0.28s ease;
+}
+
+/* 由 ?id=1 或 ?id=2 直接進入時，定位完成前先隱藏內容避免閃過章節 1 並跳動 */
+html.is-chapter-booting .article-main {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
 }
 
 .chapter-sheet {
@@ -325,11 +335,11 @@ body {
 }
 
 /* =========================================
-6. 中段雙欄主內容（左欄距左 135w、距上 180h（原 135h + 02 下方加 45h）；右欄寬 540w 與標題間距至少 45w）
+6. 中段雙欄主內容（左欄距左 90w 與「章節 1～3」垂直切齊、距上 180h；右欄寬 540w 與標題間距至少 45w）
    ========================================= */
 .chapter-hero {
   width: 100%;
-  padding: var(--space-180-h) var(--space-90-w) 0 var(--space-135-w);
+  padding: var(--space-180-h) var(--space-90-w) 0;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -906,17 +916,38 @@ body {
   width: 100%;
 }
 
-/* 章節 2 與章節 3 同頁 Layered Parallax Scroll 疊卡串接（02 灰底內縮下沉、03 橘底向上覆蓋重疊） */
-body.is-deck-mode .chapter-sheet--02 {
+/* 章節 1 → 章節 2 → 章節 3 同頁 Layered Parallax Scroll 疊卡串接（前頁內縮下沉、次頁向上覆蓋重疊） */
+.chapter-deck-02 {
+  width: 100%;
+}
+
+body.is-deck-mode .chapter-sheet--01 {
+  position: relative;
   z-index: 1;
+  padding-bottom: 0;
+  margin-bottom: 0;
+  transform-origin: center bottom;
+  /* 不靜態設定 will-change: transform，避免干擾內部 .why-cloud-stage 的 position: sticky */
+}
+
+body.is-deck-mode .chapter-deck-02 {
+  position: relative;
+  z-index: 2;
+  margin-top: var(--space-270-h); /* 原 180h 再加 90h → 270 / 1117 = 24.17vh */
+}
+
+body.is-deck-mode .chapter-sheet--02 {
+  position: relative;
+  z-index: 2;
   margin-bottom: 0;
   transform-origin: center bottom;
   will-change: transform;
+  box-shadow: 0 -1.6vh 3.8vh rgba(0, 0, 0, 0.42);
 }
 
 .chapter-deck-next {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   width: 100%;
   margin-top: calc(var(--space-45-h) * -0.5); /* 與 02 底部緊密銜接，滑動開始即自然交疊無多餘空隙 */
 }
@@ -924,7 +955,7 @@ body.is-deck-mode .chapter-sheet--02 {
 /* 章節 3 橘色底板主題覆寫（沿用 02 所有結構、四角 45w 圓角與底部黑底留白，上緣細微陰影強化前後層次） */
 .chapter-sheet.theme-orange {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   background-color: var(--brand-orange);
   padding-bottom: 0;
   box-shadow: 0 -1.6vh 3.8vh rgba(0, 0, 0, 0.36);
@@ -935,6 +966,19 @@ body.is-deck-mode .chapter-sheet--02 {
 .chapter-sheet.theme-orange .chapter-heading,
 .chapter-sheet.theme-orange .chapter-body {
   color: var(--bg-black);
+}
+
+/* 章節 3（橘底）三顆主題膠囊標籤：純黑線框＋純黑字；選取／hover 反轉為黑底橘字 */
+.chapter-sheet.theme-orange .chapter-pill {
+  border-color: var(--bg-black);
+  color: var(--bg-black);
+}
+
+.chapter-sheet.theme-orange .chapter-pill:hover,
+.chapter-sheet.theme-orange .chapter-pill.is-active {
+  background-color: var(--bg-black);
+  border-color: var(--bg-black);
+  color: var(--brand-orange);
 }
 
 /* 右欄文繞圖容器：使用 flow-root 完整包覆浮動 270w 黑橘圓，確保下方 135h 精準從圓底計算 */
@@ -1015,10 +1059,10 @@ body.is-deck-mode .chapter-sheet--02 {
   text-align-last: left;
 }
 
-/* 小標「世界上的插頭規格種類」與下方置中細黑線（比照章節 2 小標樣式，位於黑橘圈下方 270h） */
+/* 小標「世界上的插頭規格種類」與下方置中細黑線（比照章節 2 小標樣式，位於標籤下方 180h） */
 .chapter-types-header {
   width: 100%;
-  margin-top: var(--space-270-h); /* 270 / 1117 = 24.17vh */
+  margin-top: var(--space-180-h); /* 180 / 1117 = 16.11vh */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1678,24 +1722,1098 @@ body.is-deck-mode .chapter-sheet--02 {
   color: var(--card-gray);
 }
 
-/* 滾動驅動標籤雲軌道（240vh 提供細膩充裕的定格綻放捲動行程，收短上方留白讓首屏往下微滑即見聚攏群） */
+/* =========================================
+15-1. 章節 1（01）下滑導引箭頭（副標上方 45h）＋ 提問副標（主標下方 225h = 原 135h + 90h、36 級字距 20%）
+      全區採用 1728w × 1117h 浮動長寬（水平 vw / 垂直 vh）
+   ========================================= */
+.why-safety-lead {
+  position: relative;
+  width: 100%;
+  margin-top: calc(var(--space-225-h) + var(--space-90-h)); /* 箭頭上方再增加 90h → 315 / 1117 = 28.20vh */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.why-scroll-cue {
+  position: absolute;
+  bottom: calc(100% + var(--space-45-h)); /* 精準位於副標上方 45 / 1117 = 4.03vh */
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2.60vw;  /* 45 / 1728 */
+  height: 4.48vh; /* 50 / 1117，維持原本箭頭高度不拉伸 */
+  background: transparent;
+  border: none;
+  color: var(--brand-orange);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  animation: whyCueFloat 1.9s ease-in-out infinite;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.why-scroll-cue:hover {
+  color: var(--pure-white);
+}
+
+.why-scroll-cue-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes whyCueFloat {
+  0%, 100% {
+    transform: translate(-50%, 0);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate(-50%, 0.81vh); /* 9 / 1117 */
+    opacity: 1;
+  }
+}
+
+.why-safety-question {
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: var(--font-36); /* 36 / 1728 = 2.08vw */
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  padding-left: 0.2em;       /* 補償尾字字距維持視覺居中 */
+  color: var(--pure-white);
+}
+
+/* =========================================
+15-2. 章節 1（01）住宅起火因素統計儀表板（位於提問副標下方 90h；GSAP 捲動動態）
+      全區採用 1728w × 1117h 浮動長寬（水平 vw / 垂直 vh）
+   ========================================= */
+.fire-stats-dashboard {
+  width: 100%;
+  margin-top: var(--space-90-h); /* 精準位於提問副標下方 90 / 1117 = 8.06vh */
+  display: flex;
+  flex-direction: column;
+  row-gap: 1.79vh;               /* 20 / 1117 */
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+}
+
+/* 上半深色數據區（移除最外層外框，讓標題與 Bento 卡片直接浮於純黑底板） */
+.fire-dash-top {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  row-gap: 2.69vh; /* 30 / 1117 */
+}
+
+.fire-dash-header {
+  display: flex;
+  flex-direction: column;
+  row-gap: 0.90vh;     /* 10 / 1117 */
+  margin-bottom: 2.69vh; /* 與下方累積案例卡片拉開總距約 60h (5.38vh) */
+}
+
+.fire-dash-kicker {
+  font-size: var(--font-20); /* 20 / 1728 = 1.16vw */
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  color: var(--pure-white);
+  text-transform: uppercase;
+}
+
+.fire-dash-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 2.08vw; /* 36 / 1728 */
+  row-gap: 0.90vh;    /* 10 / 1117 */
+  flex-wrap: wrap;
+}
+
+.fire-dash-title {
+  font-size: var(--font-36); /* 36 / 1728 = 2.08vw */
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  color: var(--brand-orange);
+}
+
+.fire-dash-subtitle {
+  font-size: var(--font-20); /* 20 / 1728 = 1.16vw */
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  color: var(--card-gray);
+}
+
+/* Bento 內層卡片共用樣式 */
+.fire-bento-card {
+  width: 100%;
+  background-color: #0E0E0E;
+  border: 0.06vw solid rgba(255, 255, 255, 0.12); /* 1 / 1728 */
+  border-radius: 2.08vw;                          /* 36 / 1728 */
+  padding: 3.58vh 2.78vw 3.22vh;                  /* 40h / 48w / 36h */
+  display: flex;
+  flex-direction: column;
+  row-gap: 2.69vh;                                /* 30 / 1117 */
+}
+
+/* 圖三概念：細框圓角膠囊標題標籤 */
+.fire-pill-outline {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.54vh 1.27vw 0.54vh calc(1.27vw + 0.2em); /* 6h / 22w */
+  border-radius: 999px;
+  border: 0.06vw solid rgba(255, 255, 255, 0.34);
+  font-size: var(--font-20); /* 20 / 1728 = 1.16vw */
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.2em;
+  color: var(--pure-white);
+  white-space: nowrap;
+}
+
+.fire-chart-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 1.39vw; /* 24 / 1728 */
+  row-gap: 0.90vh;    /* 10 / 1117 */
+  flex-wrap: wrap;
+}
+
+.fire-chart-goal-pill {
+  padding: 0.54vh 1.16vw 0.54vh calc(1.16vw + 0.2em); /* 6h / 20w */
+  border-radius: 999px;
+  background-color: var(--brand-orange);
+  color: var(--bg-black);
+  font-size: var(--font-20); /* 20 / 1728 = 1.16vw */
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Bento 模組 1：左垂直柱線成長圖 ＋ 右細線進度列與 40.1% 焦點橘標 --- */
+.fire-bento-hero-grid {
+  display: grid;
+  grid-template-columns: 1.24fr 0.86fr;
+  column-gap: 3.18vw; /* 55 / 1728 */
+  align-items: stretch;
+}
+
+.fire-stem-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  row-gap: 2.24vh; /* 25 / 1117 */
+}
+
+.fire-stem-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  column-gap: 1.39vw;
+}
+
+.fire-chart-origin,
+.fire-chart-peak {
+  display: flex;
+  flex-direction: column;
+  row-gap: 0.36vh; /* 4 / 1117 */
+}
+
+.fire-chart-peak {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.fire-origin-value {
+  font-size: var(--font-20); /* 20 / 1728 = 1.16vw */
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  color: var(--pure-white);
+  font-variant-numeric: tabular-nums;
+}
+
+.fire-origin-label,
+.fire-peak-label {
+  font-size: var(--font-16); /* 16 / 1728 = 0.93vw */
+  line-height: 1.4;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  color: var(--hover-gray);
+  white-space: nowrap;
+}
+
+.fire-peak-value {
+  font-size: var(--font-20); /* 20 / 1728 = 1.16vw */
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  color: var(--brand-orange);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 圖三 Growth 概念：18 根等距垂直柱線成長圖（下移 90h 並拉高垂直比例凸顯逐年攀升） */
+.fire-stem-chart {
+  width: 100%;
+  height: 36.71vh;                /* 410 / 1117，拉高柱線行程凸顯逐年升高落差 */
+  margin-top: var(--space-90-h);  /* 下拉 90 / 1117 = 8.06vh，同步帶動右側橘標下移對齊 */
+  padding-top: 2.69vh;
+  border-bottom: 0.06vw solid rgba(255, 255, 255, 0.16);
+  display: grid;
+  grid-template-columns: repeat(18, 1fr);
+  column-gap: 0.64vw;
+  align-items: end;
+}
+
+.fire-stem-col {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  row-gap: 0.72vh;
+}
+
+.fire-stem-year {
+  font-size: var(--font-14); /* 14 / 1728 = 0.81vw */
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  color: var(--hover-gray);
+  font-variant-numeric: tabular-nums;
+}
+
+.fire-stem-col.is-peak .fire-stem-year {
+  color: var(--brand-orange);
+  font-weight: 700;
+}
+
+.fire-stem-bar {
+  width: 0.174vw; /* 3 / 1728，對齊全站細線比例 */
+  height: var(--stem-h, 50%);
+  border-radius: 999px 999px 0 0;
+  background-color: rgba(217, 217, 217, 0.34);
+  transform-origin: bottom center;
+  transition: background-color 0.2s ease;
+}
+
+.fire-stem-col.is-milestone .fire-stem-bar {
+  width: 0.29vw; /* 5 / 1728 */
+  background-color: var(--card-gray);
+}
+
+.fire-stem-col.is-milestone .fire-stem-bar.is-accent {
+  background-color: var(--brand-orange);
+  box-shadow: 0 0 0.8vw rgba(229, 85, 13, 0.45);
+}
+
+/* 右側：圖三 Your Saving 細線進度列 ＋ 40.1% 大圓角橘標 */
+.fire-hero-callout {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  row-gap: var(--space-45-h); /* 45 / 1117 = 4.03vh */
+}
+
+.fire-year-tracks {
+  display: flex;
+  flex-direction: column;
+  row-gap: 5.37vh; /* 60 / 1117，拉開右上三條年度進度條的垂直間距 */
+}
+
+.fire-year-row {
+  display: flex;
+  flex-direction: column;
+  row-gap: 1.34vh; /* 15 / 1117 */
+}
+
+.fire-year-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 0.93vw;
+}
+
+.fire-year-label {
+  font-size: var(--font-16); /* 16 / 1728 = 0.93vw */
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.2em;
+  color: var(--card-gray);
+}
+
+.fire-year-val {
+  font-size: var(--font-16); /* 16 / 1728 = 0.93vw */
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.2em;
+  color: var(--pure-white);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 圖三經典細線基準軸＋粗圓角進度條 */
+.fire-hairline-track {
+  position: relative;
+  width: 100%;
+  height: 0.81vh; /* 9 / 1117 */
+  display: flex;
+  align-items: center;
+}
+
+.fire-hairline-track::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 0.09vh;
+  background-color: rgba(217, 217, 217, 0.28);
+  transform: translateY(-50%);
+}
+
+.fire-hairline-track--sm {
+  height: 0.63vh; /* 7 / 1117 */
+}
+
+.fire-hairline-fill {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--card-gray);
+}
+
+.fire-hairline-fill.is-full,
+.fire-hairline-track--sm .fire-hairline-fill {
+  background-color: var(--brand-orange);
+}
+
+/* 正立大圓角橘底因素比例標籤（45w = 2.60vw 倒角） */
+.fire-float-badge {
+  width: 100%;
+  padding: 1.79vh 1.85vw 1.79vh calc(1.85vw + 0.2em); /* 20h / 32w */
+  border-radius: var(--sheet-radius);                 /* 45 / 1728 = 2.60vw */
+  background-color: var(--brand-orange);
+  color: var(--bg-black);
+  box-shadow: 0 1.25vh 2.20vw rgba(229, 85, 13, 0.26);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.fire-float-value {
+  font-size: var(--font-36); /* 36 / 1728 = 2.08vw */
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  font-variant-numeric: tabular-nums;
+}
+
+.fire-float-label {
+  margin-top: 0.36vh;        /* 4 / 1117 */
+  font-size: var(--font-20); /* 20 / 1728 = 1.16vw */
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+}
+
+/* 資料來源單行小字（16 級） */
+.fire-chart-source {
+  padding-top: 1.61vh; /* 18 / 1117 */
+  border-top: 0.06vw solid rgba(255, 255, 255, 0.08);
+  font-size: var(--font-16); /* 16 / 1728 = 0.93vw */
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: rgba(190, 187, 186, 0.72);
+}
+
+/* --- Bento 模組 2：圖一概念三欄 10×10 圓點矩陣指標卡 --- */
+.fire-metrics-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 1.39vw;
+}
+
+.fire-matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 1.74vw; /* 30 / 1728 */
+}
+
+.fire-matrix-card {
+  width: 100%;
+  background-color: #101010;
+  border: 0.06vw solid rgba(255, 255, 255, 0.08);
+  border-radius: 1.39vw;         /* 24 / 1728 */
+  padding: 2.33vh 1.74vw 2.51vh; /* 26h / 30w / 28h */
+  display: flex;
+  flex-direction: column;
+  row-gap: 1.43vh;               /* 16 / 1117 */
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+}
+
+.fire-matrix-card.is-primary {
+  border-color: rgba(229, 85, 13, 0.45);
+}
+
+.fire-matrix-card:hover,
+.fire-matrix-card:focus-visible {
+  border-color: var(--brand-orange);
+  background-color: #141414;
+  transform: translateY(-0.36vh);
+  box-shadow: 0 0.90vh 1.85vw rgba(229, 85, 13, 0.16);
+  outline: none;
+}
+
+.fire-matrix-card:active {
+  transform: translateY(0);
+}
+
+.fire-matrix-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 0.69vw;
+}
+
+/* 圖一頂部小膠囊標籤 */
+.fire-metric-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.36vh 0.87vw 0.36vh calc(0.87vw + 0.2em); /* 4h / 15w */
+  border-radius: 999px;
+  border: 0.06vw solid rgba(255, 255, 255, 0.28);
+  font-size: var(--font-20); /* 20 / 1728 = 1.16vw */
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.2em;
+  color: var(--pure-white);
+  white-space: nowrap;
+}
+
+.fire-metric-tag.is-solid {
+  background-color: var(--brand-orange);
+  border-color: var(--brand-orange);
+  color: var(--bg-black);
+}
+
+.fire-bar-pct {
+  font-size: var(--font-36); /* 36 / 1728 = 2.08vw */
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  color: var(--brand-orange);
+  font-variant-numeric: tabular-nums;
+}
+
+.fire-bar-count {
+  font-size: var(--font-16); /* 16 / 1728 = 0.93vw */
+  line-height: 1.4;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  color: var(--hover-gray);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 10×10 圓點矩陣（100 顆圓點由下往上點亮） */
+.fire-dot-matrix {
+  margin-top: 0.54vh;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 0.52vw; /* 9 / 1728 */
+}
+
+.fire-dot {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.12);
+  transition: background-color 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+}
+
+.fire-dot.is-lit {
+  background-color: var(--brand-orange);
+  box-shadow: 0 0 0.45vw rgba(229, 85, 13, 0.4);
+}
+
+/* 可展開「更多因素」抽屜（保留原按鈕與互動） */
+.fire-more-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fire-more-panel.is-open {
+  grid-template-rows: 1fr;
+}
+
+.fire-more-panel-inner {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  row-gap: 1.25vh; /* 14 / 1117 */
+}
+
+.fire-more-panel.is-open .fire-more-panel-inner {
+  padding: 0.90vh 0 0.45vh; /* 10h / 5h */
+}
+
+.fire-more-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 1.27vw; /* 22 / 1728 */
+}
+
+.fire-more-name {
+  font-size: var(--font-16); /* 16 / 1728 = 0.93vw */
+  line-height: 1.4;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  color: var(--card-gray);
+  white-space: nowrap;
+}
+
+.fire-more-pct {
+  font-size: var(--font-16); /* 16 / 1728 = 0.93vw */
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  color: var(--brand-orange);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fire-bars-footer {
+  padding-top: 1.61vh; /* 18 / 1117 */
+  border-top: 0.06vw solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  column-gap: 1.04vw; /* 18 / 1728 */
+}
+
+.fire-more-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: var(--font-16); /* 16 / 1728 = 0.93vw */
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  color: var(--brand-orange);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.fire-more-btn:hover {
+  color: var(--pure-white);
+  transform: translateX(0.23vw); /* 4 / 1728 */
+}
+
+.fire-bars-total {
+  font-size: var(--font-16); /* 16 / 1728 = 0.93vw */
+  line-height: 1.4;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  color: var(--hover-gray);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 下半品牌橘三欄 KPI 橫幅 */
+.fire-dash-kpis {
+  width: 100%;
+  background-color: var(--brand-orange);
+  border-radius: 2.08vw;         /* 36 / 1728 */
+  padding: 3.58vh 2.78vw 3.76vh; /* 40h / 48w / 42h */
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 2.20vw;            /* 38 / 1728 */
+}
+
+.fire-kpi-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  row-gap: 1.16vh; /* 13 / 1117 */
+}
+
+.fire-kpi-box {
+  width: 100%;
+  height: 9.40vh;         /* 105 / 1117 */
+  padding: 0 1.50vw;      /* 26 / 1728 */
+  border-radius: 0;       /* 直角黑底方框，不倒角 */
+  background-color: var(--bg-black);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  cursor: pointer;
+}
+
+.fire-kpi-num {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--font-36); /* 36 / 1728 = 2.08vw */
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  color: var(--brand-orange);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 機械滾輪式數字滾動窗（純浮動比例，無固定 px） */
+.kpi-roll-slot {
+  display: inline-block;
+  height: 1.15em;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.kpi-roll-reel {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.kpi-roll-digit,
+.kpi-roll-static {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.15em;
+  line-height: 1.15em;
+}
+
+.fire-kpi-label {
+  font-size: var(--font-14); /* 14 / 1728 = 0.81vw */
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  color: rgba(0, 0, 0, 0.78);
+}
+
+.fire-kpi-desc {
+  font-size: var(--font-20); /* 20 / 1728 = 1.16vw */
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  color: var(--bg-black);
+}
+
+/* =========================================
+15-3. 章節 1（01）下拉選單式：電氣火災「起火設備與部位（哪裡燒起來？）」
+      - 位於橘色 KPI 橫幅正下方，點擊展開黑底雙欄面板（左雙色互動圓餅圖、右三組粗膠囊進度條與單開詳解）
+      - 全區採用 1728w × 1117h 浮動長寬（水平 vw / 垂直 vh）
+   ========================================= */
+.elec-breakdown-section {
+  width: 100%;
+  margin-top: var(--space-45-h); /* 45 / 1117 = 4.03vh */
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+}
+
+.elec-dropdown-trigger {
+  position: relative;
+  width: 100%;
+  min-height: 7.52vh; /* 84 / 1117 */
+  padding: 1.79vh 11.5vw;
+  background-color: #0D0D0D;
+  border: 0.06vw solid rgba(229, 85, 13, 0.55);
+  border-radius: 1.39vw; /* 24 / 1728 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 0.22s ease, border-color 0.22s ease;
+}
+
+.elec-dropdown-trigger:hover,
+.elec-breakdown-section.is-open .elec-dropdown-trigger {
+  background-color: var(--brand-orange);
+  border-color: var(--brand-orange);
+}
+
+.elec-trigger-left {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: 1.16vw; /* 20 / 1728 */
+  row-gap: 0.45vh;
+}
+
+.elec-trigger-plus {
+  position: absolute;
+  left: 2.78vw;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--font-36); /* 36 / 1728 = 2.08vw */
+  font-weight: 400;
+  line-height: 1;
+  color: var(--brand-orange);
+  transition: color 0.22s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.elec-breakdown-section.is-open .elec-trigger-plus {
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.elec-trigger-title {
+  font-size: var(--font-16); /* 16 / 1728 = 0.93vw，比照右側副標字級 */
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  color: var(--pure-white);
+  transition: color 0.22s ease;
+}
+
+.elec-trigger-sub {
+  font-size: var(--font-16); /* 16 / 1728 = 0.93vw */
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  color: var(--hover-gray);
+  transition: color 0.22s ease;
+}
+
+.elec-dropdown-trigger:hover .elec-trigger-plus,
+.elec-dropdown-trigger:hover .elec-trigger-title,
+.elec-dropdown-trigger:hover .elec-trigger-sub,
+.elec-breakdown-section.is-open .elec-trigger-plus,
+.elec-breakdown-section.is-open .elec-trigger-title,
+.elec-breakdown-section.is-open .elec-trigger-sub {
+  color: var(--bg-black);
+}
+
+.elec-trigger-status {
+  position: absolute;
+  right: 2.78vw;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  column-gap: 0.52vw;
+  min-width: 7.4vw;
+  padding: 0.63vh 1.16vw 0.63vh calc(1.16vw + 0.2em);
+  border-radius: 999px;
+  border: 0.06vw solid rgba(217, 217, 217, 0.45);
+  background-color: rgba(255, 255, 255, 0.06);
+  font-size: var(--font-14); /* 14 / 1728 = 0.81vw */
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.2em;
+  color: var(--card-gray);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+}
+
+.elec-dropdown-trigger:hover .elec-trigger-status,
+.elec-breakdown-section.is-open .elec-trigger-status {
+  background-color: var(--bg-black);
+  border-color: var(--bg-black);
+  color: var(--brand-orange);
+}
+
+.elec-status-close {
+  display: none;
+}
+
+.elec-breakdown-section.is-open .elec-status-open {
+  display: none;
+}
+
+.elec-breakdown-section.is-open .elec-status-close {
+  display: inline;
+}
+
+.elec-trigger-arrow {
+  width: 0.93vw;
+  height: 0.93vw;
+  flex-shrink: 0;
+  display: block;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.elec-breakdown-section.is-open .elec-trigger-arrow {
+  transform: rotate(180deg);
+}
+
+/* 下拉展開面板（CSS Grid 0fr → 1fr 平滑伸展） */
+.elec-dropdown-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.elec-breakdown-section.is-open .elec-dropdown-panel {
+  grid-template-rows: 1fr;
+}
+
+.elec-dropdown-panel-inner {
+  overflow: hidden;
+}
+
+/* 面板內容：比照範本黑底＋左圓餅圖＋右三組粗膠囊橫條 */
+.elec-breakdown-grid {
+  margin-top: 1.79vh; /* 20 / 1117 */
+  padding: 4.92vh 3.47vw 4.48vh; /* 55h / 60w / 50h */
+  background-color: var(--bg-black);
+  border: 0.06vw solid rgba(255, 255, 255, 0.1);
+  border-radius: 2.08vw; /* 36 / 1728 */
+  display: grid;
+  grid-template-columns: 23.15vw 1fr; /* 400w 圓餅欄 + 右側彈性條圖欄 */
+  column-gap: 4.63vw;                 /* 80 / 1728 */
+  align-items: center;
+}
+
+/* 左欄：雙色互動圓餅圖（淺灰底＋品牌橘扇形） */
+.elec-pie-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  row-gap: 2.24vh; /* 25 / 1117 */
+}
+
+.elec-pie-svg {
+  width: 21.99vw;  /* 380 / 1728 */
+  height: 21.99vw; /* 維持正圓比例 */
+  display: block;
+}
+
+.elec-pie-slice {
+  transition: stroke-dasharray 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.elec-pie-caption {
+  display: flex;
+  align-items: baseline;
+  column-gap: 0.93vw; /* 16 / 1728 */
+}
+
+.elec-pie-caption-name {
+  font-size: var(--font-20); /* 20 / 1728 = 1.16vw */
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--card-gray);
+}
+
+.elec-pie-caption-pct {
+  font-size: var(--font-36); /* 36 / 1728 = 2.08vw */
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.2em;
+  color: var(--brand-orange);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 右欄：三組粗膠囊進度條＋點擊展開詳解 */
+.elec-bars-col {
+  display: flex;
+  flex-direction: column;
+  row-gap: 2.69vh; /* 30 / 1117 */
+}
+
+.elec-bar-list {
+  display: flex;
+  flex-direction: column;
+  row-gap: 2.86vh; /* 32 / 1117 */
+}
+
+.elec-bar-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.elec-bar-btn {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  row-gap: 1.07vh; /* 12 / 1117 */
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+}
+
+.elec-bar-label {
+  padding-left: 0.93vw;      /* 對齊範本膠囊左側微內縮 */
+  font-size: var(--font-20); /* 20 / 1728 = 1.16vw */
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.2em;
+  color: var(--brand-orange);
+  transition: color 0.18s ease, transform 0.2s ease;
+}
+
+.elec-bar-btn:hover .elec-bar-label,
+.elec-bar-item.is-active .elec-bar-label {
+  color: var(--brand-orange);
+  font-weight: 700;
+  transform: translateX(0.23vw);
+}
+
+.elec-bar-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 18.8vw; /* 固定右側數據欄寬，讓三條灰底進度條右緣精準垂直切齊 */
+  align-items: center;
+  column-gap: 1.62vw; /* 28 / 1728 */
+}
+
+/* 粗膠囊進度條（完全呼應圖二灰底＋亮橘填滿膠囊比例） */
+.elec-bar-track {
+  width: 100%;
+  height: 2.33vh; /* 26 / 1117 */
+  border-radius: 999px;
+  background-color: var(--card-gray);
+  overflow: hidden;
+  transition: box-shadow 0.2s ease;
+}
+
+.elec-bar-item.is-active .elec-bar-track,
+.elec-bar-btn:hover .elec-bar-track {
+  box-shadow: 0 0 0 0.12vw rgba(229, 85, 13, 0.55);
+}
+
+.elec-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--brand-orange);
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.elec-bar-meta {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 7.5vw 1fr; /* 百分比與件數各自對齊 */
+  align-items: baseline;
+  column-gap: 0.69vw; /* 12 / 1728 */
+  white-space: nowrap;
+}
+
+.elec-bar-pct {
+  font-size: var(--font-20); /* 20 / 1728 = 1.16vw */
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--brand-orange);
+  font-variant-numeric: tabular-nums;
+}
+
+.elec-bar-count {
+  font-size: var(--font-16); /* 16 / 1728 = 0.93vw */
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  color: var(--brand-orange);
+  opacity: 0.88;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 點選展開該類型的詳細起火說明（單開抽屜） */
+.elec-bar-desc-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.elec-bar-item.is-active .elec-bar-desc-wrap {
+  grid-template-rows: 1fr;
+}
+
+.elec-bar-desc-inner {
+  overflow: hidden;
+}
+
+.elec-bar-desc {
+  margin-top: 1.34vh;        /* 15 / 1117 */
+  padding: 1.34vh 1.39vw;    /* 15h / 24w */
+  border-left: 0.174vw solid var(--brand-orange);
+  background-color: rgba(255, 255, 255, 0.04);
+  font-size: var(--font-16); /* 16 / 1728 = 0.93vw */
+  font-weight: 400;
+  line-height: 1.75;
+  letter-spacing: 0.16em;
+  color: var(--card-gray);
+  text-align: justify;
+}
+
+/* 底部統計資訊列（呼應範本 +MORE element 位置） */
+.elec-bars-foot {
+  padding-top: 1.43vh; /* 16 / 1117 */
+  border-top: 0.06vw solid rgba(255, 255, 255, 0.09);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 1.16vw;
+  font-size: var(--font-16); /* 16 / 1728 = 0.93vw */
+  letter-spacing: 0.2em;
+  color: var(--brand-orange);
+}
+
+.elec-foot-label {
+  color: var(--hover-gray);
+}
+
+.elec-foot-total {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 滾動驅動標籤雲軌道（240vh 提供細膩充裕的定格綻放捲動行程，上方多保留 90h+ 間距） */
 .why-cloud-section {
   width: 100%;
-  margin-top: var(--space-45-h);
+  margin-top: var(--space-135-h); /* 135 / 1117 = 12.09vh（90h+ 留白） */
   height: 240vh;
   position: relative;
 }
 
-/* 定格舞台：滑入視窗後鎖定正中，上下各保留 90h (8.06vh) */
+/* 定格舞台：滑入視窗後鎖定正中，標題上下皆保有 90h 以上充裕留白 */
 .why-cloud-stage {
   position: sticky;
   top: 0;
   width: 100%;
   height: 100vh;
-  padding: var(--space-90-h) 0;
+  padding: var(--space-135-h) 0 var(--space-90-h); /* 上距 135h (90h+)，下距 90h */
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  row-gap: 8.95vh; /* 100 / 1117（90h+ 間距） */
+}
+
+.why-cloud-title {
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: var(--font-36); /* 36 / 1728 = 2.08vw */
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  padding-left: 0.2em;       /* 補償尾字字距維持視覺置中 */
+  color: var(--brand-orange);
+  text-align: center;
 }
 
 /* 4×3 標籤雲容器：總高精準 585h (90×4 + 75×3 = 52.37vh) */
@@ -1712,14 +2830,17 @@ body.is-deck-mode .chapter-sheet--02 {
 .why-cloud-row {
   width: 100%;
   height: var(--space-90-h); /* 90 / 1117 = 8.06vh */
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* 鎖定三欄嚴格等寬，避免長字撐開第 4 排 */
+  column-gap: var(--space-30-w);                    /* 30 / 1728 = 1.74vw，每欄精準 23.88vw */
   align-items: center;
-  justify-content: space-between;
 }
 
 /* 12 顆膠囊共用基底 */
 .why-pill {
   position: relative;
+  width: 100%;
+  min-width: 0;
   height: var(--space-90-h); /* 90 / 1117 = 8.06vh */
   border-radius: 999px;
   display: inline-flex;
@@ -1732,9 +2853,8 @@ body.is-deck-mode .chapter-sheet--02 {
   transition: background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
 }
 
-/* 灰底橘框問題膠囊：405w × 90h、20 級、字距 20% */
+/* 灰底橘框問題膠囊：與同欄 WHY 等寬對齊、90h、20 級、字距 20% */
 .why-pill--question {
-  width: var(--why-question-w); /* 405 / 1728 = 23.44vw */
   background-color: var(--card-gray);
   border: var(--line-weight) solid var(--brand-orange);
   color: var(--bg-black);
@@ -1742,7 +2862,7 @@ body.is-deck-mode .chapter-sheet--02 {
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: 0.2em;        /* 20% 字距 */
-  padding: 0 1.2vw 0 calc(1.2vw + 0.2em);
+  padding: 0 0.7vw 0 calc(0.7vw + 0.2em);
   cursor: pointer;
 }
 
@@ -1752,9 +2872,8 @@ body.is-deck-mode .chapter-sheet--02 {
   box-shadow: 0 0 0 0.25vw rgba(229, 85, 13, 0.28);
 }
 
-/* 實心橘底 WHY 膠囊：315w × 90h、36 級粗體、字距 40% */
+/* 實心橘底 WHY 膠囊：與同欄問題膠囊等寬對齊、90h、36 級粗體、字距 40% */
 .why-pill--accent {
-  width: var(--why-accent-w);   /* 315 / 1728 = 18.23vw */
   background-color: var(--brand-orange);
   border: var(--line-weight) solid var(--brand-orange);
   color: var(--bg-black);
@@ -2013,7 +3132,11 @@ body.is-deck-mode .chapter-sheet--02 {
   .showcase-pill,
   .showcase-pill-arrow,
   .why-accordion-panel,
-  .why-acc-title {
+  .why-acc-title,
+  .elec-dropdown-panel,
+  .elec-pie-slice,
+  .elec-bar-fill,
+  .elec-bar-desc-wrap {
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
   }
@@ -2022,7 +3145,8 @@ body.is-deck-mode .chapter-sheet--02 {
   .pin-orbit-letter,
   .plug-stamp-ring,
   .showcase-ring-svg,
-  .showcase-up-arrow {
+  .showcase-up-arrow,
+  .why-scroll-cue {
     animation: none !important;
   }
 }

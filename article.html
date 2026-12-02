@@ -7,8 +7,21 @@
   <link rel="icon" href="./img/button-logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/article.css">
+  <!-- 進入章節 2 / 3（?id=1 / ?id=2）時先於首繪前遮蔽主內容，待定位完成再淡入，避免先閃過章節 1 再亂跳 -->
+  <script>
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+    (function () {
+      var id = new URLSearchParams(window.location.search).get('id') || '1';
+      if (id === '1' || id === '2') {
+        document.documentElement.classList.add('is-chapter-booting');
+      }
+    })();
+  </script>
 </head>
 <body>
 
@@ -81,12 +94,341 @@
 
         <div class="chapter-col-right">
           <p class="chapter-body">每天插拔的插頭背後，藏著許多習以為常卻少有人深究的小疑問——從插片上的圓孔、浴室裡的防潮設計，到出國帶了萬用轉接頭為何仍需要變壓器。往下滑動，一起揭開關於插頭的六個關鍵「為什麼」。</p>
+
+          <!-- 章節 1 三顆主題膠囊標籤（比照章節 2：距內文 45h，彼此間隔 22.5h） -->
+          <div class="chapter-labels" id="chapter-labels-01" role="group" aria-label="章節 1 主題標籤">
+            <button type="button" class="chapter-pill is-active">住宅火災數據</button>
+            <button type="button" class="chapter-pill">用電安全問答</button>
+            <button type="button" class="chapter-pill">插頭資訊</button>
+          </div>
         </div>
       </section>
 
-      <!-- 下方 4×3 滾動驅動標籤雲（sticky 舞台：先置中聚攏 → 往下滑 360° 散開成整齊 4×3 陣列；高 585h、上下距 90h、行距 75h） -->
-      <section class="why-cloud-section" id="why-cloud-section" aria-label="關於插頭的六個為什麼互動標籤雲">
+      <!-- 下滑導引箭頭（位於副標上方 45h）＋ 36 級字距 20% 提問副標（位於主標下方 135h） -->
+      <section class="why-safety-lead" id="why-safety-lead" aria-labelledby="why-safety-question">
+        <button type="button" class="why-scroll-cue" id="why-scroll-cue" aria-label="往下滑動查看住宅起火因素統計">
+          <svg class="why-scroll-cue-svg" viewBox="0 0 32 40" fill="none" aria-hidden="true">
+            <path d="M16 4V34M16 34L6 24M16 34L26 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <h2 class="why-safety-question" id="why-safety-question">你每天使用的插頭，真的安全嗎？</h2>
+      </section>
+
+      <!-- 住宅起火因素統計視覺化儀表板（位於提問副標下方 90h；GSAP 捲動觸發動態圖表與指標） -->
+      <section class="fire-stats-dashboard" id="fire-stats-dashboard" aria-labelledby="fire-dash-title">
+        <!-- 上半深色數據面板（融合圖一 10×10 圓點矩陣與圖三 Bento 模組化＋垂直柱線設計，完整保留原本資訊架構、按鈕、色彩與字級） -->
+        <div class="fire-dash-top">
+          <header class="fire-dash-header">
+            <span class="fire-dash-kicker">FIRE SAFETY DATA · 111–113</span>
+            <div class="fire-dash-title-row">
+              <h3 class="fire-dash-title" id="fire-dash-title">住宅起火因素統計</h3>
+              <p class="fire-dash-subtitle">一個平凡的插頭，都可能牽扯到家庭安全</p>
+            </div>
+          </header>
+
+          <!-- Bento 模組 1：累積案例（111–113）垂直柱線成長圖 ＋ 細線進度軸 ＋ 40.1% 焦點標章 -->
+          <div class="fire-bento-card fire-bento-hero">
+            <div class="fire-chart-meta-row">
+              <span class="fire-pill-outline">累積案例（111–113）</span>
+              <span class="fire-chart-goal-pill">電氣佔比 40.1%</span>
+            </div>
+
+            <div class="fire-bento-hero-grid">
+              <!-- 左側：圖三 Growth 概念之 111–113 累積垂直柱線成長圖 -->
+              <div class="fire-stem-panel">
+                <div class="fire-stem-head">
+                  <div class="fire-chart-origin">
+                    <strong class="fire-origin-value">4,017 件</strong>
+                    <span class="fire-origin-label">111 年度住宅火災</span>
+                  </div>
+                  <div class="fire-chart-peak" id="fire-chart-peak">
+                    <strong class="fire-peak-value" id="fire-peak-value">11,014 件</strong>
+                    <span class="fire-peak-label">111–113 累積住宅火災</span>
+                  </div>
+                </div>
+
+                <!-- 18 根等距垂直柱線（大幅拉開 111 → 112 → 113 高度落差，凸顯累積案例逐年攀升） -->
+                <div class="fire-stem-chart" id="fire-stem-chart" role="img" aria-label="111至113年台灣住宅火災累積件數成長圖，從4,017件累積至11,014件">
+                  <div class="fire-stem-col is-milestone"><span class="fire-stem-year">111</span><span class="fire-stem-bar" style="--stem-h: 22%;"></span></div>
+                  <div class="fire-stem-col"><span class="fire-stem-bar" style="--stem-h: 26%;"></span></div>
+                  <div class="fire-stem-col"><span class="fire-stem-bar" style="--stem-h: 31%;"></span></div>
+                  <div class="fire-stem-col"><span class="fire-stem-bar" style="--stem-h: 30%;"></span></div>
+                  <div class="fire-stem-col"><span class="fire-stem-bar" style="--stem-h: 36%;"></span></div>
+                  <div class="fire-stem-col"><span class="fire-stem-bar" style="--stem-h: 42%;"></span></div>
+                  <div class="fire-stem-col"><span class="fire-stem-bar" style="--stem-h: 47%;"></span></div>
+                  <div class="fire-stem-col"><span class="fire-stem-bar" style="--stem-h: 52%;"></span></div>
+                  <div class="fire-stem-col is-milestone"><span class="fire-stem-year">112</span><span class="fire-stem-bar is-accent" style="--stem-h: 58%;"></span></div>
+                  <div class="fire-stem-col"><span class="fire-stem-bar" style="--stem-h: 63%;"></span></div>
+                  <div class="fire-stem-col"><span class="fire-stem-bar" style="--stem-h: 68%;"></span></div>
+                  <div class="fire-stem-col"><span class="fire-stem-bar" style="--stem-h: 73%;"></span></div>
+                  <div class="fire-stem-col"><span class="fire-stem-bar" style="--stem-h: 78%;"></span></div>
+                  <div class="fire-stem-col"><span class="fire-stem-bar" style="--stem-h: 83%;"></span></div>
+                  <div class="fire-stem-col"><span class="fire-stem-bar" style="--stem-h: 87%;"></span></div>
+                  <div class="fire-stem-col"><span class="fire-stem-bar" style="--stem-h: 92%;"></span></div>
+                  <div class="fire-stem-col"><span class="fire-stem-bar" style="--stem-h: 96%;"></span></div>
+                  <div class="fire-stem-col is-milestone is-peak"><span class="fire-stem-year">113</span><span class="fire-stem-bar is-accent" style="--stem-h: 100%;"></span></div>
+                </div>
+              </div>
+
+              <!-- 右側：圖三 Your Saving 細線進度列 ＋ 40.1% 電氣因素居首標章 -->
+              <div class="fire-hero-callout">
+                <div class="fire-year-tracks" id="fire-year-tracks">
+                  <div class="fire-year-row" data-track-w="36.5">
+                    <div class="fire-year-head">
+                      <span class="fire-year-label">111 年度</span>
+                      <span class="fire-year-val">4,017 件</span>
+                    </div>
+                    <div class="fire-hairline-track"><span class="fire-hairline-fill" style="width: 36.5%;"></span></div>
+                  </div>
+                  <div class="fire-year-row" data-track-w="68.5">
+                    <div class="fire-year-head">
+                      <span class="fire-year-label">112 年累計</span>
+                      <span class="fire-year-val">7,545 件</span>
+                    </div>
+                    <div class="fire-hairline-track"><span class="fire-hairline-fill" style="width: 68.5%;"></span></div>
+                  </div>
+                  <div class="fire-year-row" data-track-w="100">
+                    <div class="fire-year-head">
+                      <span class="fire-year-label">113 年累計</span>
+                      <span class="fire-year-val">11,014 件</span>
+                    </div>
+                    <div class="fire-hairline-track"><span class="fire-hairline-fill is-full" style="width: 100%;"></span></div>
+                  </div>
+                </div>
+
+                <!-- 正立大圓角橘底因素比例標籤 -->
+                <div class="fire-float-badge" id="fire-float-badge">
+                  <strong class="fire-float-value" id="fire-float-value">40.1%</strong>
+                  <span class="fire-float-label">電氣因素居首</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 左下角資料來源小字 -->
+            <p class="fire-chart-source">資料來源：內政部消防署《111–113 年全國住宅及電氣火災統計分析》</p>
+          </div>
+
+          <!-- Bento 模組 2：起火因素比例分析（圖一 10×10 圓點矩陣三欄指標 ＋ 更多因素展開按鈕） -->
+          <div class="fire-bento-card fire-bento-metrics">
+            <div class="fire-metrics-header">
+              <span class="fire-pill-outline">起火因素比例分析</span>
+              <span class="fire-bars-total">統計母數 11,014 件</span>
+            </div>
+
+            <div class="fire-matrix-grid">
+              <!-- 因素 1：電氣因素 40.1%（點擊可重新播放圓點矩陣與百分比動態） -->
+              <div class="fire-matrix-card is-primary" role="button" tabindex="0" data-bar-pct="40.1" data-dot-count="40" aria-label="電氣因素 40.1%，點擊重播動態">
+                <div class="fire-matrix-top">
+                  <span class="fire-metric-tag is-solid">電氣因素</span>
+                  <span class="fire-bar-count">約 4,416 件</span>
+                </div>
+                <strong class="fire-bar-pct" data-target="40.1">40.1%</strong>
+                <div class="fire-dot-matrix" aria-label="電氣因素佔 40.1%，40 顆橘點亮起"></div>
+              </div>
+
+              <!-- 因素 2：爐火烹調 28.0%（點擊可重新播放圓點矩陣與百分比動態） -->
+              <div class="fire-matrix-card" role="button" tabindex="0" data-bar-pct="28.0" data-dot-count="28" aria-label="爐火烹調 28.0%，點擊重播動態">
+                <div class="fire-matrix-top">
+                  <span class="fire-metric-tag">爐火烹調</span>
+                  <span class="fire-bar-count">約 3,084 件</span>
+                </div>
+                <strong class="fire-bar-pct" data-target="28.0">28.0%</strong>
+                <div class="fire-dot-matrix" aria-label="爐火烹調佔 28.0%，28 顆橘點亮起"></div>
+              </div>
+
+              <!-- 因素 3：遺留火種 20.3%（點擊可重新播放圓點矩陣與百分比動態） -->
+              <div class="fire-matrix-card" role="button" tabindex="0" data-bar-pct="20.3" data-dot-count="20" aria-label="遺留火種 20.3%，點擊重播動態">
+                <div class="fire-matrix-top">
+                  <span class="fire-metric-tag">遺留火種</span>
+                  <span class="fire-bar-count">約 2,236 件</span>
+                </div>
+                <strong class="fire-bar-pct" data-target="20.3">20.3%</strong>
+                <div class="fire-dot-matrix" aria-label="遺留火種佔 20.3%，20 顆橘點亮起"></div>
+              </div>
+            </div>
+
+            <!-- 可展開的「更多因素」抽屜（其餘 11.6%，沿用原本按鈕與內容） -->
+            <div class="fire-more-panel" id="fire-more-panel" aria-hidden="true">
+              <div class="fire-more-panel-inner">
+                <div class="fire-more-item">
+                  <span class="fire-more-name">施工及機械過熱</span>
+                  <div class="fire-hairline-track fire-hairline-track--sm"><span class="fire-hairline-fill" style="width: 18%;"></span></div>
+                  <span class="fire-more-pct">4.2%</span>
+                </div>
+                <div class="fire-more-item">
+                  <span class="fire-more-name">敬神祭祀與微火源</span>
+                  <div class="fire-hairline-track fire-hairline-track--sm"><span class="fire-hairline-fill" style="width: 15%;"></span></div>
+                  <span class="fire-more-pct">3.8%</span>
+                </div>
+                <div class="fire-more-item">
+                  <span class="fire-more-name">其他因素（含自燃等）</span>
+                  <div class="fire-hairline-track fire-hairline-track--sm"><span class="fire-hairline-fill" style="width: 13%;"></span></div>
+                  <span class="fire-more-pct">3.6%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="fire-bars-footer">
+              <button type="button" class="fire-more-btn" id="fire-more-btn" aria-expanded="false" aria-controls="fire-more-panel">
+                + 更多因素（其餘 11.6%）
+              </button>
+              <span class="fire-bars-total">每格圓點代表 1% 佔比</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 下半高對比品牌橘 KPI 三欄橫幅 -->
+        <div class="fire-dash-kpis" id="fire-dash-kpis">
+          <div class="fire-kpi-card">
+            <div class="fire-kpi-box">
+              <strong class="fire-kpi-num" data-kpi-target="8" data-kpi-suffix="+" data-kpi-decimals="0">8+</strong>
+            </div>
+            <span class="fire-kpi-label">每天平均電氣火災</span>
+            <p class="fire-kpi-desc">111–113 年全國電氣火災 8,430 次，平均每日近 8 起發生在日常周遭。</p>
+          </div>
+
+          <div class="fire-kpi-card">
+            <div class="fire-kpi-box">
+              <strong class="fire-kpi-num" data-kpi-target="300" data-kpi-suffix="+" data-kpi-decimals="0">300+</strong>
+            </div>
+            <span class="fire-kpi-label">平均每月起火次數</span>
+            <p class="fire-kpi-desc">三年全台累計 11,014 件住宅火災，平均每月發生約 306 起住宅火警。</p>
+          </div>
+
+          <div class="fire-kpi-card">
+            <div class="fire-kpi-box">
+              <strong class="fire-kpi-num" data-kpi-target="7.8" data-kpi-suffix="億+" data-kpi-decimals="1">7.8億+</strong>
+            </div>
+            <span class="fire-kpi-label">平均年經濟損失</span>
+            <p class="fire-kpi-desc">111–113 年全國火災平均每年造成逾新台幣 7.8 億元房屋與財物損失。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 下拉選單式：電氣火災「起火設備與部位（哪裡燒起來？）」互動圓餅圖＋進度條解析 -->
+      <section class="elec-breakdown-section" id="elec-breakdown-section" aria-labelledby="elec-dropdown-title">
+        <button type="button" class="elec-dropdown-trigger" id="elec-dropdown-trigger" aria-expanded="false" aria-controls="elec-dropdown-panel">
+          <div class="elec-trigger-left">
+            <span class="elec-trigger-plus" aria-hidden="true">+</span>
+            <span class="elec-trigger-title" id="elec-dropdown-title">起火設備與部位（哪裡燒起來？）</span>
+            <span class="elec-trigger-sub">電氣火災詳細分布解析</span>
+          </div>
+          <span class="elec-trigger-status" aria-hidden="true">
+            <span class="elec-status-open">OPEN</span>
+            <span class="elec-status-close">CLOSE</span>
+            <svg class="elec-trigger-arrow" viewBox="0 0 16 16" fill="none">
+              <path d="M8 3V13M8 13L3.8 8.8M8 13L12.2 8.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </button>
+
+        <div class="elec-dropdown-panel" id="elec-dropdown-panel" aria-hidden="true">
+          <div class="elec-dropdown-panel-inner">
+            <div class="elec-breakdown-grid">
+              <!-- 左側：雙色互動圓餅圖（依選取項目動態切換橘色佔比） -->
+              <div class="elec-pie-col">
+                <svg class="elec-pie-svg" viewBox="0 0 200 200" role="img" aria-label="電氣火災起火設備與部位佔比圓餅圖">
+                  <circle cx="100" cy="100" r="100" fill="#D9D9D9"/>
+                  <circle
+                    id="elec-pie-slice"
+                    class="elec-pie-slice"
+                    cx="100"
+                    cy="100"
+                    r="50"
+                    fill="none"
+                    stroke="#E5550D"
+                    stroke-width="100"
+                    stroke-dasharray="0 314.16"
+                    transform="translate(200, 0) scale(-1, 1)"
+                  />
+                </svg>
+                <div class="elec-pie-caption" id="elec-pie-caption">
+                  <span class="elec-pie-caption-name">電器產品本體</span>
+                  <strong class="elec-pie-caption-pct">59.0%</strong>
+                </div>
+              </div>
+
+              <!-- 右側：三組粗膠囊進度條（點擊可切換圓餅圖佔比並展開詳細說明） -->
+              <div class="elec-bars-col">
+                <div class="elec-bar-list" id="elec-bar-list">
+                  <!-- 項目 1：電器產品本體（59.0%） -->
+                  <div class="elec-bar-item is-active" data-elec-pct="59.0" data-elec-name="電器產品本體">
+                    <button type="button" class="elec-bar-btn" aria-expanded="true">
+                      <span class="elec-bar-label">電器產品本體</span>
+                      <div class="elec-bar-row">
+                        <div class="elec-bar-track">
+                          <span class="elec-bar-fill" data-elec-fill="59.0" style="width: 59%;"></span>
+                        </div>
+                        <div class="elec-bar-meta">
+                          <span class="elec-bar-pct">+59.0%</span>
+                          <span class="elec-bar-count">約 4,978 次</span>
+                        </div>
+                      </div>
+                    </button>
+                    <div class="elec-bar-desc-wrap">
+                      <div class="elec-bar-desc-inner">
+                        <p class="elec-bar-desc">佔比最高，常見於長時間運轉或待機的老舊家電（如冷氣機、電風扇馬達過熱、除濕機、電冰箱及鋰電池充電設備）。</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 項目 2：電路配線（26.3%） -->
+                  <div class="elec-bar-item" data-elec-pct="26.3" data-elec-name="電路配線">
+                    <button type="button" class="elec-bar-btn" aria-expanded="false">
+                      <span class="elec-bar-label">電路配線</span>
+                      <div class="elec-bar-row">
+                        <div class="elec-bar-track">
+                          <span class="elec-bar-fill" data-elec-fill="26.3" style="width: 26.3%;"></span>
+                        </div>
+                        <div class="elec-bar-meta">
+                          <span class="elec-bar-pct">+26.3%</span>
+                          <span class="elec-bar-count">2,214 次</span>
+                        </div>
+                      </div>
+                    </button>
+                    <div class="elec-bar-desc-wrap">
+                      <div class="elec-bar-desc-inner">
+                        <p class="elec-bar-desc">隱藏在牆壁或天花板內的線路，其中又以「室內配線」佔了該類別的 75.0%（1,661 次）為最大宗，多因屋齡老舊、線徑不足以應付現代高耗電家電所致。</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 項目 3：配線組件（14.7%） -->
+                  <div class="elec-bar-item" data-elec-pct="14.7" data-elec-name="配線組件">
+                    <button type="button" class="elec-bar-btn" aria-expanded="false">
+                      <span class="elec-bar-label">配線組件</span>
+                      <div class="elec-bar-row">
+                        <div class="elec-bar-track">
+                          <span class="elec-bar-fill" data-elec-fill="14.7" style="width: 14.7%;"></span>
+                        </div>
+                        <div class="elec-bar-meta">
+                          <span class="elec-bar-pct">+14.7%</span>
+                          <span class="elec-bar-count">1,238 次</span>
+                        </div>
+                      </div>
+                    </button>
+                    <div class="elec-bar-desc-wrap">
+                      <div class="elec-bar-desc-inner">
+                        <p class="elec-bar-desc">連接牆壁與電器的中間媒介，其中「延長線」佔了該類別的 74.6%（924 次），其次為「插座」佔 15.8%（195 次）。</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="elec-bars-foot">
+                  <span class="elec-foot-label">點選上方類別可切換左側圓餅圖佔比</span>
+                  <span class="elec-foot-total">合計 100.0% · 8,430 次</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 下方 4×3 滾動驅動標籤雲（sticky 舞台：先置中聚攏 → 往下滑 360° 散開成整齊 4×3 等寬對齊陣列） -->
+      <section class="why-cloud-section" id="why-cloud-section" aria-labelledby="why-cloud-title">
         <div class="why-cloud-stage" id="why-cloud-stage">
+          <h2 class="why-cloud-title" id="why-cloud-title">為什麼、為什麼、為什麼？</h2>
           <div class="why-cloud-grid" id="why-cloud-grid">
             <!-- 第 1 排 -->
             <div class="why-cloud-row">
@@ -326,7 +668,8 @@
       </section>
     </article>
 
-    <!-- ==================== 章節 2（02）灰底卡片 ==================== -->
+    <!-- ==================== 章節 2（02）灰底卡片（緊接在 01 下方，Layered Parallax Scroll 向上覆蓋收起 01） ==================== -->
+    <section class="chapter-deck-02" id="chapter-deck-02" aria-label="章節 2">
     <article class="chapter-sheet chapter-sheet--02" id="chapter-sheet-02" aria-labelledby="chapter-heading">
 
       <!-- 頂部左右資訊：左上「章節 2」(距上 90h、左 90w)，右上數字標題「02」(64 級置右置上) -->
@@ -509,9 +852,10 @@
       </footer>
       </div>
     </article>
+    </section>
 
     <!-- ==================== 章節 3（03）橘底卡片（緊接在 02 下方，Layered Parallax Scroll 向上覆蓋收起 02） ==================== -->
-    <section class="chapter-deck-next" id="chapter-deck-03" aria-label="章節 3">
+    <section class="chapter-deck-next chapter-deck-03" id="chapter-deck-03" aria-label="章節 3">
       <article class="chapter-sheet chapter-sheet--03 theme-orange" id="chapter-sheet-03" aria-labelledby="chapter-heading-03">
         <!-- 頂部左右資訊：沿用 02 設定，文字為純黑 -->
         <span class="chapter-label">章節 3</span>
@@ -535,6 +879,13 @@
                 </div>
               </div>
               <p class="chapter-body chapter-body--wrap" id="chapter-wrap-text">世界各國因為歷史背景、工業發展與用電安全標準不同，目前全球共演化出從 Type-A 到 Type-O 共十五種主要插頭規格。除了常見的兩腳扁平與圓柱外型，還包含專為高功率電器設計的三腳接地與內建保險絲結構。無論你是經常跨國旅行的旅人，或是對日常工業設計充滿好奇，認識這十五種插頭的差異，都能讓你更安心地連結世界各地的電力。</p>
+            </div>
+
+            <!-- 章節 3 三顆主題膠囊標籤（比照章節 2：距內文 45h，彼此間隔 22.5h，橘底採純黑對比） -->
+            <div class="chapter-labels" id="chapter-labels-03" role="group" aria-label="章節 3 主題標籤">
+              <button type="button" class="chapter-pill is-active">全球十五種規格</button>
+              <button type="button" class="chapter-pill">四大系統解析</button>
+              <button type="button" class="chapter-pill">插頭結構圖鑑</button>
             </div>
           </div>
         </section>
