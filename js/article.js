@@ -67,20 +67,19 @@ document.addEventListener('DOMContentLoaded', () => {
     '3': {
       chapterLabel: '章節 4',
       number: '04',
-      headingLines: ['資訊與文章 04', '內容預留區塊'],
+      headingLines: ['拆解萬用插頭：', '一顆插頭，', '走遍世界？'],
       badge: 'PLUG-IN',
-      body: '此區為下方右側小框卡片對應之獨立章節模板，後續可直接在此填入正式文章內容。',
-      labels: ['電力規格解析', '全球插頭種類', '電壓與頻率'],
-      stats: DEFAULT_STATS
+      body: '出國旅行時，你是否曾經遇過插頭無法插入當地插座的問題？由於世界各國使用的插頭規格不盡相同，萬用插頭便成為許多旅人的必備用品。\n\n萬用插頭透過可切換或伸縮的插腳設計，讓同一個轉接器能夠對應多種國家的插座規格，省去攜帶多種轉接頭的麻煩。不過，它真的能夠解決所有用電問題嗎？',
+      labels: ['萬用插頭構造', '多國插座對應', '安全與限制'],
+      stats: []
     }
   };
 
   // 讀取網址 ?id= 參數：
-  // - ?id=featured（章節 1）、?id=1（章節 2）、?id=2（章節 3）→ 同頁上下串接 Layered Parallax Scroll 疊卡模式（01 → 02 → 03）
-  // - 其餘（如 ?id=3）→ 維持單頁模板
+  // - ?id=featured（章節 1）、?id=1（章節 2）、?id=2（章節 3）、?id=3（章節 4）→ 同頁上下串接四章節 Layered Parallax Scroll 疊卡模式（01 ↔ 02 ↔ 03 ↔ 04）
   const params = new URLSearchParams(window.location.search);
   const chapterId = params.get('id') || '1';
-  const isDeckMode = chapterId === 'featured' || chapterId === '1' || chapterId === '2';
+  const isDeckMode = chapterId === 'featured' || chapterId === '1' || chapterId === '2' || chapterId === '3';
   const hasChapter01 = isDeckMode;
   const primaryData = isDeckMode ? CHAPTERS['1'] : (CHAPTERS[chapterId] || CHAPTERS['1']);
 
@@ -89,6 +88,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const sheet02El = document.getElementById('chapter-sheet-02');
   const deck03El = document.getElementById('chapter-deck-03');
   const sheet03El = document.getElementById('chapter-sheet-03');
+  const deck04El = document.getElementById('chapter-deck-04');
+  const sheet04El = document.getElementById('chapter-sheet-04');
   const labelEl = document.getElementById('chapter-label');
   const numberEl = document.getElementById('chapter-number');
   const headingEl = document.getElementById('chapter-heading');
@@ -102,6 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (deck02El) deck02El.hidden = false;
   if (sheet02El) sheet02El.hidden = false;
   if (deck03El) deck03El.hidden = !isDeckMode;
+  if (deck04El) deck04El.hidden = !isDeckMode;
 
   document.title = `PLUG IN - ${(CHAPTERS[chapterId] || primaryData).chapterLabel}`;
   if (labelEl) labelEl.textContent = primaryData.chapterLabel;
@@ -1629,6 +1631,21 @@ document.addEventListener('DOMContentLoaded', () => {
               invalidateOnRefresh: true
             }
           });
+
+          if (deck04El) {
+            // 章節 3 → 章節 4 不做內縮收縮，滑到底後維持原比例（scale: 1）固定於原地，由章節 4 白色背板直接向上覆蓋
+            gsap.to(sheet03El, {
+              y: () => window.innerHeight,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: deck04El,
+                start: 'top bottom',
+                end: 'top top',
+                scrub: true,
+                invalidateOnRefresh: true
+              }
+            });
+          }
         }
 
         // 捲動跨入／離開各章節時同步更新頁面標題與網址參數
@@ -1661,15 +1678,29 @@ document.addEventListener('DOMContentLoaded', () => {
           onEnterBack: () => syncActiveChapterMeta('2', '章節 3'),
           onLeaveBack: () => syncActiveChapterMeta('1', '章節 2')
         });
+
+        if (deck04El && sheet04El) {
+          ScrollTrigger.create({
+            trigger: deck04El,
+            start: 'top 45%',
+            end: 'bottom top',
+            onEnter: () => syncActiveChapterMeta('3', '章節 4'),
+            onEnterBack: () => syncActiveChapterMeta('3', '章節 4'),
+            onLeaveBack: () => syncActiveChapterMeta('2', '章節 3')
+          });
+        }
       }
 
-      // 若由 info.html 直接點擊章節 2（?id=1）或章節 3（?id=2）進入，
+      // 若由 info.html 直接點擊章節 2（?id=1）、章節 3（?id=2）或章節 4（?id=3）進入，
       // 先在隱藏狀態下等字體就緒、完成精準定位與 ScrollTrigger 校準後再淡入，徹底消除閃屏與二次亂跳
-      const initialDeckEl = chapterId === '2' ? deck03El : (chapterId === '1' ? deck02El : null);
+      const initialDeckEl = chapterId === '3'
+        ? deck04El
+        : (chapterId === '2' ? deck03El : (chapterId === '1' ? deck02El : null));
       if (initialDeckEl) {
         const scrollToInitialChapter = () => {
           const deckTop = initialDeckEl.getBoundingClientRect().top + window.scrollY;
-          const topOffset = window.innerHeight * 0.14; // 保留頂部黑帶與固定 Logo / Menu，同時微露背後上一章節層緣
+          // 章節 4 為全白滿版背板（本身已有 14vh 頂部內距），直接貼齊頂端；章節 2 / 3 保留 14vh 黑帶
+          const topOffset = initialDeckEl === deck04El ? 0 : window.innerHeight * 0.14;
           window.scrollTo({ top: Math.max(0, deckTop - topOffset), behavior: 'instant' });
           if (typeof ScrollTrigger !== 'undefined') {
             ScrollTrigger.refresh();
@@ -1701,5 +1732,162 @@ document.addEventListener('DOMContentLoaded', () => {
         document.documentElement.classList.remove('is-chapter-booting');
       }
     }
+  }
+
+  // =========================================
+  // 9. 固定右下角：四段式返回章節／架構頁圓形進度按鈕（直徑 90w、距右 80w、距底 40h）
+  //    - 外圈品牌橘進度環隨整頁四章節閱讀進度順時針填滿（0% → 100%）
+  //    - 點擊採四段式依序停留：
+  //      • 第 4 段（章節 4）→ 停留在章節 3 頂部（返回章節 3）
+  //      • 第 3 段（章節 3）→ 停留在章節 2 頂部（返回章節 2）
+  //      • 第 2 段（章節 2）→ 停留在章節 1 頂部（返回章節 1）
+  //      • 第 1 段（章節 1）→ 切換為「返回架構頁」圖示，點擊導向 ./info.html?view=board
+  //    - 同步偵測章節 4 全白背板是否已滑至頂部導覽列，動態反轉右上漢堡選單第三條短線色彩
+  // =========================================
+  const chapterTopBtn = document.getElementById('chapter-top-btn');
+  const chapterTopProgressEl = document.getElementById('chapter-top-progress');
+  const chapterTopTooltipEl = document.getElementById('chapter-top-tooltip');
+
+  if (chapterTopBtn && chapterTopProgressEl) {
+    const OVERVIEW_URL = './info.html?view=board';
+    const progressRadius = parseFloat(chapterTopProgressEl.getAttribute('r')) || 38;
+    const progressCircumference = 2 * Math.PI * progressRadius;
+    chapterTopProgressEl.style.strokeDasharray = `${progressCircumference.toFixed(2)}`;
+    chapterTopProgressEl.style.strokeDashoffset = `${progressCircumference.toFixed(2)}`;
+    chapterTopProgressEl.style.strokeOpacity = '0';
+
+    let topBtnRafId = null;
+    let lastTopLabel = '';
+    let lastOverviewMode = null;
+
+    function getStageNavigationState() {
+      const scrollY = window.scrollY || window.pageYOffset || 0;
+      const vh = window.innerHeight || 1;
+      const maxScrollY = Math.max(1, document.documentElement.scrollHeight - vh);
+      const overallProgress = Math.min(1, Math.max(0, scrollY / maxScrollY));
+
+      if (isDeckMode && deck02El && deck03El) {
+        const topOffset = vh * 0.14;
+        const deck02Top = deck02El.getBoundingClientRect().top + scrollY;
+        const deck03Top = deck03El.getBoundingClientRect().top + scrollY;
+        const ch2EnterY = deck02Top - vh * 0.45;
+        const ch3EnterY = deck03Top - vh * 0.45;
+        const ch2TopY = Math.max(0, deck02Top - topOffset);
+        const ch3TopY = Math.max(0, deck03Top - topOffset);
+
+        if (deck04El) {
+          const deck04Top = deck04El.getBoundingClientRect().top + scrollY;
+          const ch4EnterY = deck04Top - vh * 0.45;
+          // 第 4 段（章節 4）→ 先停留在第 3 段（章節 3 頂部）
+          if (scrollY >= ch4EnterY) {
+            return {
+              isOverview: false,
+              label: '返回章節 3',
+              targetY: ch3TopY,
+              progress: overallProgress
+            };
+          }
+        }
+
+        // 第 3 段（章節 3）→ 停留在第 2 段（章節 2 頂部）
+        if (scrollY >= ch3EnterY) {
+          return {
+            isOverview: false,
+            label: '返回章節 2',
+            targetY: ch2TopY,
+            progress: overallProgress
+          };
+        }
+
+        // 第 2 段（章節 2）→ 返回第 1 章（章節 1 頂部）
+        if (scrollY >= ch2EnterY) {
+          return {
+            isOverview: false,
+            label: '返回章節 1',
+            targetY: 0,
+            progress: overallProgress
+          };
+        }
+
+        // 第 1 段（章節 1）→ 切換為「返回架構頁」
+        return {
+          isOverview: true,
+          label: '返回架構頁',
+          targetY: null,
+          progress: overallProgress
+        };
+      }
+
+      const topThreshold = Math.max(110, vh * 0.14);
+      if (scrollY > topThreshold) {
+        return {
+          isOverview: false,
+          label: `返回${primaryData.chapterLabel || '章節'}頂部`,
+          targetY: 0,
+          progress: overallProgress
+        };
+      }
+
+      return {
+        isOverview: true,
+        label: '返回架構頁',
+        targetY: null,
+        progress: overallProgress
+      };
+    }
+
+    function renderChapterTopButton() {
+      topBtnRafId = null;
+      const state = getStageNavigationState();
+      const dashOffset = progressCircumference * (1 - state.progress);
+      chapterTopProgressEl.style.strokeDashoffset = dashOffset.toFixed(2);
+      chapterTopProgressEl.style.strokeOpacity = state.progress > 0.002 ? '1' : '0';
+
+      if (deck04El) {
+        const isOverCh4 = deck04El.getBoundingClientRect().top <= (window.innerHeight || 1) * 0.1;
+        document.body.classList.toggle('is-chapter-04-active', isOverCh4);
+      }
+
+      if (!chapterTopBtn.classList.contains('is-visible')) {
+        chapterTopBtn.classList.add('is-visible');
+      }
+
+      if (state.isOverview !== lastOverviewMode) {
+        lastOverviewMode = state.isOverview;
+        chapterTopBtn.classList.toggle('is-overview-mode', state.isOverview);
+      }
+
+      if (state.label !== lastTopLabel) {
+        lastTopLabel = state.label;
+        chapterTopBtn.setAttribute('aria-label', state.label);
+        chapterTopBtn.setAttribute('title', state.label);
+        if (chapterTopTooltipEl) {
+          chapterTopTooltipEl.textContent = state.label;
+        }
+      }
+    }
+
+    function scheduleChapterTopUpdate() {
+      if (topBtnRafId !== null) return;
+      topBtnRafId = window.requestAnimationFrame(renderChapterTopButton);
+    }
+
+    chapterTopBtn.addEventListener('click', () => {
+      const state = getStageNavigationState();
+      chapterTopBtn.blur();
+      if (state.isOverview) {
+        window.location.href = OVERVIEW_URL;
+        return;
+      }
+      window.scrollTo({
+        top: state.targetY,
+        behavior: prefersReducedMotion ? 'auto' : 'smooth'
+      });
+    });
+
+    window.addEventListener('scroll', scheduleChapterTopUpdate, { passive: true });
+    window.addEventListener('resize', scheduleChapterTopUpdate);
+    window.addEventListener('load', scheduleChapterTopUpdate);
+    scheduleChapterTopUpdate();
   }
 });

@@ -1,0 +1,1199 @@
+/* =========================================
+章節 4（04）萬用插頭獨立樣式模組（搭配 article.css 共用全站變數與基礎元件）
+- 採全滿版純白無框背板（#FFFFFF），於四章節 Layered Parallax Scroll 中覆蓋章節 3
+- 滑入章節 4 時透過 body.is-chapter-04-active 自動將右上選單白線反轉為純黑
+   ========================================= */
+body.is-deck-mode .chapter-sheet--03 {
+  margin-bottom: 0;
+  transform-origin: center bottom;
+  will-change: transform;
+}
+
+.chapter-deck-04 {
+  position: relative;
+  z-index: 4;
+  width: calc(100% + var(--sheet-side-gap) * 2);
+  margin-left: calc(-1 * var(--sheet-side-gap));
+  margin-right: calc(-1 * var(--sheet-side-gap));
+  margin-top: var(--space-90-h); /* 保留標準 90h 底部黑邊，滑到底固定並由白板向上覆蓋 */
+  padding: 14vh var(--sheet-side-gap) 0;
+  background-color: var(--pure-white);
+  border-radius: var(--sheet-radius) var(--sheet-radius) 0 0; /* 上緣左右 45w (2.60vw) 圓弧圓角 */
+  box-shadow: 0 -2.4vh 5.4vh rgba(0, 0, 0, 0.3);
+}
+
+.chapter-sheet--04.theme-white {
+  position: relative;
+  z-index: 4;
+  background-color: var(--pure-white);
+  border-radius: 0;
+  margin-bottom: 0;
+  padding-bottom: var(--space-90-h);
+  box-shadow: none;
+}
+
+/* 滑入章節 4 全白背板時：右上角選單第三條短線平滑轉為純黑，右下圓形進度按鈕加上柔和陰影 */
+.bar-white {
+  transition: transform 0.2s ease, width 0.2s ease, background-color 0.28s ease;
+}
+
+body.is-chapter-04-active .bar-white {
+  background-color: var(--bg-black);
+}
+
+body.is-chapter-04-active .chapter-top-btn.is-visible {
+  filter: drop-shadow(0 0.45vh 0.93vw rgba(0, 0, 0, 0.16));
+}
+
+/* =========================================
+6. 區塊一：商品行銷圖 4 張輪播（Hero 下方 135h、滿版寬度對齊左右邊緣、高 540h = 原 180h × 3）
+   ========================================= */
+.ch4-carousel-section {
+  width: calc(100% + var(--sheet-side-gap) * 2);
+  margin-left: calc(-1 * var(--sheet-side-gap));
+  margin-right: calc(-1 * var(--sheet-side-gap));
+  padding: 0;
+  margin-top: var(--space-180-h); /* Hero 下方間距調整為 180h (16.11vh) */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ch4-carousel-viewport {
+  position: relative;
+  width: 100%;
+  height: calc(var(--space-180-h) * 3); /* 180h × 3 = 540h (48.34vh) */
+  border-radius: 0;
+  overflow: hidden;
+  background-color: var(--pure-white);
+  border-top: 0.116vw solid rgba(0, 0, 0, 0.14);
+  border-bottom: 0.116vw solid rgba(0, 0, 0, 0.14);
+  touch-action: pan-y;
+}
+
+.ch4-carousel-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.ch4-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  padding: 4.5vh var(--sheet-side-gap);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3.47vw;
+  position: relative;
+  overflow: hidden;
+}
+
+.ch4-slide--hero {
+  background-color: var(--pure-white);
+  color: var(--bg-black);
+}
+
+.ch4-slide-left-tags {
+  display: flex;
+  flex-direction: column;
+  gap: 2.69vh;
+  flex-shrink: 0;
+}
+
+.ch4-check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.69vw;
+  font-size: var(--font-20);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: var(--brand-orange);
+  white-space: nowrap;
+}
+
+.ch4-check-pill i {
+  font-style: normal;
+  font-weight: 700;
+  font-size: var(--font-24);
+}
+
+.ch4-slide-center-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.15vh;
+  text-align: center;
+}
+
+.ch4-slide-rule-top {
+  width: 100%;
+  height: 0.116vw;
+  background-color: var(--bg-black);
+}
+
+.ch4-slide-title {
+  font-size: var(--font-36);
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: 0.16em;
+}
+
+.ch4-slide-rule-bottom {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 1.16vw;
+}
+
+.ch4-slide-rule-bottom::before,
+.ch4-slide-rule-bottom::after {
+  content: '';
+  flex: 1;
+  height: 0.116vw;
+  background-color: var(--bg-black);
+}
+
+.ch4-slide-rule-bottom span {
+  font-size: var(--font-20);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  color: var(--bg-black);
+  white-space: nowrap;
+}
+
+.ch4-slide-product-fig {
+  width: 22vw;
+  height: 38vh;
+  flex-shrink: 0;
+  border-radius: 1.39vw;
+  overflow: hidden;
+  background-color: var(--pure-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ch4-slide-product-img {
+  width: 142%;
+  height: 142%;
+  object-fit: cover;
+  object-position: 54% 48%;
+  display: block;
+}
+
+.ch4-slide--dark {
+  background-color: var(--bg-black);
+  color: var(--pure-white);
+}
+
+.ch4-slide--dark .ch4-slide-kicker {
+  color: var(--pure-white);
+}
+
+.ch4-slide--dark .ch4-slide-title {
+  color: var(--brand-orange);
+}
+
+.ch4-slide--orange {
+  background-color: var(--brand-orange);
+  color: var(--bg-black);
+}
+
+.ch4-slide--orange .ch4-slide-kicker {
+  color: var(--pure-white);
+}
+
+.ch4-slide--orange .ch4-slide-desc {
+  color: rgba(0, 0, 0, 0.84);
+}
+
+.ch4-slide--notice {
+  background-color: #111111;
+  color: var(--pure-white);
+  justify-content: center;
+}
+
+.ch4-notice-bracket {
+  position: relative;
+  width: 100%;
+  max-width: 66vw;
+  padding: 4.5vh 4.05vw;
+  display: flex;
+  flex-direction: column;
+  gap: 1.79vh;
+}
+
+.ch4-notice-bracket::before,
+.ch4-notice-bracket::after {
+  content: '';
+  position: absolute;
+  width: 2.60vw;
+  height: 4.03vh;
+  border-color: var(--brand-orange);
+  border-style: solid;
+}
+
+.ch4-notice-bracket::before {
+  top: 0;
+  left: 0;
+  border-width: 0.23vw 0 0 0.23vw;
+}
+
+.ch4-notice-bracket::after {
+  right: 0;
+  bottom: 0;
+  border-width: 0 0.23vw 0.23vw 0;
+}
+
+.ch4-slide-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.79vh;
+}
+
+.ch4-slide-kicker {
+  font-size: var(--font-14);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--brand-orange);
+}
+
+.ch4-slide-desc {
+  font-size: var(--font-20);
+  font-weight: 400;
+  line-height: 1.65;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.82);
+  text-wrap: pretty;
+}
+
+.ch4-slide-badges {
+  display: flex;
+  flex-direction: column;
+  gap: 1.61vh;
+  flex-shrink: 0;
+}
+
+.ch4-spec-chip,
+.ch4-spec-chip.is-accent {
+  padding: 1.25vh 1.85vw;
+  border-radius: 999px;
+  border: max(3px, var(--line-weight)) solid var(--brand-orange);
+  background-color: transparent;
+  color: var(--pure-white);
+  font-size: var(--font-16);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ch4-slide-metrics {
+  display: flex;
+  align-items: center;
+  gap: 2.08vw;
+  flex-shrink: 0;
+}
+
+.ch4-slide-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.69vh 2.08vw;
+  border-radius: 1.39vw;
+  background-color: var(--bg-black);
+  color: var(--brand-orange);
+  min-width: 9.26vw;
+}
+
+.ch4-slide-metric strong {
+  font-size: var(--font-32);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.ch4-slide-metric span {
+  margin-top: 0.72vh;
+  font-size: var(--font-14);
+  letter-spacing: 0.16em;
+  color: var(--pure-white);
+}
+
+.ch4-carousel-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3.24vw;
+  height: 3.24vw;
+  border-radius: 50%;
+  border: 0.116vw solid rgba(255, 255, 255, 0.32);
+  background-color: rgba(0, 0, 0, 0.62);
+  color: var(--pure-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 0.22s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.ch4-carousel-viewport:hover .ch4-carousel-nav,
+.ch4-carousel-nav:focus-visible {
+  opacity: 1;
+}
+
+.ch4-carousel-nav:hover {
+  background-color: var(--brand-orange);
+  border-color: var(--brand-orange);
+  color: var(--bg-black);
+}
+
+.ch4-carousel-nav--prev { left: 2.31vw; }
+.ch4-carousel-nav--next { right: 2.31vw; }
+
+.ch4-carousel-nav svg {
+  width: 1.5vw;
+  height: 1.5vw;
+}
+
+.ch4-carousel-dots {
+  margin-top: 2.01vh;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.69vw;
+}
+
+.ch4-dot {
+  width: 0.69vw;
+  height: 0.69vw;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background-color: rgba(0, 0, 0, 0.32);
+  cursor: pointer;
+  transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.24s ease;
+}
+
+.ch4-dot:hover {
+  background-color: var(--brand-orange);
+}
+
+.ch4-dot.is-active {
+  width: 2.78vw;
+  background-color: var(--bg-black);
+}
+
+/* =========================================
+7. 區塊二：Analogue 風格 2×2 四視圖介紹網格與 Modal
+   ========================================= */
+.ch4-views-section {
+  width: calc(100% + var(--sheet-side-gap) * 2);
+  margin-left: calc(-1 * var(--sheet-side-gap));
+  margin-right: calc(-1 * var(--sheet-side-gap));
+  padding: 0;
+  margin-top: var(--space-45-h);
+}
+
+.ch4-views-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  border-radius: 0;
+  overflow: hidden;
+  border-top: 0.116vw solid rgba(0, 0, 0, 0.14);
+  border-bottom: 0.116vw solid rgba(0, 0, 0, 0.14);
+}
+
+.ch4-view-tile {
+  position: relative;
+  height: 88.62vh; /* 59.08vh × 1.5 */
+  padding: 3.58vh 2.78vw;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.ch4-view-tile--dark {
+  background: radial-gradient(circle at 50% 42%, #1D1E22 0%, #070708 75%);
+  color: var(--pure-white);
+}
+
+.ch4-view-tile--gray {
+  background: linear-gradient(160deg, #D2D2D4 0%, #B8B8BC 100%);
+  color: var(--bg-black);
+}
+
+.ch4-view-tile--light {
+  background: linear-gradient(160deg, #F5F5F5 0%, #E4E4E6 100%);
+  color: var(--bg-black);
+}
+
+.ch4-view-tile--pcb {
+  background: radial-gradient(circle at 50% 42%, #1D1510 0%, #0B0B0C 78%);
+  color: var(--pure-white);
+}
+
+.ch4-view-visual {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.ch4-view-svg {
+  width: 78%;
+  height: 100%;
+  max-height: 61.8vh; /* 41.2vh × 1.5 呼應格高 */
+  display: block;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ch4-view-tile:hover .ch4-view-svg,
+.ch4-view-tile:focus-visible .ch4-view-svg {
+  transform: scale(1.06) translateY(-0.45vh);
+}
+
+/* 側視圖可互動三組推桿（拖曳／點擊切換，無橘框） */
+.ch4-side-rail-group {
+  cursor: grab;
+  touch-action: none;
+}
+
+.ch4-side-rail-group.is-dragging {
+  cursor: grabbing;
+}
+
+.ch4-side-knob {
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), fill 0.22s ease;
+}
+
+.ch4-side-rail-group.is-dragging .ch4-side-knob {
+  transition: none;
+}
+
+.ch4-side-rail-text {
+  user-select: none;
+  transition: fill 0.22s ease;
+}
+
+.ch4-view-footer {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1vw;
+  z-index: 2;
+}
+
+.ch4-view-name {
+  font-size: var(--font-16);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.ch4-view-pill {
+  padding: 0.36vh 0.87vw;
+  border-radius: 999px;
+  border: 0.087vw solid currentColor;
+  font-size: 0.75vw;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  opacity: 0.78;
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, opacity 0.22s ease;
+}
+
+.ch4-view-tile:hover .ch4-view-pill,
+.ch4-view-tile:focus-visible .ch4-view-pill {
+  background-color: var(--brand-orange);
+  border-color: var(--brand-orange);
+  color: var(--bg-black);
+  opacity: 1;
+}
+
+/* 四視圖詳細介紹 Modal */
+.ch4-view-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 240;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+.ch4-view-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.ch4-view-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(0.46vw);
+}
+
+.ch4-view-modal-card {
+  position: relative;
+  z-index: 2;
+  width: 64vw;
+  max-height: 82vh;
+  background-color: #0E0E10;
+  color: var(--pure-white);
+  border: 0.116vw solid rgba(229, 85, 13, 0.55);
+  border-radius: 2.08vw;
+  overflow: hidden;
+  transform: translateY(2.15vh) scale(0.96);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 2.69vh 5.21vw rgba(0, 0, 0, 0.55);
+}
+
+.ch4-view-modal.is-open .ch4-view-modal-card {
+  transform: translateY(0) scale(1);
+}
+
+.ch4-modal-close {
+  position: absolute;
+  top: 2.15vh;
+  right: 1.74vw;
+  width: 2.55vw;
+  height: 2.55vw;
+  border-radius: 50%;
+  border: 0.087vw solid rgba(255, 255, 255, 0.28);
+  background-color: rgba(0, 0, 0, 0.5);
+  color: var(--pure-white);
+  font-size: var(--font-16);
+  cursor: pointer;
+  z-index: 4;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.ch4-modal-close:hover {
+  background-color: var(--brand-orange);
+  border-color: var(--brand-orange);
+  color: var(--bg-black);
+}
+
+.ch4-modal-grid {
+  display: grid;
+  grid-template-columns: 44% 56%;
+  min-height: 46vh;
+}
+
+.ch4-modal-visual-pane {
+  background: radial-gradient(circle at 50% 45%, #202024 0%, #09090B 82%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3.58vh 2.31vw;
+  border-right: 0.087vw solid rgba(255, 255, 255, 0.12);
+}
+
+.ch4-modal-visual-pane svg {
+  width: 100%;
+  max-height: 36vh;
+  display: block;
+}
+
+.ch4-modal-info-pane {
+  padding: 4.03vh 2.89vw;
+  display: flex;
+  flex-direction: column;
+  gap: 1.79vh;
+}
+
+.ch4-modal-kicker {
+  font-size: 0.75vw;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--brand-orange);
+}
+
+.ch4-modal-title {
+  font-size: var(--font-32);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--pure-white);
+}
+
+.ch4-modal-lead {
+  font-size: var(--font-16);
+  line-height: 1.7;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.ch4-modal-points {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25vh;
+  margin-top: 0.54vh;
+}
+
+.ch4-modal-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.87vw;
+  padding: 1.07vh 1.16vw;
+  border-radius: 0.81vw;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-left: 0.23vw solid var(--brand-orange);
+  font-size: var(--font-14);
+  line-height: 1.6;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.ch4-modal-points strong {
+  color: var(--brand-orange);
+  font-weight: 700;
+}
+
+.ch4-modal-nav {
+  margin-top: auto;
+  padding-top: 1.61vh;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.16vw;
+}
+
+.ch4-modal-nav-btn {
+  padding: 0.9vh 1.39vw;
+  border-radius: 999px;
+  border: 0.087vw solid rgba(255, 255, 255, 0.28);
+  background: transparent;
+  color: var(--pure-white);
+  font-family: inherit;
+  font-size: var(--font-14);
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.ch4-modal-nav-btn:hover {
+  background-color: var(--brand-orange);
+  border-color: var(--brand-orange);
+  color: var(--bg-black);
+}
+
+/* =========================================
+8. 區塊三：Three.js 真 3D 360° 互動舞台與下方資訊面板
+   ========================================= */
+.ch4-3d-section {
+  width: calc(100% + var(--sheet-side-gap) * 2);
+  margin-left: calc(-1 * var(--sheet-side-gap));
+  margin-right: calc(-1 * var(--sheet-side-gap));
+  padding: 0 var(--space-90-w); /* 左右距畫面邊緣精準保留 90w (5.21vw) 間隙 */
+  margin-top: var(--space-90-h);
+  display: flex;
+  flex-direction: column;
+}
+
+/* 3D 區塊上方置中標題「構造解析」（沿用章節 2 小標規範：20 級、字距 20%、黑字＋細黑底線，下方再留 90h） */
+.ch4-3d-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.07vh;
+  margin-bottom: var(--space-90-h);
+}
+
+.ch4-3d-heading {
+  font-size: var(--font-20);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.2em;
+  padding-left: 0.2em;
+  color: var(--bg-black);
+  text-align: center;
+}
+
+.ch4-3d-divider {
+  display: block;
+  width: 28.5vw;
+  height: 1px;
+  background-color: var(--bg-black);
+}
+
+.ch4-3d-stage {
+  position: relative;
+  width: 100%;
+  height: 89.52vh; /* 原 44.76vh × 2 */
+  border-radius: 1.56vw;
+  background:
+    radial-gradient(circle at 50% 44%, #F7F7F9 0%, #E5E5EA 54%, #CFD0D7 100%);
+  border: 0.116vw solid rgba(0, 0, 0, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  overflow: hidden;
+  box-shadow: inset 0 0 3.47vw rgba(0, 0, 0, 0.05);
+}
+
+.ch4-3d-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.ch4-webgl-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ch4-fallback-notice {
+  position: relative;
+  z-index: 3;
+  padding: 1.34vh 1.74vw;
+  border-radius: 999px;
+  background-color: rgba(0, 0, 0, 0.8);
+  color: var(--pure-white);
+  font-size: var(--font-14);
+  letter-spacing: 0.14em;
+}
+
+.ch4-3d-hud {
+  position: absolute;
+  top: 2.33vh;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.69vw;
+}
+
+.ch4-3d-hud--tl {
+  left: 1.85vw;
+  pointer-events: none;
+}
+
+.ch4-3d-hud--tr {
+  right: 1.85vw;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.ch4-3d-badge {
+  padding: 0.9vh 1.56vw 0.9vh calc(1.56vw + 0.4em);
+  border-radius: 999px;
+  background-color: var(--bg-black);
+  color: var(--brand-orange);
+  font-size: var(--font-20); /* 20 級 */
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.4em;     /* 字距 40% */
+}
+
+.ch4-3d-preset {
+  padding: 0.81vh 1.27vw;
+  border-radius: 999px;
+  border: 0.087vw solid rgba(0, 0, 0, 0.24);
+  background-color: rgba(255, 255, 255, 0.84);
+  color: var(--bg-black);
+  font-family: inherit;
+  font-size: var(--font-14);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  backdrop-filter: blur(0.35vw);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.ch4-3d-preset:hover,
+.ch4-3d-preset.is-active {
+  background-color: var(--bg-black);
+  border-color: var(--bg-black);
+  color: var(--pure-white);
+}
+
+.ch4-3d-preset.is-toggle[aria-pressed="true"] {
+  background-color: var(--brand-orange);
+  border-color: var(--brand-orange);
+  color: var(--bg-black);
+  font-weight: 700;
+}
+
+.ch4-3d-hint {
+  position: absolute;
+  bottom: 1.61vh;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  font-size: 0.75vw;
+  letter-spacing: 0.18em;
+  color: rgba(0, 0, 0, 0.54);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* 下方控制面板＋即時規格資訊（距 3D 舞台 90h） */
+.ch4-3d-panel {
+  margin-top: var(--space-90-h);
+  display: flex;
+  flex-direction: column;
+  gap: 2.33vh;
+}
+
+.ch4-3d-spec-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.39vw;
+}
+
+.ch4-spec-tab {
+  padding: 1.97vh 1.56vw;
+  border-radius: 1.16vw;
+  border: 0.116vw solid rgba(0, 0, 0, 0.14);
+  background-color: #F4F4F5;
+  color: var(--bg-black);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.54vh;
+  transition:
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    color 0.24s ease,
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ch4-spec-tab:hover {
+  transform: translateY(-0.36vh);
+  border-color: var(--brand-orange);
+}
+
+.ch4-spec-tab.is-active {
+  background-color: var(--bg-black);
+  border-color: var(--bg-black);
+  color: var(--pure-white);
+}
+
+.ch4-spec-tab-code {
+  font-size: 0.75vw;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--brand-orange);
+}
+
+.ch4-spec-tab-title {
+  font-size: var(--font-16);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.ch4-spec-tab-sub {
+  font-size: 0.75vw;
+  letter-spacing: 0.12em;
+  opacity: 0.66;
+}
+
+.ch4-3d-info-card {
+  padding: 2.86vh 2.31vw;
+  border-radius: 1.39vw;
+  background-color: var(--bg-black);
+  color: var(--pure-white);
+  display: grid;
+  grid-template-columns: 48% 52%;
+  gap: 2.31vw;
+  align-items: center;
+}
+
+.ch4-3d-info-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1.07vh;
+}
+
+.ch4-3d-info-badge {
+  align-self: flex-start;
+  padding: 0.45vh 0.93vw;
+  border-radius: 999px;
+  background-color: var(--brand-orange);
+  color: var(--bg-black);
+  font-size: 0.75vw;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.ch4-3d-info-title {
+  font-size: var(--font-24);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--pure-white);
+}
+
+.ch4-3d-info-desc {
+  font-size: var(--font-14);
+  line-height: 1.7;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.ch4-3d-info-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25vh;
+  border-left: 0.087vw solid rgba(255, 255, 255, 0.16);
+  padding-left: 2.08vw;
+}
+
+.ch4-3d-meta-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.36vh;
+}
+
+.ch4-3d-meta-row dt {
+  font-size: 0.75vw;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--brand-orange);
+}
+
+.ch4-3d-meta-row dd {
+  font-size: var(--font-14);
+  line-height: 1.55;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* =========================================
+9. 區塊四：Apple / iPhone 官網風格 6 項互動介紹（高 450h）
+   ========================================= */
+.ch4-apple-section {
+  width: calc(100% + var(--sheet-side-gap) * 2);
+  margin-left: calc(-1 * var(--sheet-side-gap));
+  margin-right: calc(-1 * var(--sheet-side-gap));
+  padding: 0 var(--space-90-w); /* 左右推到兩邊，距畫面邊緣精準保留 90w (5.21vw) 間隙 */
+  margin-top: var(--space-90-h);
+}
+
+.ch4-apple-shell {
+  width: 100%;
+  min-height: 80.58vh; /* 原 40.29vh (450h) × 2 = 900h */
+  padding: 4.5vh 3.12vw;
+  border-radius: 2.08vw;
+  background-color: #F4F4F5;
+  border: 0.116vw solid rgba(0, 0, 0, 0.1);
+  display: grid;
+  grid-template-columns: 36% 64%;
+  gap: 3.12vw;
+  align-items: center;
+}
+
+.ch4-apple-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.52vh;
+}
+
+.ch4-apple-item {
+  border-radius: 1.27vw;
+  background-color: rgba(0, 0, 0, 0.06);
+  transition: background-color 0.28s ease, box-shadow 0.28s ease;
+  overflow: hidden;
+}
+
+.ch4-apple-item.is-open {
+  background-color: var(--pure-white);
+  box-shadow: 0 0.72vh 1.74vw rgba(0, 0, 0, 0.08);
+}
+
+.ch4-apple-trigger {
+  width: 100%;
+  padding: 1.79vh 1.56vw;
+  border: none;
+  background: transparent;
+  color: var(--bg-black);
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: 0.93vw;
+  cursor: pointer;
+  text-align: left;
+}
+
+.ch4-apple-plus {
+  width: 1.85vw;
+  height: 1.85vw;
+  border-radius: 50%;
+  border: 0.087vw solid rgba(0, 0, 0, 0.32);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-16);
+  font-weight: 500;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.24s ease, border-color 0.24s ease, color 0.24s ease;
+}
+
+.ch4-apple-item.is-open .ch4-apple-plus {
+  transform: rotate(45deg);
+  background-color: var(--brand-orange);
+  border-color: var(--brand-orange);
+  color: var(--pure-white);
+}
+
+.ch4-apple-label {
+  font-size: var(--font-20);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.ch4-apple-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ch4-apple-item.is-open .ch4-apple-body {
+  grid-template-rows: 1fr;
+}
+
+.ch4-apple-body-inner {
+  overflow: hidden;
+}
+
+.ch4-apple-body-inner p {
+  padding: 0 1.62vw 2.15vh 4.34vw;
+  font-size: var(--font-16);
+  line-height: 1.7;
+  letter-spacing: 0.12em;
+  color: rgba(0, 0, 0, 0.74);
+}
+
+.ch4-apple-body-inner strong {
+  color: var(--bg-black);
+  font-weight: 700;
+}
+
+.ch4-apple-stage {
+  position: relative;
+  height: 100%;
+  min-height: 71.5vh;
+  border-radius: 1.56vw;
+  background-color: var(--bg-black);
+  color: var(--pure-white);
+  padding: 4.5vh 3.47vw;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.ch4-apple-visual-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 78% 22%, rgba(229, 85, 13, 0.28) 0%, rgba(229, 85, 13, 0) 56%);
+  pointer-events: none;
+}
+
+.ch4-apple-stage-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2.51vh;
+  transition: opacity 0.26s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ch4-apple-stage-content.is-switching {
+  opacity: 0;
+  transform: translateY(0.9vh) scale(0.98);
+}
+
+.ch4-apple-stage-tag {
+  font-size: var(--font-14);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--brand-orange);
+}
+
+.ch4-apple-stage-title {
+  font-size: var(--font-32);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--pure-white);
+}
+
+.ch4-apple-stage-graphic {
+  width: 100%;
+  height: 41.2vh;
+  border-radius: 1.27vw;
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 0.087vw solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.51vh 2.31vw;
+}
+
+.ch4-apple-stage-graphic svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ch4-apple-stage-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.69vw;
+}
+
+.ch4-apple-spec-pill {
+  padding: 0.54vh 0.98vw;
+  border-radius: 999px;
+  border: 0.087vw solid rgba(229, 85, 13, 0.6);
+  background-color: rgba(229, 85, 13, 0.12);
+  color: var(--pure-white);
+  font-size: 0.75vw;
+  letter-spacing: 0.12em;
+}
+
+
+/* =========================================
+章節 4 無障礙：尊重使用者「減少動態效果」偏好
+   ========================================= */
+@media (prefers-reduced-motion: reduce) {
+  .ch4-carousel-track,
+  .ch4-dot,
+  .ch4-view-svg,
+  .ch4-view-modal,
+  .ch4-view-modal-card,
+  .ch4-apple-body,
+  .ch4-apple-plus,
+  .ch4-apple-stage-content {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}

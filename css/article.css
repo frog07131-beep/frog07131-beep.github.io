@@ -399,6 +399,7 @@ html.is-chapter-booting .article-main {
   letter-spacing: 0.2em;
   color: var(--brand-orange);
   text-align: justify;
+  white-space: pre-line;
 }
 
 /* 三顆主題膠囊標籤：距內文 45h，彼此垂直間隔 22.5h */
@@ -1720,6 +1721,33 @@ body.is-deck-mode .chapter-sheet--02 {
 
 .chapter-sheet.theme-black .chapter-body {
   color: var(--card-gray);
+}
+
+/* 章節 1（黑底主題）底部「編輯資訊」色彩適配（距上方 WHY 13 精準 135h） */
+.chapter-sheet.theme-black .editorial-bar {
+  border-top-color: rgba(217, 217, 217, 0.42);
+  border-bottom-color: rgba(217, 217, 217, 0.42);
+}
+
+.chapter-sheet.theme-black .editorial-heading {
+  color: var(--brand-orange);
+}
+
+.chapter-sheet.theme-black .editorial-meta-label {
+  color: var(--hover-gray);
+}
+
+.chapter-sheet.theme-black .editorial-meta-value,
+.chapter-sheet.theme-black .editorial-about-title {
+  color: var(--pure-white);
+}
+
+.chapter-sheet.theme-black .editorial-about-text {
+  color: var(--card-gray);
+}
+
+.chapter-sheet.theme-black .editorial-vline {
+  background-color: rgba(217, 217, 217, 0.42);
 }
 
 /* =========================================
@@ -3119,7 +3147,145 @@ body.is-deck-mode .chapter-sheet--02 {
 }
 
 /* =========================================
-17. 無障礙：尊重使用者「減少動態效果」偏好
+17. 固定右下角：三段式返回章節／架構頁圓形進度按鈕
+    Figma 1728 × 1117：直徑 90w (5.21vw)、距右 80w (4.63vw)、距底 40h (3.58vh)
+    ========================================= */
+.chapter-top-btn {
+  position: fixed;
+  right: var(--nav-pad-x); /* 80 / 1728 = 4.63vw */
+  bottom: 3.58vh;          /* 40 / 1117 = 3.58vh */
+  width: var(--space-90-w);  /* 90 / 1728 = 5.21vw */
+  height: var(--space-90-w); /* 1:1 圓形直徑 90w */
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  z-index: 115;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 1.07vh, 0) scale(0.84);
+  transition:
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.32s ease,
+    filter 0.24s ease;
+  will-change: transform, opacity;
+}
+
+.chapter-top-btn.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+html.is-chapter-booting .chapter-top-btn {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: none !important;
+}
+
+.chapter-top-btn:hover {
+  transform: translate3d(0, -0.27vh, 0) scale(1.06);
+  filter: drop-shadow(0 0.54vh 1.39vw rgba(229, 85, 13, 0.28));
+}
+
+.chapter-top-btn:active {
+  transform: translate3d(0, 0, 0) scale(0.94);
+}
+
+.chapter-top-btn:focus-visible {
+  outline: var(--line-weight) solid var(--brand-orange);
+  outline-offset: 0.28vw;
+}
+
+/* 左側懸浮膠囊提示（僅 hover / focus-visible 浮現，明確提示目前點擊去向） */
+.chapter-top-tooltip {
+  position: absolute;
+  right: calc(100% + 0.87vw);
+  top: 50%;
+  transform: translate3d(0.46vw, -50%, 0);
+  padding: 0.72vh 1.04vw;
+  border-radius: 999px;
+  background-color: rgba(14, 14, 14, 0.94);
+  border: 0.087vw solid rgba(229, 85, 13, 0.72);
+  color: var(--brand-orange);
+  font-family: inherit;
+  font-size: var(--font-14);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.24s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chapter-top-btn:hover .chapter-top-tooltip,
+.chapter-top-btn:focus-visible .chapter-top-tooltip {
+  opacity: 1;
+  transform: translate3d(0, -50%, 0);
+}
+
+.chapter-top-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.chapter-top-progress {
+  transition: stroke-opacity 0.18s ease;
+}
+
+.chapter-top-arrow,
+.chapter-top-overview {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity 0.26s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chapter-top-arrow {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.chapter-top-overview {
+  opacity: 0;
+  transform: scale(0.76);
+}
+
+.chapter-top-btn:not(.is-overview-mode):hover .chapter-top-arrow {
+  transform: translateY(-2.5px) scale(1);
+}
+
+/* 位於第一章（或單章節頂部）時：切換為返回架構頁圖示 */
+.chapter-top-btn.is-overview-mode .chapter-top-arrow {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.76);
+}
+
+.chapter-top-btn.is-overview-mode .chapter-top-overview {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.chapter-top-btn.is-overview-mode:hover .chapter-top-overview {
+  transform: scale(1.08);
+}
+
+/* =========================================
+18. 無障礙：尊重使用者「減少動態效果」偏好
     ========================================= */
 @media (prefers-reduced-motion: reduce) {
   .menu-drawer,
@@ -3136,7 +3302,12 @@ body.is-deck-mode .chapter-sheet--02 {
   .elec-dropdown-panel,
   .elec-pie-slice,
   .elec-bar-fill,
-  .elec-bar-desc-wrap {
+  .elec-bar-desc-wrap,
+  .chapter-top-btn,
+  .chapter-top-tooltip,
+  .chapter-top-progress,
+  .chapter-top-arrow,
+  .chapter-top-overview {
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
   }

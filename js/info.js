@@ -504,9 +504,23 @@ document.addEventListener('DOMContentLoaded', () => {
     requestSceneUpdate();
   }, { passive: true });
 
-  // 初始渲染（先將白圈靜態定位於左側畫面外，避免初次進頁閃現）
-  applyOrbStage(0, true);
-  updateScrollScene();
+  // 初始渲染：若由文章頁「返回架構頁」（?view=board）進入，直接無閃屏定位並展開 4 卡文章架構頁
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('view') === 'board') {
+    const boardScrollY = Math.max(0, document.documentElement.scrollHeight - (window.innerHeight || 1));
+    window.scrollTo({ top: boardScrollY, behavior: 'instant' });
+    if (boardReveal) boardReveal.style.transition = 'none';
+    applyOrbStage(4, true);
+    updateScrollScene();
+    if (boardReveal) {
+      boardReveal.getBoundingClientRect();
+      boardReveal.style.transition = '';
+    }
+  } else {
+    // 初次進頁先將白圈靜態定位於左側畫面外，避免閃現
+    applyOrbStage(0, true);
+    updateScrollScene();
+  }
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(requestSceneUpdate);
   }
