@@ -15,7 +15,7 @@ body.is-deck-mode .chapter-sheet--03 {
   width: calc(100% + var(--sheet-side-gap) * 2);
   margin-left: calc(-1 * var(--sheet-side-gap));
   margin-right: calc(-1 * var(--sheet-side-gap));
-  margin-top: var(--space-90-h); /* 保留標準 90h 底部黑邊，滑到底固定並由白板向上覆蓋 */
+  margin-top: calc(var(--space-90-h) + 270px); /* 90h 黑邊＋約 3 下滾輪停頓緩衝（搭配 GSAP 鎖定章節 3），滑第 3 下時第 4 章開始上滑覆蓋 */
   padding: 14vh var(--sheet-side-gap) 0;
   background-color: var(--pure-white);
   border-radius: var(--sheet-radius) var(--sheet-radius) 0 0; /* 上緣左右 45w (2.60vw) 圓弧圓角 */
@@ -43,6 +43,12 @@ body.is-chapter-04-active .bar-white {
 
 body.is-chapter-04-active .chapter-top-btn.is-visible {
   filter: drop-shadow(0 0.45vh 0.93vw rgba(0, 0, 0, 0.16));
+}
+
+/* 章節 4 Hero 三顆主題膠囊標籤設為純靜態顯示（不可點擊、無 hover 變色） */
+#chapter-labels-04 .chapter-pill {
+  cursor: default;
+  pointer-events: none;
 }
 
 /* =========================================
@@ -95,30 +101,7 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
 .ch4-slide--hero {
   background-color: var(--pure-white);
   color: var(--bg-black);
-}
-
-.ch4-slide-left-tags {
-  display: flex;
-  flex-direction: column;
-  gap: 2.69vh;
-  flex-shrink: 0;
-}
-
-.ch4-check-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.69vw;
-  font-size: var(--font-20);
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  color: var(--brand-orange);
-  white-space: nowrap;
-}
-
-.ch4-check-pill i {
-  font-style: normal;
-  font-weight: 700;
-  font-size: var(--font-24);
+  gap: 4.5vw;
 }
 
 .ch4-slide-center-copy {
@@ -126,15 +109,15 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
-  gap: 2.15vh;
+  gap: 3.2vh;
   text-align: center;
 }
 
 .ch4-slide-rule-top {
   width: 100%;
-  height: 0.116vw;
+  height: 0.14vw;
   background-color: var(--bg-black);
 }
 
@@ -145,32 +128,43 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   letter-spacing: 0.16em;
 }
 
+.ch4-slide--hero .ch4-slide-title {
+  font-size: 3.1vw; /* 放大主標比例，橫跨左側主視覺區 */
+  line-height: 1.24;
+  letter-spacing: 0.18em;
+}
+
+.ch4-hero-op {
+  display: inline-block;
+  margin: 0 0.36em;
+}
+
 .ch4-slide-rule-bottom {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 1.16vw;
+  gap: 1.8vw;
 }
 
 .ch4-slide-rule-bottom::before,
 .ch4-slide-rule-bottom::after {
   content: '';
   flex: 1;
-  height: 0.116vw;
+  height: 0.14vw;
   background-color: var(--bg-black);
 }
 
 .ch4-slide-rule-bottom span {
-  font-size: var(--font-20);
+  font-size: var(--font-24);
   font-weight: 500;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.24em;
   color: var(--bg-black);
   white-space: nowrap;
 }
 
 .ch4-slide-product-fig {
-  width: 22vw;
-  height: 38vh;
+  width: 26vw;
+  height: 42vh;
   flex-shrink: 0;
   border-radius: 1.39vw;
   overflow: hidden;
@@ -186,6 +180,20 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   object-fit: cover;
   object-position: 54% 48%;
   display: block;
+}
+
+/* 由 Three.js 3D 模型即時切出的透明去背產品照，直接滿框呈現無裁切雜字 */
+.ch4-slide-product-fig.has-3d-snapshot {
+  overflow: visible;
+  background-color: transparent;
+}
+
+.ch4-slide-product-img.is-3d-snapshot {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  filter: drop-shadow(0 1.2vh 1.6vw rgba(0, 0, 0, 0.14));
 }
 
 .ch4-slide--dark {
@@ -214,8 +222,58 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   color: rgba(0, 0, 0, 0.84);
 }
 
+/* 輪播第 3 張右側：Google Fonts Material Symbols 單色純黑 Icon 圖 */
+.ch4-multi-icon-wrap {
+  position: relative;
+  width: 30vw;
+  aspect-ratio: 420 / 260;
+  max-height: 36vh;
+  flex-shrink: 0;
+}
+
+.ch4-multi-icon-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ch4-mono-icon {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--bg-black);
+  font-size: 3.3vw;
+  line-height: 1;
+  user-select: none;
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 48;
+}
+
+.ch4-mono-icon--hub {
+  left: 50%;
+  top: 50%;
+  width: 5.2vw;
+  height: 5.2vw;
+  border-radius: 1.3vw;
+  border: 0.14vw solid var(--bg-black);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.0vw;
+}
+
+.ch4-mono-icon--tl { left: 25.2%; top: 18%; }
+.ch4-mono-icon--tr {
+  left: 74.8%;
+  top: 18%;
+  /* 改用粗框鏤空螢幕版本（wght 600 / FILL 0），避免實心把整個螢幕填成黑方塊而失去手機辨識度 */
+  font-variation-settings: 'FILL' 0, 'wght' 600, 'GRAD' 0, 'opsz' 48;
+}
+.ch4-mono-icon--bl { left: 25.2%; top: 82%; }
+.ch4-mono-icon--br { left: 74.8%; top: 82%; }
+
 .ch4-slide--notice {
-  background-color: #111111;
+  background-color: var(--bg-black);
   color: var(--pure-white);
   justify-content: center;
 }
@@ -228,28 +286,6 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   display: flex;
   flex-direction: column;
   gap: 1.79vh;
-}
-
-.ch4-notice-bracket::before,
-.ch4-notice-bracket::after {
-  content: '';
-  position: absolute;
-  width: 2.60vw;
-  height: 4.03vh;
-  border-color: var(--brand-orange);
-  border-style: solid;
-}
-
-.ch4-notice-bracket::before {
-  top: 0;
-  left: 0;
-  border-width: 0.23vw 0 0 0.23vw;
-}
-
-.ch4-notice-bracket::after {
-  right: 0;
-  bottom: 0;
-  border-width: 0 0.23vw 0.23vw 0;
 }
 
 .ch4-slide-col {
@@ -279,15 +315,15 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
 .ch4-slide-badges {
   display: flex;
   flex-direction: column;
-  gap: 1.61vh;
+  gap: 2.7vh;
   flex-shrink: 0;
 }
 
 .ch4-spec-chip,
 .ch4-spec-chip.is-accent {
-  padding: 1.25vh 1.85vw;
+  padding: 1.3vh 2.1vw;
   border-radius: 999px;
-  border: max(3px, var(--line-weight)) solid var(--brand-orange);
+  border: 0.087vw solid var(--brand-orange);
   background-color: transparent;
   color: var(--pure-white);
   font-size: var(--font-16);
@@ -295,38 +331,6 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   letter-spacing: 0.16em;
   text-align: center;
   white-space: nowrap;
-}
-
-.ch4-slide-metrics {
-  display: flex;
-  align-items: center;
-  gap: 2.08vw;
-  flex-shrink: 0;
-}
-
-.ch4-slide-metric {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 2.69vh 2.08vw;
-  border-radius: 1.39vw;
-  background-color: var(--bg-black);
-  color: var(--brand-orange);
-  min-width: 9.26vw;
-}
-
-.ch4-slide-metric strong {
-  font-size: var(--font-32);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-
-.ch4-slide-metric span {
-  margin-top: 0.72vh;
-  font-size: var(--font-14);
-  letter-spacing: 0.16em;
-  color: var(--pure-white);
 }
 
 .ch4-carousel-nav {
@@ -426,28 +430,20 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   flex-direction: column;
   justify-content: space-between;
   text-align: left;
-  cursor: pointer;
+  cursor: default;
   overflow: hidden;
 }
 
-.ch4-view-tile--dark {
-  background: radial-gradient(circle at 50% 42%, #1D1E22 0%, #070708 75%);
-  color: var(--pure-white);
-}
-
-.ch4-view-tile--gray {
-  background: linear-gradient(160deg, #D2D2D4 0%, #B8B8BC 100%);
-  color: var(--bg-black);
-}
-
-.ch4-view-tile--light {
-  background: linear-gradient(160deg, #F5F5F5 0%, #E4E4E6 100%);
-  color: var(--bg-black);
-}
-
+.ch4-view-tile--dark,
 .ch4-view-tile--pcb {
-  background: radial-gradient(circle at 50% 42%, #1D1510 0%, #0B0B0C 78%);
+  background: var(--bg-black); /* 統一使用純黑 #000000 */
   color: var(--pure-white);
+}
+
+.ch4-view-tile--gray,
+.ch4-view-tile--light {
+  background: var(--hover-gray); /* 統一使用全站 #BEBBBA */
+  color: var(--bg-black);
 }
 
 .ch4-view-visual {
@@ -709,7 +705,7 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   margin-left: calc(-1 * var(--sheet-side-gap));
   margin-right: calc(-1 * var(--sheet-side-gap));
   padding: 0 var(--space-90-w); /* 左右距畫面邊緣精準保留 90w (5.21vw) 間隙 */
-  margin-top: var(--space-90-h);
+  margin-top: var(--space-180-h); /* 上方再增加 90h（原 90h → 180h = 16.11vh） */
   display: flex;
   flex-direction: column;
 }
@@ -802,9 +798,8 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
 }
 
 .ch4-3d-badge {
-  padding: 0.9vh 1.56vw 0.9vh calc(1.56vw + 0.4em);
-  border-radius: 999px;
-  background-color: var(--bg-black);
+  padding: 0.45vh 0;
+  background-color: transparent;
   color: var(--brand-orange);
   font-size: var(--font-20); /* 20 級 */
   font-weight: 700;
@@ -849,7 +844,7 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   z-index: 6;
   font-size: 0.75vw;
   letter-spacing: 0.18em;
-  color: rgba(0, 0, 0, 0.54);
+  color: var(--brand-orange);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -863,57 +858,132 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
 }
 
 .ch4-3d-spec-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.39vw;
+  display: flex;
+  flex-direction: column;
+  gap: 2.3vh;
+  padding: 1.0vh var(--space-90-w) 1.6vh; /* 左右兩側各內縮 90w (5.21vw)，並為立體陰影保留空間 */
 }
 
 .ch4-spec-tab {
-  padding: 1.97vh 1.56vw;
-  border-radius: 1.16vw;
-  border: 0.116vw solid rgba(0, 0, 0, 0.14);
-  background-color: #F4F4F5;
-  color: var(--bg-black);
-  text-align: left;
+  position: relative;
+  width: 100%;
+  height: 7.4vh; /* 略微加厚讓左右半圓端點更飽滿圓潤 */
+  padding: 0;
+  border: none;
+  background: transparent;
   cursor: pointer;
   display: flex;
-  flex-direction: column;
-  gap: 0.54vh;
-  transition:
-    background-color 0.24s ease,
-    border-color 0.24s ease,
-    color 0.24s ease,
-    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  align-items: center;
 }
 
-.ch4-spec-tab:hover {
-  transform: translateY(-0.36vh);
-  border-color: var(--brand-orange);
+/* 貫穿整排的內凹式黑色實體滑槽 */
+.ch4-spec-tab::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1.05vh;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #000000 0%, #1F1F24 100%);
+  box-shadow:
+    inset 0 0.22vh 0.36vh rgba(0, 0, 0, 0.85),
+    0 0.12vh 0 rgba(255, 255, 255, 0.85);
+  transform: translateY(-50%);
 }
 
-.ch4-spec-tab.is-active {
-  background-color: var(--bg-black);
-  border-color: var(--bg-black);
+.ch4-spec-knob {
+  position: absolute;
+  top: 0;
+  left: calc(100% - 21vw - 1.6vw); /* 未啟用：收合停靠於滑軌右側霧面圓潤黑按鈕 */
+  width: 21vw;
+  height: 100%;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(180deg, #2D2D33 0%, #1B1B20 56%, #111114 100%);
   color: var(--pure-white);
+  padding: 0 2.0vw;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+  transform: translateY(-0.2vh);
+  box-shadow:
+    inset 0 0.3vh 0.55vh rgba(255, 255, 255, 0.1),
+    inset 0 -0.45vh 0.7vh rgba(0, 0, 0, 0.52),
+    0 0.36vh 0.42vh rgba(0, 0, 0, 0.34),
+    0 0.95vh 1.5vw rgba(0, 0, 0, 0.2);
+  transition:
+    left 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease,
+    background 0.28s ease;
+}
+
+.ch4-spec-tab:not(.is-active):hover .ch4-spec-knob {
+  left: calc(100% - 21vw - 2.6vw);
+  background: linear-gradient(180deg, #35353C 0%, #212127 56%, #151519 100%);
+  transform: translateY(-0.34vh);
+  box-shadow:
+    inset 0 0.34vh 0.6vh rgba(255, 255, 255, 0.14),
+    inset 0 -0.45vh 0.7vh rgba(0, 0, 0, 0.56),
+    0 0.48vh 0.52vh rgba(0, 0, 0, 0.38),
+    0 1.2vh 1.7vw rgba(0, 0, 0, 0.24);
+}
+
+.ch4-spec-tab:active .ch4-spec-knob {
+  transform: translateY(0.16vh);
+  box-shadow:
+    inset 0 0.3vh 0.6vh rgba(0, 0, 0, 0.38),
+    0 0.16vh 0.4vh rgba(0, 0, 0, 0.28);
+}
+
+.ch4-spec-tab.is-active .ch4-spec-knob {
+  left: 6.2vw; /* 啟用中：向左滑出展開為霧面圓潤品牌橘按鈕 */
+  width: 46vw;
+  border: none;
+  background: linear-gradient(180deg, #EE601A 0%, #E5550D 56%, #CE4706 100%);
+  color: var(--bg-black); /* 橘底純黑字 */
+  box-shadow:
+    inset 0 0.32vh 0.6vh rgba(255, 255, 255, 0.14),
+    inset 0 -0.45vh 0.75vh rgba(120, 34, 0, 0.32),
+    0 0.36vh 0.45vh rgba(154, 51, 3, 0.3),
+    0 0.95vh 1.6vw rgba(229, 85, 13, 0.22);
+}
+
+.ch4-spec-tab.is-active:active .ch4-spec-knob {
+  transform: translateY(0.16vh);
+  box-shadow:
+    inset 0 0.32vh 0.65vh rgba(120, 34, 0, 0.34),
+    0 0.16vh 0.45vh rgba(154, 51, 3, 0.28);
 }
 
 .ch4-spec-tab-code {
-  font-size: 0.75vw;
+  font-size: var(--font-20); /* 20 級 */
   font-weight: 700;
-  letter-spacing: 0.18em;
-  color: var(--brand-orange);
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  color: inherit;
+  flex-shrink: 0;
 }
 
 .ch4-spec-tab-title {
-  font-size: var(--font-16);
+  font-size: var(--font-20); /* 20 級 */
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  color: inherit;
+  max-width: 0;
+  opacity: 0;
+  margin-left: 0;
+  overflow: hidden;
+  transition: max-width 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, margin-left 0.36s ease;
 }
 
-.ch4-spec-tab-sub {
-  font-size: 0.75vw;
-  letter-spacing: 0.12em;
-  opacity: 0.66;
+.ch4-spec-tab.is-active .ch4-spec-tab-title {
+  max-width: 40vw;
+  opacity: 1;
+  margin-left: 1.4vw;
 }
 
 .ch4-3d-info-card {
@@ -922,7 +992,7 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   background-color: var(--bg-black);
   color: var(--pure-white);
   display: grid;
-  grid-template-columns: 48% 52%;
+  grid-template-columns: minmax(0, 54.3fr) minmax(0, 45.7fr); /* 中央分隔線向右平移 90w（右欄 -90w） */
   gap: 2.31vw;
   align-items: center;
 }
@@ -961,9 +1031,10 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
 .ch4-3d-info-meta {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 1.25vh;
   border-left: 0.087vw solid rgba(255, 255, 255, 0.16);
-  padding-left: 2.08vw;
+  padding: var(--space-45-h) 0 var(--space-45-h) 2.08vw; /* 中央垂直分隔線上下各延伸 45h（總長 +90h） */
 }
 
 .ch4-3d-meta-row {
@@ -998,39 +1069,47 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
 }
 
 .ch4-apple-shell {
+  position: relative;
   width: 100%;
   min-height: 80.58vh; /* 原 40.29vh (450h) × 2 = 900h */
-  padding: 4.5vh 3.12vw;
-  border-radius: 2.08vw;
-  background-color: #F4F4F5;
-  border: 0.116vw solid rgba(0, 0, 0, 0.1);
+  padding: 4.5vh 3.47vw; /* 左側 6 顆互動按鈕整合進同一純黑圓角舞台內 */
+  border-radius: 1.56vw;
+  background-color: var(--bg-black);
+  border: none;
+  overflow: hidden;
   display: grid;
-  grid-template-columns: 36% 64%;
+  grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
   gap: 3.12vw;
-  align-items: center;
+  align-items: stretch; /* 左右兩欄上下頂底切齊 */
 }
 
 .ch4-apple-list {
+  position: relative;
+  z-index: 2;
+  height: 100%;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 1.52vh;
 }
 
 .ch4-apple-item {
   border-radius: 1.27vw;
-  background-color: rgba(0, 0, 0, 0.06);
-  transition: background-color 0.28s ease, box-shadow 0.28s ease;
+  background-color: #F0F0F2;
+  border: 0.087vw solid transparent;
+  transition: background-color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
   overflow: hidden;
 }
 
 .ch4-apple-item.is-open {
   background-color: var(--pure-white);
-  box-shadow: 0 0.72vh 1.74vw rgba(0, 0, 0, 0.08);
+  border-color: rgba(0, 0, 0, 0.14);
+  box-shadow: 0 0.9vh 2.08vw rgba(0, 0, 0, 0.08);
 }
 
 .ch4-apple-trigger {
   width: 100%;
-  padding: 1.79vh 1.56vw;
+  padding: 2.35vh 1.56vw;
   border: none;
   background: transparent;
   color: var(--bg-black);
@@ -1040,6 +1119,10 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   gap: 0.93vw;
   cursor: pointer;
   text-align: left;
+}
+
+.ch4-apple-item.is-open .ch4-apple-trigger {
+  padding-bottom: 1.25vh;
 }
 
 .ch4-apple-plus {
@@ -1058,16 +1141,25 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
 }
 
 .ch4-apple-item.is-open .ch4-apple-plus {
-  transform: rotate(45deg);
-  background-color: var(--brand-orange);
-  border-color: var(--brand-orange);
-  color: var(--pure-white);
+  display: none; /* 展開項目不顯示橘色 × 圖示 */
 }
 
 .ch4-apple-label {
   font-size: var(--font-20);
   font-weight: 700;
   letter-spacing: 0.14em;
+}
+
+.ch4-apple-item[data-feature="5"] .ch4-apple-label {
+  color: var(--brand-orange); /* 收合時「非變壓提醒」文字標示為品牌橘 */
+}
+
+.ch4-apple-item[data-feature="5"].is-open .ch4-apple-label {
+  color: var(--bg-black); /* 展開後標題改回純黑 */
+}
+
+.ch4-apple-item[data-feature="5"].is-open .ch4-apple-body-inner strong {
+  color: var(--brand-orange); /* 展開後「切記：萬用插頭只改形狀，不改電壓。」改為品牌橘 */
 }
 
 .ch4-apple-body {
@@ -1085,7 +1177,7 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
 }
 
 .ch4-apple-body-inner p {
-  padding: 0 1.62vw 2.15vh 4.34vw;
+  padding: 0 1.56vw 2.35vh 1.56vw;
   font-size: var(--font-16);
   line-height: 1.7;
   letter-spacing: 0.12em;
@@ -1093,6 +1185,8 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
 }
 
 .ch4-apple-body-inner strong {
+  display: block; /* 粗體重點句獨立成行，下方詳細說明自動換行 */
+  margin-bottom: 0.55vh;
   color: var(--bg-black);
   font-weight: 700;
 }
@@ -1101,28 +1195,27 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   position: relative;
   height: 100%;
   min-height: 71.5vh;
-  border-radius: 1.56vw;
-  background-color: var(--bg-black);
+  border-radius: 0;
+  background-color: transparent;
   color: var(--pure-white);
-  padding: 4.5vh 3.47vw;
-  overflow: hidden;
+  padding: 0;
+  overflow: visible;
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
 .ch4-apple-visual-bg {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 78% 22%, rgba(229, 85, 13, 0.28) 0%, rgba(229, 85, 13, 0) 56%);
-  pointer-events: none;
+  display: none; /* 移除背後橘色放射漸層，維持純黑 #000000 背景 */
 }
 
 .ch4-apple-stage-content {
   position: relative;
   z-index: 2;
+  height: 100%;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 2.51vh;
   transition: opacity 0.26s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1148,14 +1241,15 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
 
 .ch4-apple-stage-graphic {
   width: 100%;
-  height: 41.2vh;
-  border-radius: 1.27vw;
-  background-color: rgba(255, 255, 255, 0.04);
-  border: 0.087vw solid rgba(255, 255, 255, 0.12);
+  flex: 1;
+  min-height: 41.2vh;
+  border-radius: 0;
+  background-color: transparent; /* 移除內層細線框與半透明底色 */
+  border: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2.51vh 2.31vw;
+  padding: 0;
 }
 
 .ch4-apple-stage-graphic svg {
@@ -1164,20 +1258,357 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   display: block;
 }
 
+.ch4-apple-stage-graphic:empty {
+  display: none;
+}
+
 .ch4-apple-stage-specs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.69vw;
+  row-gap: 1.2vh;
+  column-gap: 0.69vw;
 }
 
 .ch4-apple-spec-pill {
-  padding: 0.54vh 0.98vw;
+  height: var(--space-45-h); /* 高 45h (4.03vh) */
+  padding: 0 1.42vw 0 calc(1.42vw + 0.2em); /* 寬較原左右各加 7.5w (總寬 +15w) 並補償末字字距置中 */
   border-radius: 999px;
   border: 0.087vw solid rgba(229, 85, 13, 0.6);
   background-color: rgba(229, 85, 13, 0.12);
   color: var(--pure-white);
-  font-size: 0.75vw;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-20); /* 20 級 */
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  white-space: nowrap;
+}
+
+/* =========================================
+10. 區塊五：產品資訊與完整規格（Bento 規格卡＋三大指標黑塊＋滿寬行動條）
+    ========================================= */
+.ch4-specs-section {
+  width: calc(100% + var(--sheet-side-gap) * 2);
+  margin-left: calc(-1 * var(--sheet-side-gap));
+  margin-right: calc(-1 * var(--sheet-side-gap));
+  padding: 0 var(--space-90-w); /* 與上方 3D 區與六項互動區對齊 90w 邊界 */
+  margin-top: var(--space-180-h); /* 與「構造解析」相同上方留白 180h */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-90-h);
+}
+
+.ch4-specs-header {
+  margin-bottom: 0; /* 由父層 gap: var(--space-90-h) 提供下方 90h 間距，避免重複疊加 */
+}
+
+/* --- 上半部：Stack Sans 風格 Bento 規格卡（無外框、左右滿寬切齊 90w 邊界） --- */
+.ch4-spec-bento {
+  width: 100%;
+  padding: 0;
+  border-radius: 0;
+  background-color: transparent;
+  border: none;
+  display: grid;
+  grid-template-columns: minmax(0, 47fr) minmax(0, 53fr);
+  gap: 1.15vw;
+}
+
+.ch4-bento-hero {
+  background-color: var(--bg-black);
+  color: var(--pure-white);
+  border-radius: 1.56vw;
+  padding: 3.4vh 2.6vw 3.2vh;
+  min-height: 56vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.ch4-bento-hero-kicker {
+  font-size: var(--font-14);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.ch4-bento-hero-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2vh;
+}
+
+.ch4-bento-hero-label {
+  font-size: var(--font-16);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.ch4-bento-hero-value {
+  font-size: min(6.0vw, 11.8vh);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  color: var(--pure-white);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ch4-bento-right {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15vw;
+  min-width: 0;
+}
+
+.ch4-bento-top {
+  display: grid;
+  grid-template-columns: 11.8vw minmax(0, 1fr);
+  gap: 1.15vw;
+}
+
+.ch4-bento-badge {
+  aspect-ratio: 1 / 1;
+  border-radius: 1.39vw;
+  background-color: var(--brand-orange);
+  color: var(--bg-black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.8vw;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.ch4-bento-identity {
+  padding: 0 0.8vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start; /* 與左側橘色 GaN 方塊上緣切齊 */
+  min-width: 0;
+}
+
+.ch4-bento-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8vh;
+}
+
+.ch4-bento-eyebrow {
+  font-size: var(--font-14);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: rgba(0, 0, 0, 0.48);
+}
+
+.ch4-bento-name {
+  font-size: var(--font-36);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  color: var(--bg-black);
+}
+
+.ch4-bento-subtitle {
+  font-size: var(--font-20); /* 20 級 */
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  color: rgba(0, 0, 0, 0.68);
+}
+
+.ch4-bento-formats {
+  font-size: var(--font-14);
+  font-weight: 600;
   letter-spacing: 0.12em;
+  color: rgba(0, 0, 0, 0.56);
+}
+
+.ch4-bento-table {
+  flex: 1;
+  background-color: var(--card-gray); /* 全站標準中性灰 #D9D9D9 */
+  border-radius: 1.39vw;
+  padding: 2.2vh 2.1vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.ch4-bento-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.2vw;
+  padding: 0.95vh 0;
+  border-bottom: 0.087vw solid rgba(0, 0, 0, 0.16);
+}
+
+.ch4-bento-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.ch4-bento-row dt {
+  font-size: var(--font-14);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(0, 0, 0, 0.58);
+  white-space: nowrap;
+}
+
+.ch4-bento-row dd {
+  font-size: var(--font-14);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--bg-black);
+  text-align: right;
+}
+
+/* --- 下半部：雜誌編排標頭＋三格緊鄰大圓角黑塊＋滿寬品牌橘行動條 --- */
+.ch4-spec-strip {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.ch4-strip-head {
+  width: 100%;
+  display: flex;
+  align-items: flex-start; /* 右側說明文字與左側主標頂部對齊 */
+  justify-content: space-between;
+  gap: 3.4vw;
+}
+
+.ch4-strip-note {
+  width: 30vw;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ch4-strip-desc {
+  font-size: var(--font-20); /* 20 級 */
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: 0;         /* 0% 字距 */
+  color: var(--bg-black);
+}
+
+.ch4-strip-headline {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content; /* 兩行箭頭起訖與左右文字精準縱向對齊 */
+  align-items: center;
+  column-gap: 1.4vw;
+  row-gap: 0.9vh;
+  font-size: var(--font-36);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.14em;
+  color: var(--bg-black);
+}
+
+.ch4-strip-line {
+  display: contents;
+}
+
+.ch4-strip-headline > .ch4-strip-line > span:first-child,
+.ch4-strip-headline > .ch4-strip-line > span:last-child {
+  white-space: nowrap;
+}
+
+.ch4-strip-pair {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.ch4-strip-rule,
+.ch4-strip-arrow {
+  width: 100%;
+  min-width: 3.2vw;
+  height: 0.116vw;
+  background-color: var(--bg-black);
+  position: relative;
+}
+
+.ch4-strip-arrow::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 0.55vw;
+  height: 0.55vw;
+  border-top: 0.14vw solid var(--bg-black);
+  border-right: 0.14vw solid var(--bg-black);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.ch4-strip-metrics {
+  width: 100%;
+  margin-top: var(--space-45-h); /* 與上方標題列間隔 45h (4.03vh) */
+  display: grid;
+  grid-template-columns: 0.86fr 1.24fr 0.90fr;
+  gap: 0; /* 三格純黑圓角塊彼此無縫貼齊 */
+}
+
+.ch4-strip-metric {
+  min-height: calc(27vh + var(--space-90-h)); /* 原高度再加 90h */
+  padding: 3.2vh 3.0vw 3.2vh;
+  border-radius: var(--space-90-w); /* 四角 90w (5.21vw) 大圓角 */
+  background-color: var(--bg-black);
+  color: var(--pure-white);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.ch4-strip-metric strong {
+  font-size: min(6.6vw, 12.6vh);
+  font-weight: 300;
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--pure-white);
+  white-space: nowrap;
+}
+
+.ch4-strip-metric span {
+  font-size: var(--font-16);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  color: var(--pure-white);
+}
+
+.ch4-strip-cta {
+  width: 100%;
+  margin-top: var(--space-45-h); /* 與上方三格純黑數據塊間隔 45h (4.03vh) */
+  height: 7.4vh;
+  border-radius: 1.85vw;
+  background-color: var(--brand-orange);
+  color: var(--bg-black);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.60vw; /* 左右箭頭與文字各距 45w (45 / 1728) */
+  font-size: var(--font-20);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  transition: background-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
+}
+
+.ch4-strip-cta:hover,
+.ch4-strip-cta:focus-visible {
+  background-color: var(--bg-black);
+  color: var(--brand-orange);
 }
 
 
@@ -1185,6 +1616,10 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
 章節 4 無障礙：尊重使用者「減少動態效果」偏好
    ========================================= */
 @media (prefers-reduced-motion: reduce) {
+  .chapter-deck-04 {
+    margin-top: var(--space-90-h);
+  }
+
   .ch4-carousel-track,
   .ch4-dot,
   .ch4-view-svg,

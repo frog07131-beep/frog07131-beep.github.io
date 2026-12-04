@@ -6,6 +6,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const menuDrawer = document.getElementById('menu-drawer');
   const menuBackdrop = document.getElementById('menu-backdrop');
   const menuCloseBtn = document.getElementById('menu-close-btn');
+  const menuPanel = menuDrawer ? menuDrawer.querySelector('.menu-drawer-panel') : null;
+  const menuChapterLinks = Array.from(document.querySelectorAll('.menu-chapter-sublist a[data-chapter-jump]'));
 
   function setDrawerOpen(open) {
     menuDrawer.classList.toggle('open', open);
@@ -13,9 +15,21 @@ document.addEventListener('DOMContentLoaded', () => {
     menuBtn.setAttribute('aria-expanded', String(open));
   }
 
+  function syncMenuChapterActive(activeId) {
+    menuChapterLinks.forEach((link) => {
+      link.classList.toggle('is-active', link.dataset.chapterJump === activeId);
+    });
+  }
+
   menuBtn.addEventListener('click', () => setDrawerOpen(true));
   menuBackdrop.addEventListener('click', () => setDrawerOpen(false));
   menuCloseBtn.addEventListener('click', () => setDrawerOpen(false));
+  // 點擊選單黑色空白處任一位置即可關閉側邊抽屜
+  if (menuPanel) {
+    menuPanel.addEventListener('click', (e) => {
+      if (!e.target.closest('a, button')) setDrawerOpen(false);
+    });
+  }
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
@@ -99,6 +113,25 @@ document.addEventListener('DOMContentLoaded', () => {
   const statsWrap = document.getElementById('chapter-stats');
 
   document.body.classList.toggle('is-deck-mode', isDeckMode);
+  syncMenuChapterActive(chapterId);
+
+  // 側邊選單章節 1–4 點擊時於同頁平滑捲動至對應章節並關閉選單
+  menuChapterLinks.forEach((link) => {
+    link.addEventListener('click', (e) => {
+      if (!isDeckMode) return;
+      const targetId = link.dataset.chapterJump;
+      const targetEl = targetId === '3'
+        ? deck04El
+        : (targetId === '2' ? deck03El : (targetId === '1' ? deck02El : null));
+      e.preventDefault();
+      setDrawerOpen(false);
+      syncMenuChapterActive(targetId);
+      const topY = targetEl
+        ? Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - (targetEl === deck04El ? 0 : window.innerHeight * 0.14))
+        : 0;
+      window.scrollTo({ top: topY, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+  });
   if (sheet01El) sheet01El.hidden = !hasChapter01;
   if (deck02El) deck02El.hidden = false;
   if (sheet02El) sheet02El.hidden = false;
@@ -136,7 +169,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   document.querySelectorAll('.chapter-labels').forEach((groupEl) => {
-    const pills = groupEl.querySelectorAll('.chapter-pill');
+    const pills = groupEl.querySelectorAll('button.chapter-pill');
+    if (!pills.length) return;
     pills.forEach((btn) => {
       btn.addEventListener('click', () => {
         pills.forEach((el) => {
@@ -691,12 +725,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       function getTargetProgress() {
-        const rect = whySection.getBoundingClientRect();
-        const maxTravel = Math.max(1, whySection.offsetHeight - window.innerHeight);
-        // 舞台接近視窗頂端 (+20vh) 時柔和起跑，滑完 sticky 行程前 82% 完全展開並平穩停留供閱讀
-        const startTop = window.innerHeight * 0.20;
-        const endTop = -maxTravel * 0.82;
-        return Math.max(0, Math.min(1, (startTop - rect.top) / (startTop - endTop)));
+        return whySection.classList.contains('is-expanded') ? 1 : 0;
       }
 
       function applyCloudTransforms(progress) {
@@ -739,7 +768,7 @@ document.addEventListener('DOMContentLoaded', () => {
         cloudRafId = requestAnimationFrame(tickCloud);
       }
 
-      function onCloudScroll() {
+      function animateCloud() {
         targetProgress = getTargetProgress();
         if (cloudRafId === null) {
           lastCloudTime = performance.now();
@@ -752,16 +781,14 @@ document.addEventListener('DOMContentLoaded', () => {
       targetProgress = curProgress;
       applyCloudTransforms(curProgress);
 
-      window.addEventListener('scroll', onCloudScroll, { passive: true });
+      whySection.addEventListener('click', (event) => {
+        if (event.target.closest('.why-pill--question')) return;
+        whySection.classList.toggle('is-expanded');
+        animateCloud();
+      });
       window.addEventListener('resize', () => {
         measureClusterOffsets();
-        targetProgress = getTargetProgress();
-        curProgress = targetProgress;
         applyCloudTransforms(curProgress);
-      });
-      window.addEventListener('load', () => {
-        measureClusterOffsets();
-        onCloudScroll();
       });
     }
 
@@ -1633,13 +1660,14 @@ document.addEventListener('DOMContentLoaded', () => {
           });
 
           if (deck04El) {
-            // 章節 3 → 章節 4 不做內縮收縮，滑到底後維持原比例（scale: 1）固定於原地，由章節 4 白色背板直接向上覆蓋
+            // 章節 3 滑到底後固定於原地並保留約 3 下滾輪（270px）停頓緩衝，滑第 3 下才開始由章節 4 白色背板向上覆蓋
+            const CH4_SCROLL_HOLD = 270;
             gsap.to(sheet03El, {
-              y: () => window.innerHeight,
+              y: () => window.innerHeight + CH4_SCROLL_HOLD,
               ease: 'none',
               scrollTrigger: {
                 trigger: deck04El,
-                start: 'top bottom',
+                start: `top-=${CH4_SCROLL_HOLD} bottom`,
                 end: 'top top',
                 scrub: true,
                 invalidateOnRefresh: true
@@ -1651,6 +1679,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 捲動跨入／離開各章節時同步更新頁面標題與網址參數
         function syncActiveChapterMeta(activeId, label) {
           document.title = `PLUG IN - ${label}`;
+          syncMenuChapterActive(activeId);
           try {
             const nextUrl = `${window.location.pathname}?id=${activeId}`;
             window.history.replaceState(null, '', nextUrl);

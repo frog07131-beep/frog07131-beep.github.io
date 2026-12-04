@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@48,400..600,0..1,0&icon_names=bolt,computer,headphones,phone_iphone,photo_camera" rel="stylesheet">
   <link rel="stylesheet" href="./css/article.css">
   <link rel="stylesheet" href="./css/article4.css">
   <!-- 進入章節 2 / 3 / 4（?id=1 / ?id=2 / ?id=3）時先於首繪前遮蔽主內容，待定位完成再淡入，避免先閃過章節 1 再亂跳 -->
@@ -63,11 +64,19 @@
             <img src="./img/arrow-menu.svg" alt="" class="menu-nav-arrow" aria-hidden="true">
           </a>
         </li>
-        <li>
+        <li class="menu-nav-has-sub">
           <a href="./info.html" class="is-current" aria-current="page">
             <span>資訊與文章</span>
             <img src="./img/arrow-menu.svg" alt="" class="menu-nav-arrow" aria-hidden="true">
           </a>
+          <div class="menu-chapter-dropdown">
+            <ul class="menu-chapter-sublist" aria-label="文章章節快速切換">
+              <li><a href="./article.html?id=featured" data-chapter-jump="featured"><span>01　關於插頭的為什麼</span></a></li>
+              <li><a href="./article.html?id=1" data-chapter-jump="1"><span>02　插頭的基本知識</span></a></li>
+              <li><a href="./article.html?id=2" data-chapter-jump="2"><span>03　15種插頭你認識幾種？</span></a></li>
+              <li><a href="./article.html?id=3" data-chapter-jump="3"><span>04　拆解萬用插頭</span></a></li>
+            </ul>
+          </div>
         </li>
         <li>
           <a href="./quiz.html">
@@ -1104,11 +1113,11 @@
 
 萬用插頭透過可切換或伸縮的插腳設計，讓同一個轉接器能夠對應多種國家的插座規格，省去攜帶多種轉接頭的麻煩。不過，它真的能夠解決所有用電問題嗎？</p>
 
-            <!-- 三顆主題膠囊標籤（點擊切換選取態並平滑導向對應介紹區） -->
+            <!-- 三顆主題膠囊標籤（純視覺標籤，點擊無效果） -->
             <div class="chapter-labels" id="chapter-labels-04" role="group" aria-label="章節 4 主題標籤">
-              <button type="button" class="chapter-pill is-active" data-scroll-target="#ch4-views-section">萬用插頭構造</button>
-              <button type="button" class="chapter-pill" data-scroll-target="#ch4-3d-section">多國插座對應</button>
-              <button type="button" class="chapter-pill" data-scroll-target="#ch4-apple-section">安全與限制</button>
+              <span class="chapter-pill is-active">萬用插頭構造</span>
+              <span class="chapter-pill">多國插座對應</span>
+              <span class="chapter-pill">安全與限制</span>
             </div>
           </div>
         </section>
@@ -1119,19 +1128,15 @@
             <div class="ch4-carousel-track" id="ch4-carousel-track">
 
               <article class="ch4-slide ch4-slide--hero" aria-label="第 1 張：一顆等於充電器加轉接頭">
-                <div class="ch4-slide-left-tags" aria-hidden="true">
-                  <span class="ch4-check-pill"><i>✓</i>旅行必備神器</span>
-                  <span class="ch4-check-pill"><i>✓</i>100V–250V 國際電壓</span>
-                </div>
                 <div class="ch4-slide-center-copy">
                   <div class="ch4-slide-rule-top"></div>
-                  <h2 class="ch4-slide-title">一顆＝充電器＋轉接頭</h2>
+                  <h2 class="ch4-slide-title">一顆<span class="ch4-hero-op">＝</span>充電器<span class="ch4-hero-op">＋</span>轉接頭</h2>
                   <div class="ch4-slide-rule-bottom">
                     <span>外出旅遊 一顆就 GO！</span>
                   </div>
                 </div>
                 <figure class="ch4-slide-product-fig">
-                  <img src="./img/universal-adapter.jpg" alt="萬用旅行轉接頭商品實拍示意" class="ch4-slide-product-img">
+                  <img src="./img/universal-adapter.jpg" alt="萬用旅行轉接頭 3D 模型實景" class="ch4-slide-product-img" id="ch4-slide-product-img">
                 </figure>
               </article>
 
@@ -1143,21 +1148,29 @@
                 </div>
                 <div class="ch4-slide-badges" aria-hidden="true">
                   <span class="ch4-spec-chip is-accent">UK · Type-G</span>
-                  <span class="ch4-spec-chip">AUS / US · Type-A/I</span>
+                  <span class="ch4-spec-chip">AUS · Type-I</span>
                   <span class="ch4-spec-chip">EU · Type-C</span>
                 </div>
               </article>
 
-              <article class="ch4-slide ch4-slide--orange" aria-label="第 3 張：多孔同時供電與功率規格">
+              <article class="ch4-slide ch4-slide--orange" aria-label="第 3 張：一顆同時為四台設備供電">
                 <div class="ch4-slide-col">
-                  <span class="ch4-slide-kicker">20W GaN MULTI-PORT</span>
-                  <h2 class="ch4-slide-title">正面泛用插孔 × 雙 Type-C＋USB-A 快充</h2>
-                  <p class="ch4-slide-desc">最高支援 Max 10A / 2500W 交流負載，結合側邊 20W GaN 雙 USB-C 與 USB-A，筆電手機同時補電。</p>
+                  <span class="ch4-slide-kicker">MULTI-DEVICE CHARGING · 一顆多充</span>
+                  <h2 class="ch4-slide-title">一次為四台設備供電，<br>行李少帶三顆充電頭</h2>
+                  <p class="ch4-slide-desc">正面泛用 AC 插孔結合頂部 20W GaN 三組直流埠，筆電、手機、相機與耳機同步補電不搶孔。</p>
                 </div>
-                <div class="ch4-slide-metrics" aria-hidden="true">
-                  <div class="ch4-slide-metric"><strong>20W</strong><span>GaN 快充</span></div>
-                  <div class="ch4-slide-metric"><strong>2500W</strong><span>最大負載</span></div>
-                  <div class="ch4-slide-metric"><strong>150+</strong><span>適用地區</span></div>
+                <div class="ch4-multi-icon-wrap" aria-hidden="true">
+                  <svg class="ch4-multi-icon-lines" viewBox="0 0 420 260" fill="none">
+                    <path d="M168 112H124C112 112 106 106 106 94V82" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 5"/>
+                    <path d="M252 112H296C308 112 314 106 314 94V82" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 5"/>
+                    <path d="M168 148H124C112 148 106 154 106 166V178" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 5"/>
+                    <path d="M252 148H296C308 148 314 154 314 166V178" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 5"/>
+                  </svg>
+                  <span class="ch4-mono-icon ch4-mono-icon--tl material-symbols-outlined">computer</span>
+                  <span class="ch4-mono-icon ch4-mono-icon--tr material-symbols-outlined">phone_iphone</span>
+                  <span class="ch4-mono-icon ch4-mono-icon--hub material-symbols-outlined">bolt</span>
+                  <span class="ch4-mono-icon ch4-mono-icon--bl material-symbols-outlined">photo_camera</span>
+                  <span class="ch4-mono-icon ch4-mono-icon--br material-symbols-outlined">headphones</span>
                 </div>
               </article>
 
@@ -1191,29 +1204,27 @@
         <section class="ch4-views-section" id="ch4-views-section" aria-label="萬用插頭四視圖結構介紹">
           <div class="ch4-views-grid">
 
-            <button type="button" class="ch4-view-tile ch4-view-tile--dark" data-ch4-view="front" aria-label="展開正視圖詳細介紹">
+            <div class="ch4-view-tile ch4-view-tile--dark" data-ch4-view="front">
               <div class="ch4-view-visual" aria-hidden="true">
                 <svg class="ch4-view-svg" viewBox="0 0 320 220" fill="none">
-                  <rect x="78" y="20" width="164" height="172" rx="28" fill="#171719" stroke="#E5550D" stroke-width="2"/>
-                  <rect x="90" y="32" width="140" height="148" rx="20" fill="#0D0D0F"/>
-                  <rect x="150" y="44" width="20" height="24" rx="4" fill="#2A2A2D" stroke="#E5550D" stroke-width="1.6"/>
-                  <circle cx="160" cy="70" r="8" fill="#2A2A2D"/>
-                  <rect x="155" y="76" width="10" height="26" rx="4" fill="#2A2A2D"/>
-                  <path d="M126 78H136V96H118C118 88 121 82 126 78Z" fill="#2A2A2D" stroke="rgba(255,255,255,0.5)" stroke-width="1.4"/>
-                  <path d="M194 78H184V96H202C202 88 199 82 194 78Z" fill="#2A2A2D" stroke="rgba(255,255,255,0.5)" stroke-width="1.4"/>
-                  <path d="M112 110H142V126H122L112 118V110Z" fill="#2A2A2D" stroke="#E5550D" stroke-width="1.5"/>
-                  <path d="M208 110H178V126H198L208 118V110Z" fill="#2A2A2D" stroke="#E5550D" stroke-width="1.5"/>
-                  <rect x="152" y="114" width="16" height="18" rx="4" fill="#2A2A2D" stroke="rgba(255,255,255,0.4)" stroke-width="1.4"/>
-                  <text x="160" y="160" text-anchor="middle" fill="rgba(255,255,255,0.58)" font-size="13" font-weight="700" letter-spacing="3">PLUG-IN</text>
+                  <rect x="78" y="20" width="164" height="172" rx="28" fill="#000000" stroke="#E5550D" stroke-width="2"/>
+                  <rect x="150" y="44" width="20" height="24" rx="4" fill="#BEBBBA" stroke="#E5550D" stroke-width="1.6"/>
+                  <circle cx="160" cy="70" r="8" fill="#BEBBBA"/>
+                  <rect x="155" y="76" width="10" height="26" rx="4" fill="#BEBBBA"/>
+                  <path d="M126 78H136V96H118C118 88 121 82 126 78Z" fill="#BEBBBA" stroke="#BEBBBA" stroke-width="1.4"/>
+                  <path d="M194 78H184V96H202C202 88 199 82 194 78Z" fill="#BEBBBA" stroke="#BEBBBA" stroke-width="1.4"/>
+                  <path d="M112 110H142V126H122L112 118V110Z" fill="#BEBBBA" stroke="#E5550D" stroke-width="1.5"/>
+                  <path d="M208 110H178V126H198L208 118V110Z" fill="#BEBBBA" stroke="#E5550D" stroke-width="1.5"/>
+                  <rect x="152" y="114" width="16" height="18" rx="4" fill="#BEBBBA" stroke="#BEBBBA" stroke-width="1.4"/>
+                  <text x="160" y="160" text-anchor="middle" fill="#BEBBBA" font-size="13" font-weight="700" letter-spacing="3">PLUG-IN</text>
                 </svg>
               </div>
               <div class="ch4-view-footer">
-                <span class="ch4-view-name">正視圖 Front+</span>
-                <span class="ch4-view-pill">了解更多</span>
+                <span class="ch4-view-name">泛用插頭插入孔</span>
               </div>
-            </button>
+            </div>
 
-            <button type="button" class="ch4-view-tile ch4-view-tile--gray" data-ch4-view="side" aria-label="展開側視圖詳細介紹">
+            <div class="ch4-view-tile ch4-view-tile--gray" data-ch4-view="side">
               <div class="ch4-view-visual">
                 <svg class="ch4-view-svg ch4-side-svg" id="ch4-side-svg" viewBox="0 0 320 220" fill="none">
                   <rect x="78" y="20" width="164" height="172" rx="28" fill="#F4F4F5" stroke="#111111" stroke-width="2"/>
@@ -1238,60 +1249,57 @@
                 </svg>
               </div>
               <div class="ch4-view-footer">
-                <span class="ch4-view-name">側視圖 Side+</span>
-                <span class="ch4-view-pill">了解更多</span>
+                <span class="ch4-view-name">規格切換控制器</span>
               </div>
-            </button>
+            </div>
 
-            <button type="button" class="ch4-view-tile ch4-view-tile--light" data-ch4-view="rear" aria-label="展開後視圖詳細介紹">
+            <div class="ch4-view-tile ch4-view-tile--light" data-ch4-view="rear">
               <div class="ch4-view-visual" aria-hidden="true">
                 <svg class="ch4-view-svg" viewBox="0 0 320 220" fill="none">
                   <rect x="78" y="24" width="164" height="168" rx="26" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
-                  <rect x="114" y="34" width="92" height="22" rx="11" fill="#EFEFF1" stroke="#C6C6CA" stroke-width="1.4"/>
-                  <circle cx="136" cy="45" r="6" fill="#D5D5D9" stroke="#E5550D" stroke-width="1.5"/>
-                  <circle cx="184" cy="45" r="6" fill="#D5D5D9" stroke="#E5550D" stroke-width="1.5"/>
+                  <rect x="114" y="34" width="92" height="22" rx="11" fill="#BEBBBA" stroke="#BEBBBA" stroke-width="1.4"/>
+                  <circle cx="136" cy="45" r="6" fill="#BEBBBA" stroke="#E5550D" stroke-width="1.5"/>
+                  <circle cx="184" cy="45" r="6" fill="#BEBBBA" stroke="#E5550D" stroke-width="1.5"/>
                   <rect x="148" y="66" width="24" height="34" rx="4" fill="#1A1A1C"/>
                   <rect x="106" y="114" width="36" height="16" rx="3" fill="#1A1A1C"/>
-                  <rect x="106" y="114" width="17" height="16" rx="2" fill="#C4C6CC"/>
+                  <rect x="106" y="114" width="17" height="16" rx="2" fill="#BEBBBA"/>
                   <rect x="178" y="114" width="36" height="16" rx="3" fill="#1A1A1C"/>
-                  <rect x="197" y="114" width="17" height="16" rx="2" fill="#C4C6CC"/>
-                  <line x1="130" y1="146" x2="142" y2="164" stroke="#8E8E94" stroke-width="4.5" stroke-linecap="round"/>
-                  <line x1="190" y1="146" x2="178" y2="164" stroke="#8E8E94" stroke-width="4.5" stroke-linecap="round"/>
+                  <rect x="197" y="114" width="17" height="16" rx="2" fill="#BEBBBA"/>
+                  <line x1="130" y1="146" x2="142" y2="164" stroke="#BEBBBA" stroke-width="4.5" stroke-linecap="round"/>
+                  <line x1="190" y1="146" x2="178" y2="164" stroke="#BEBBBA" stroke-width="4.5" stroke-linecap="round"/>
                 </svg>
               </div>
               <div class="ch4-view-footer">
-                <span class="ch4-view-name">後視圖 Rear+</span>
-                <span class="ch4-view-pill">了解更多</span>
+                <span class="ch4-view-name">多國伸縮插腳</span>
               </div>
-            </button>
+            </div>
 
-            <button type="button" class="ch4-view-tile ch4-view-tile--pcb" data-ch4-view="ports" aria-label="展開介面與快充構造詳細介紹">
+            <div class="ch4-view-tile ch4-view-tile--pcb" data-ch4-view="ports">
               <div class="ch4-view-visual" aria-hidden="true">
                 <svg class="ch4-view-svg" viewBox="0 0 320 220" fill="none">
-                  <rect x="64" y="24" width="192" height="168" rx="24" fill="#121214" stroke="rgba(229,85,13,0.65)" stroke-width="1.8"/>
+                  <rect x="64" y="24" width="192" height="168" rx="24" fill="#000000" stroke="rgba(229,85,13,0.65)" stroke-width="1.8"/>
                   <rect x="94" y="64" width="12" height="34" rx="6" fill="#000000" stroke="#E5550D" stroke-width="2"/>
                   <rect x="98.5" y="71" width="3" height="20" rx="1.5" fill="#E5550D"/>
                   <text x="100" y="112" text-anchor="middle" fill="rgba(255,255,255,0.62)" font-size="8.5" letter-spacing="0.6">USB-C2</text>
                   <rect x="140" y="64" width="12" height="34" rx="6" fill="#000000" stroke="#E5550D" stroke-width="2"/>
                   <rect x="144.5" y="71" width="3" height="20" rx="1.5" fill="#E5550D"/>
                   <text x="146" y="112" text-anchor="middle" fill="rgba(255,255,255,0.62)" font-size="8.5" letter-spacing="0.6">USB-C1</text>
-                  <rect x="188" y="60" width="24" height="42" rx="4" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+                  <rect x="188" y="60" width="24" height="42" rx="4" fill="#000000" stroke="#BEBBBA" stroke-width="1.8"/>
                   <rect x="200" y="66" width="7" height="30" rx="1.5" fill="#E5550D"/>
                   <text x="200" y="114" text-anchor="middle" fill="rgba(255,255,255,0.62)" font-size="8.5" letter-spacing="0.6">USB-A1</text>
                   <text x="90" y="164" fill="#FFFFFF" font-size="24" font-weight="300" letter-spacing="1">20</text>
                   <text x="122" y="151" fill="#E5550D" font-size="9" font-weight="700" letter-spacing="1">GaN</text>
                   <text x="122" y="164" fill="#FFFFFF" font-size="13" font-weight="500">W</text>
-                  <rect x="182" y="138" width="54" height="32" rx="6" fill="#1D1D21" stroke="rgba(255,255,255,0.28)" stroke-width="1.3"/>
+                  <rect x="182" y="138" width="54" height="32" rx="6" fill="#BEBBBA" stroke="#BEBBBA" stroke-width="1.3"/>
                   <rect x="195" y="147" width="10" height="3.5" rx="1" fill="#E5550D"/>
                   <rect x="213" y="147" width="10" height="3.5" rx="1" fill="#E5550D"/>
-                  <text x="209" y="163" text-anchor="middle" fill="rgba(255,255,255,0.68)" font-size="7.5" letter-spacing="0.6">USA/JP</text>
+                  <text x="209" y="163" text-anchor="middle" fill="#000000" font-size="7.5" font-weight="700" letter-spacing="0.6">USA/JP</text>
                 </svg>
               </div>
               <div class="ch4-view-footer">
-                <span class="ch4-view-name">介面視圖 Ports+</span>
-                <span class="ch4-view-pill">了解更多</span>
+                <span class="ch4-view-name">快充接口與副插孔</span>
               </div>
-            </button>
+            </div>
 
           </div>
         </section>
@@ -1324,20 +1332,23 @@
 
           <div class="ch4-3d-panel">
             <div class="ch4-3d-spec-tabs" role="tablist" aria-label="萬用插頭推桿規格模擬">
-              <button type="button" class="ch4-spec-tab is-active" role="tab" aria-selected="true" data-spec="uk">
-                <span class="ch4-spec-tab-code">01 · UK</span>
-                <strong class="ch4-spec-tab-title">英規三腳（Type-G）</strong>
-                <span class="ch4-spec-tab-sub">推動 UK 滑軌推出半絕緣三腳</span>
+              <button type="button" class="ch4-spec-tab" role="tab" aria-selected="false" data-spec="eu">
+                <span class="ch4-spec-knob">
+                  <span class="ch4-spec-tab-code">EU</span>
+                  <strong class="ch4-spec-tab-title">歐規雙圓腳（Type-C）</strong>
+                </span>
               </button>
               <button type="button" class="ch4-spec-tab" role="tab" aria-selected="false" data-spec="aus">
-                <span class="ch4-spec-tab-code">02 · AUS / US</span>
-                <strong class="ch4-spec-tab-title">美澳扁腳（Type-A / I）</strong>
-                <span class="ch4-spec-tab-sub">推動 AUS 滑軌伸出雙金屬扁腳</span>
+                <span class="ch4-spec-knob">
+                  <span class="ch4-spec-tab-code">AUS</span>
+                  <strong class="ch4-spec-tab-title">大陸規格（Type-I）</strong>
+                </span>
               </button>
-              <button type="button" class="ch4-spec-tab" role="tab" aria-selected="false" data-spec="eu">
-                <span class="ch4-spec-tab-code">03 · EU</span>
-                <strong class="ch4-spec-tab-title">歐規雙圓腳（Type-C）</strong>
-                <span class="ch4-spec-tab-sub">推動 EU 滑軌推出雙圓柱插腳</span>
+              <button type="button" class="ch4-spec-tab is-active" role="tab" aria-selected="true" data-spec="uk">
+                <span class="ch4-spec-knob">
+                  <span class="ch4-spec-tab-code">UK</span>
+                  <strong class="ch4-spec-tab-title">英規三腳（Type-G）</strong>
+                </span>
               </button>
             </div>
 
@@ -1377,7 +1388,7 @@
                 </button>
                 <div class="ch4-apple-body">
                   <div class="ch4-apple-body-inner">
-                    <p><strong>單手推拉切換，推到底自動鎖定。</strong>內建 EU、AUS/US、UK 三組獨立滑軌，一次僅能推出一組插腳，防止多組同時伸出造成短路或誤觸。</p>
+                    <p><strong>單手推拉切換，推到底自動鎖定。</strong>內建 EU、AUS、UK 三組獨立滑軌，一次僅能推出一組插腳，防止多組同時伸出造成短路或誤觸。</p>
                   </div>
                 </div>
               </div>
@@ -1421,11 +1432,11 @@
               <div class="ch4-apple-item" data-feature="4">
                 <button type="button" class="ch4-apple-trigger" aria-expanded="false">
                   <span class="ch4-apple-plus" aria-hidden="true">+</span>
-                  <span class="ch4-apple-label">兒童保護門</span>
+                  <span class="ch4-apple-label">多重保障</span>
                 </button>
                 <div class="ch4-apple-body">
                   <div class="ch4-apple-body-inner">
-                    <p><strong>雙極同步開闔機構，防止單孔異物誤插。</strong>必須兩支插腳同時平均施力才能推開內部遮蔽擋片，大幅降低孩童或金屬小物誤觸觸電的風險。</p>
+                    <p><strong>五重主動電路防護，跨國用電更安心。</strong>內建過電壓、過電流、過載、過熱與短路保護，偵測到異常電壓電流或高溫時即時切斷供電，全面守護隨身裝置安全。</p>
                   </div>
                 </div>
               </div>
@@ -1446,13 +1457,124 @@
             <div class="ch4-apple-stage" id="ch4-apple-stage" aria-live="polite">
               <div class="ch4-apple-visual-bg" aria-hidden="true"></div>
               <div class="ch4-apple-stage-content" id="ch4-apple-stage-content">
-                <span class="ch4-apple-stage-tag" id="ch4-apple-stage-tag">FEATURE 01 / 06</span>
                 <h3 class="ch4-apple-stage-title" id="ch4-apple-stage-title">三軌互斥滑動插腳機構</h3>
                 <div class="ch4-apple-stage-graphic" id="ch4-apple-stage-graphic" aria-hidden="true"></div>
                 <div class="ch4-apple-stage-specs" id="ch4-apple-stage-specs"></div>
               </div>
             </div>
 
+          </div>
+        </section>
+
+        <!-- 區塊五：產品詳細資訊與完整規格（上方置中「基本資訊」小標＋Bento 規格卡＋三大指標黑塊＋滿寬行動膠囊列） -->
+        <section class="ch4-specs-section" id="ch4-specs-section" aria-labelledby="ch4-specs-heading">
+          <div class="ch4-3d-header ch4-specs-header">
+            <h2 class="ch4-3d-heading" id="ch4-specs-heading">基本資訊</h2>
+            <span class="ch4-3d-divider" aria-hidden="true"></span>
+          </div>
+          <!-- 上半部：參考 Stack Sans 風格之 Bento 規格卡 -->
+          <div class="ch4-spec-bento">
+            <div class="ch4-bento-hero">
+              <span class="ch4-bento-hero-kicker">• UNIVERSAL TRAVEL ADAPTER</span>
+              <div class="ch4-bento-hero-stat">
+                <span class="ch4-bento-hero-label">適配電壓</span>
+                <strong class="ch4-bento-hero-value">100-250V</strong>
+              </div>
+            </div>
+
+            <div class="ch4-bento-right">
+              <div class="ch4-bento-top">
+                <div class="ch4-bento-badge" aria-hidden="true">GaN</div>
+                <div class="ch4-bento-identity">
+                  <div class="ch4-bento-title-group">
+                    <span class="ch4-bento-eyebrow">• PLUG-IN</span>
+                    <h3 class="ch4-bento-name">萬用旅行轉接頭</h3>
+                    <p class="ch4-bento-subtitle">基本資訊 / 規格</p>
+                  </div>
+                </div>
+              </div>
+
+              <dl class="ch4-bento-table">
+                <div class="ch4-bento-row">
+                  <dt>額定電壓 / 頻率</dt>
+                  <dd>AC 100-250V · 50-60Hz</dd>
+                </div>
+                <div class="ch4-bento-row">
+                  <dt>總功率</dt>
+                  <dd>Max 2500W</dd>
+                </div>
+                <div class="ch4-bento-row">
+                  <dt>USB 輸出規格</dt>
+                  <dd>Total DC Output : 20W</dd>
+                </div>
+                <div class="ch4-bento-row">
+                  <dt>Type-C1 / C2</dt>
+                  <dd>5V⎓3A / 9V⎓2.22A / 12V⎓1.67A · 20W</dd>
+                </div>
+                <div class="ch4-bento-row">
+                  <dt>USB-A</dt>
+                  <dd>5V⎓3A / 9V⎓2A / 12V⎓1.5A · 18W</dd>
+                </div>
+                <div class="ch4-bento-row">
+                  <dt>保險絲規格</dt>
+                  <dd>10A（備用 10A）</dd>
+                </div>
+                <div class="ch4-bento-row">
+                  <dt>材質</dt>
+                  <dd>PC 塑膠、純銅</dd>
+                </div>
+                <div class="ch4-bento-row">
+                  <dt>產品重量</dt>
+                  <dd>135g ± 10%</dd>
+                </div>
+                <div class="ch4-bento-row">
+                  <dt>產品尺寸</dt>
+                  <dd>W56 × H55 × D63mm</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <!-- 下半部：雜誌編排標頭＋三格緊鄰大圓角黑塊＋滿寬品牌橘行動條 -->
+          <div class="ch4-spec-strip">
+            <div class="ch4-strip-head">
+              <h3 class="ch4-strip-headline">
+                <span class="ch4-strip-line">
+                  <span>正面泛用插孔</span>
+                  <span class="ch4-strip-arrow" aria-hidden="true"></span>
+                  <span>雙 Type-C</span>
+                </span>
+                <span class="ch4-strip-line">
+                  <span class="ch4-strip-pair"><span>USB-A</span><span>快充</span></span>
+                  <span class="ch4-strip-arrow" aria-hidden="true"></span>
+                  <span>同步供電</span>
+                </span>
+              </h3>
+              <div class="ch4-strip-note">
+                <p class="ch4-strip-desc">最高支援 Max 10A / 2500W 交流負載，結合側邊 20W GaN 雙 USB-C 與 USB-A，筆電手機同時補電。</p>
+              </div>
+            </div>
+
+            <div class="ch4-strip-metrics">
+              <div class="ch4-strip-metric">
+                <strong>20W</strong>
+                <span>GaN 快充</span>
+              </div>
+              <div class="ch4-strip-metric">
+                <strong>2500W</strong>
+                <span>最大負載</span>
+              </div>
+              <div class="ch4-strip-metric">
+                <strong>150+</strong>
+                <span>適用地區</span>
+              </div>
+            </div>
+
+            <a href="./guide.html?view=gallery&spec=all&page=1" class="ch4-strip-cta">
+              <span aria-hidden="true">↖</span>
+              <span>前往插頭圖鑑查看 15 種各國規格</span>
+              <span aria-hidden="true">↗</span>
+            </a>
           </div>
         </section>
 
@@ -1519,26 +1641,6 @@
       </g>
     </svg>
   </button>
-  <!-- ==================== 章節 4 四視圖詳細介紹彈窗（點擊 2×2 任一格展開） ==================== -->
-  <div class="ch4-view-modal" id="ch4-view-modal" role="dialog" aria-modal="true" aria-labelledby="ch4-modal-title" aria-hidden="true">
-    <div class="ch4-view-modal-backdrop" id="ch4-modal-backdrop"></div>
-    <div class="ch4-view-modal-card">
-      <button type="button" class="ch4-modal-close" id="ch4-modal-close" aria-label="關閉詳細介紹">✕</button>
-      <div class="ch4-modal-grid">
-        <div class="ch4-modal-visual-pane" id="ch4-modal-visual" aria-hidden="true"></div>
-        <div class="ch4-modal-info-pane">
-          <span class="ch4-modal-kicker" id="ch4-modal-kicker">VIEW 01 / 04</span>
-          <h3 class="ch4-modal-title" id="ch4-modal-title">正視圖 Front</h3>
-          <p class="ch4-modal-lead" id="ch4-modal-lead"></p>
-          <ul class="ch4-modal-points" id="ch4-modal-points"></ul>
-          <div class="ch4-modal-nav">
-            <button type="button" class="ch4-modal-nav-btn" id="ch4-modal-prev">← 上一視圖</button>
-            <button type="button" class="ch4-modal-nav-btn" id="ch4-modal-next">下一視圖 →</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- GSAP、ScrollTrigger 與 Three.js（章節 4 真 3D 模組使用） -->
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
@@ -1546,5 +1648,6 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
   <script src="./js/article.js"></script>
   <script src="./js/article4.js"></script>
+  <script src="./js/idle-redirect.js"></script>
 </body>
 </html>

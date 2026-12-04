@@ -1,0 +1,144 @@
+/* =========================================
+1. 404 閒置休眠模式樣式（1728w × 1117h 等比基準）
+   - 純黑背景 #000000、品牌橘文字與插頭 #E5550D
+   - 404 三槽高度 180h (16.11vh)、三者水平間距 90w (5.21vw)
+   - 404 下方 90h (8.06vh) 置放小標與內文
+   ========================================= */
+:root {
+  --bg-black: #000000;
+  --brand-orange: #E5550D;
+  --slot-h: 24.17vh;      /* 原 180h 放大 1.5 倍 → 270 / 1117 */
+  --slot-gap: 7.81vw;     /* 原 90w 同步放大 1.5 倍 → 135 / 1728 */
+  --space-270-h: 24.17vh; /* 原 90h 再加 180h → 270 / 1117 */
+  --font-20: 1.16vw;      /* 20 / 1728 */
+  --font-14: 0.81vw;      /* 14 / 1728 */
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-black);
+  color: var(--brand-orange);
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.sleep-404 {
+  width: 100%;
+  min-height: 100vh;
+  padding: 6vh 5.21vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+}
+
+/* =========================================
+2. 404 老虎機三槽視覺（左 4、中插頭、右 4）
+   ========================================= */
+.slot-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--slot-gap); /* 三者間隔 90w */
+}
+
+.slot-window {
+  height: var(--slot-h); /* 高度 180h */
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+
+.slot-window--digit {
+  min-width: calc(var(--slot-h) * 0.78);
+}
+
+.slot-window--plug {
+  width: var(--slot-h);
+}
+
+.slot-reel {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.slot-cell {
+  height: var(--slot-h);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slot-digit {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700; /* Inter Bold */
+  font-size: calc(var(--slot-h) * 1.24); /* 讓大寫字高視覺精準等於 180h */
+  line-height: 1;
+  color: var(--brand-orange);
+  font-variant-numeric: tabular-nums;
+  display: block;
+}
+
+.slot-plug-img {
+  width: calc(var(--slot-h) * 0.92);
+  height: calc(var(--slot-h) * 0.92);
+  display: block;
+  object-fit: contain;
+  /* 與全站 guide.css 一致之品牌橘 #E5550D 著色濾鏡，同時相容 file:// 與 http:// */
+  filter: invert(41%) sepia(93%) saturate(2258%) hue-rotate(4deg) brightness(95%) contrast(94%);
+}
+
+/* =========================================
+3. 下方 270h (90h + 180h) 小標與內文
+   ========================================= */
+.sleep-copy {
+  margin-top: var(--space-270-h); /* 原 90h 再加 180h = 270h (24.17vh) */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.8vh;
+  max-width: 72vw;
+}
+
+.sleep-subtitle {
+  font-size: var(--font-20); /* 20 級 */
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  color: var(--brand-orange);
+}
+
+.sleep-body {
+  font-size: var(--font-14); /* 14 級 */
+  font-weight: 400;
+  line-height: 1.75;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  color: var(--brand-orange);
+  opacity: 0.92;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot-reel {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PLUG IN - 404 休眠模式</title>
+  <link rel="icon" href="./img/button-logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/404.css">
+</head>
+<body>
+  <main class="sleep-404" id="sleep-404" role="button" tabindex="0" aria-label="404 休眠模式，點擊任意處重新啟動並返回原本頁面">
+    <section class="slot-stage" aria-label="404 插頭老虎機動態視覺">
+      <div class="slot-window slot-window--digit" aria-hidden="true">
+        <div class="slot-reel" id="slot-reel-left">
+          <div class="slot-cell"><span class="slot-digit">4</span></div>
+        </div>
+      </div>
+
+      <div class="slot-window slot-window--plug" aria-hidden="true">
+        <div class="slot-reel" id="slot-reel-center">
+          <div class="slot-cell">
+            <img src="./img/plug-type-C.png" alt="" class="slot-plug-img">
+          </div>
+        </div>
+      </div>
+
+      <div class="slot-window slot-window--digit" aria-hidden="true">
+        <div class="slot-reel" id="slot-reel-right">
+          <div class="slot-cell"><span class="slot-digit">4</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sleep-copy">
+      <h1 class="sleep-subtitle">欸！是不是忘記插電了？</h1>
+      <p class="sleep-body">偵測到長時間沒有互動，頁面已進入休眠模式，重新啟動一下，繼續探索用電安全吧！</p>
+    </section>
+  </main>
+
+  <script src="./js/404.js"></script>
+</body>
+</html>

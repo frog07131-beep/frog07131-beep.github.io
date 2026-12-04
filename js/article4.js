@@ -5,20 +5,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // =========================================
-  // 1. Hero 三顆主題膠囊標籤（切換選取態並平滑導向對應區塊）
+  // 1. Hero 三顆主題膠囊標籤（純視覺呈現，不綁定點擊行為）
   // =========================================
-  const heroPills = Array.from(document.querySelectorAll('#chapter-labels-04 .chapter-pill'));
-  heroPills.forEach((pill) => {
-    pill.addEventListener('click', () => {
-      heroPills.forEach((el) => el.classList.toggle('is-active', el === pill));
-      const selector = pill.dataset.scrollTarget;
-      const targetEl = selector ? document.querySelector(selector) : null;
-      if (targetEl) {
-        const destY = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.12);
-        window.scrollTo({ top: destY, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-      }
-    });
-  });
 
   // =========================================
   // 3. 區塊一：商品行銷圖 4 張輪播
@@ -30,25 +18,78 @@ document.addEventListener('DOMContentLoaded', () => {
   const nextSlideBtn = document.getElementById('ch4-carousel-next');
 
   if (carouselViewport && carouselTrack && carouselDots.length) {
-    const totalSlides = carouselDots.length;
-    let slideIdx = 0;
+    const originalSlides = Array.from(carouselTrack.children);
+    const totalSlides = originalSlides.length;
+
+    // 頭尾各複製一張建立無縫雙向無限輪播：[Clone 4][Real 1][Real 2][Real 3][Real 4][Clone 1]
+    const firstClone = originalSlides[0].cloneNode(true);
+    const lastClone = originalSlides[totalSlides - 1].cloneNode(true);
+    [firstClone, lastClone].forEach((clone) => {
+      clone.setAttribute('aria-hidden', 'true');
+      clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+    });
+    carouselTrack.insertBefore(lastClone, originalSlides[0]);
+    carouselTrack.appendChild(firstClone);
+
+    let trackPos = 1; // 1 ~ totalSlides 對應真實卡片；0 為尾張複製、totalSlides+1 為首張複製
     let autoplayTimer = null;
     let swipeStartX = 0;
     let isSwiping = false;
 
-    function goToSlide(nextIndex) {
-      slideIdx = ((nextIndex % totalSlides) + totalSlides) % totalSlides;
-      carouselTrack.style.transform = `translate3d(-${slideIdx * 100}%, 0, 0)`;
+    function getRealIndex(pos) {
+      return (((pos - 1) % totalSlides) + totalSlides) % totalSlides;
+    }
+
+    function updateDots(realIdx) {
       carouselDots.forEach((dot, idx) => {
-        const active = idx === slideIdx;
+        const active = idx === realIdx;
         dot.classList.toggle('is-active', active);
         dot.setAttribute('aria-selected', String(active));
       });
     }
 
+    function applyTrackPosition(pos, animate) {
+      trackPos = pos;
+      if (!animate || prefersReducedMotion) {
+        carouselTrack.style.transition = 'none';
+        carouselTrack.style.transform = `translate3d(-${trackPos * 100}%, 0, 0)`;
+        carouselTrack.getBoundingClientRect();
+        carouselTrack.style.transition = '';
+      } else {
+        carouselTrack.style.transform = `translate3d(-${trackPos * 100}%, 0, 0)`;
+      }
+      updateDots(getRealIndex(trackPos));
+    }
+
+    function settleLoopBoundary() {
+      if (trackPos === 0) {
+        applyTrackPosition(totalSlides, false);
+      } else if (trackPos === totalSlides + 1) {
+        applyTrackPosition(1, false);
+      }
+    }
+
+    function stepSlide(delta) {
+      // 若連點過快剛好停在頭尾複製格，先瞬移回對應真實格再持續往同方向推進
+      settleLoopBoundary();
+      const nextPos = Math.max(0, Math.min(totalSlides + 1, trackPos + delta));
+      applyTrackPosition(nextPos, true);
+    }
+
+    function jumpToRealSlide(realIdx) {
+      settleLoopBoundary();
+      const clamped = ((realIdx % totalSlides) + totalSlides) % totalSlides;
+      applyTrackPosition(clamped + 1, true);
+    }
+
+    carouselTrack.addEventListener('transitionend', (e) => {
+      if (e.target !== carouselTrack || e.propertyName !== 'transform') return;
+      settleLoopBoundary();
+    });
+
     function startAutoplay() {
       if (prefersReducedMotion || autoplayTimer !== null) return;
-      autoplayTimer = window.setInterval(() => goToSlide(slideIdx + 1), 5200);
+      autoplayTimer = window.setInterval(() => stepSlide(1), 5200);
     }
 
     function stopAutoplay() {
@@ -59,12 +100,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     carouselDots.forEach((dot) => {
       dot.addEventListener('click', () => {
-        goToSlide(parseInt(dot.dataset.slide, 10) || 0);
+        jumpToRealSlide(parseInt(dot.dataset.slide, 10) || 0);
       });
     });
 
-    if (prevSlideBtn) prevSlideBtn.addEventListener('click', () => goToSlide(slideIdx - 1));
-    if (nextSlideBtn) nextSlideBtn.addEventListener('click', () => goToSlide(slideIdx + 1));
+    if (prevSlideBtn) prevSlideBtn.addEventListener('click', () => stepSlide(-1));
+    if (nextSlideBtn) nextSlideBtn.addEventListener('click', () => stepSlide(1));
 
     carouselViewport.addEventListener('mouseenter', stopAutoplay);
     carouselViewport.addEventListener('mouseleave', startAutoplay);
@@ -82,210 +123,93 @@ document.addEventListener('DOMContentLoaded', () => {
       isSwiping = false;
       const deltaX = e.clientX - swipeStartX;
       if (Math.abs(deltaX) > 40) {
-        goToSlide(deltaX < 0 ? slideIdx + 1 : slideIdx - 1);
+        stepSlide(deltaX < 0 ? 1 : -1);
       }
     });
 
-    goToSlide(0);
+    applyTrackPosition(1, false);
     startAutoplay();
   }
 
   // =========================================
-  // 4. 區塊二：Analogue 風格 2×2 四視圖點擊詳細介紹 Modal
+  // 4. 區塊二：側視圖 SVG 內三組推桿（EU / AUS / UK）點擊與水平拖曳互動
   // =========================================
-  const CH4_VIEWS = [
-    {
-      id: 'front',
-      kicker: 'VIEW 01 / 04 · FRONT FACE',
-      title: '正視圖 Front — 多國泛用 AC 插孔面',
-      lead: '正面集合全球常見插頭幾何開孔，透過複合銅片結構讓美、歐、英、澳規插頭都能穩定插入供電。',
-      points: [
-        '<strong>多規複合孔位</strong>：同時支援 Type-A/B 扁腳、Type-C 圓腳、Type-G 英規與 Type-I 八字插頭。',
-        '<strong>高彈性磷青銅夾片</strong>：提升插拔緊密度，減少接觸不良導致的異常升溫。',
-        '<strong>雙極兒童安全保護門</strong>：必須雙腳同時施力才能推開擋片，防止單孔異物誤插。'
-      ]
-    },
-    {
-      id: 'side',
-      kicker: 'VIEW 02 / 04 · SIDE FACE',
-      title: '側視圖 Side — 三組獨立滑動推桿面',
-      lead: '機身右側配置 EU、AUS、UK 三條獨立滑軌與立體圓角黑色推鈕，並清晰絲印國際電壓與最大負載資訊。',
-      points: [
-        '<strong>三軌互斥機械鎖定</strong>：單手向前推到底即自動卡扣固定，插入牆面插座時插腳不會縮回。',
-        '<strong>規格絲印一目了然</strong>：清楚標示 Max.10A / Max.2500W / 100-250V~ 額定範圍。',
-        '<strong>壓按解鎖快速收納</strong>：使用完畢輕推解鎖即可將金屬插腳平整收回機身內。'
-      ]
-    },
-    {
-      id: 'rear',
-      kicker: 'VIEW 03 / 04 · REAR FACE',
-      title: '後視圖 Rear — 可伸縮多國插腳面',
-      lead: '背面整合英規三腳、美澳扁腳與歐規雙圓腳三組金屬插腳模組，平時完全平整隱藏於機身內不刮傷行李。',
-      points: [
-        '<strong>UK 半絕緣護套插腳</strong>：底腳前段具黑色絕緣包覆與導角金屬尖端，避免插拔時誤觸導電面。',
-        '<strong>AUS / US 扁平雙腳</strong>：輕巧俐落，涵蓋澳洲、紐西蘭、美加、日本與臺灣等地區。',
-        '<strong>EU 頂緣雙圓柱腳</strong>：對應歐洲大陸多數國家與韓國凹槽插座標準。'
-      ]
-    },
-    {
-      id: 'ports',
-      kicker: 'VIEW 04 / 04 · 20W GaN PORTS',
-      title: '介面視圖 Ports — 20W GaN 快充與副插座',
-      lead: '集結雙 Type-C 與 USB-A 氮化鎵直流快充埠、工作指示燈，以及側面 USA/JP 雙孔副插座。',
-      points: [
-        '<strong>雙 USB-C ＋ USB-A（橘色內舌）</strong>：20W GaN 氮化鎵快充，手機、相機與平板同步補電。',
-        '<strong>側邊 USA/JP 雙扁副插座</strong>：額外提供美／日／臺兩孔 AC 輸出，擴充同時供電彈性。',
-        '<strong>10A 過載保險絲守護</strong>：總電流超標自動熔斷切電，提升跨國旅行用電安全性。'
-      ]
-    }
-  ];
+  const sideSvg = document.getElementById('ch4-side-svg');
+  const sideRailGroups = sideSvg ? Array.from(sideSvg.querySelectorAll('.ch4-side-rail-group')) : [];
+  if (sideSvg && sideRailGroups.length) {
+    const SLIDE_MIN = -72; // 推至左側啟用態
+    const SLIDE_MAX = 0;   // 收回右側待命態
+    const railOffset = { eu: 0, aus: 0, uk: SLIDE_MIN };
 
-  const viewTiles = Array.from(document.querySelectorAll('.ch4-view-tile'));
-  const viewModal = document.getElementById('ch4-view-modal');
-  const modalBackdrop = document.getElementById('ch4-modal-backdrop');
-  const modalCloseBtn = document.getElementById('ch4-modal-close');
-  const modalVisual = document.getElementById('ch4-modal-visual');
-  const modalKicker = document.getElementById('ch4-modal-kicker');
-  const modalTitle = document.getElementById('ch4-modal-title');
-  const modalLead = document.getElementById('ch4-modal-lead');
-  const modalPoints = document.getElementById('ch4-modal-points');
-  const modalPrevBtn = document.getElementById('ch4-modal-prev');
-  const modalNextBtn = document.getElementById('ch4-modal-next');
-
-  if (viewTiles.length && viewModal) {
-    let currentViewIdx = 0;
-
-    function renderViewModal(idx) {
-      currentViewIdx = ((idx % CH4_VIEWS.length) + CH4_VIEWS.length) % CH4_VIEWS.length;
-      const viewData = CH4_VIEWS[currentViewIdx];
-      const sourceTile = viewTiles.find((el) => el.dataset.ch4View === viewData.id);
-      const sourceSvg = sourceTile ? sourceTile.querySelector('.ch4-view-svg') : null;
-
-      if (modalVisual && sourceSvg) {
-        modalVisual.innerHTML = sourceSvg.outerHTML;
-      }
-      if (modalKicker) modalKicker.textContent = viewData.kicker;
-      if (modalTitle) modalTitle.textContent = viewData.title;
-      if (modalLead) modalLead.textContent = viewData.lead;
-      if (modalPoints) {
-        modalPoints.innerHTML = viewData.points.map((html) => `<li><span>${html}</span></li>`).join('');
-      }
-    }
-
-    function setViewModalOpen(open) {
-      viewModal.classList.toggle('is-open', open);
-      viewModal.setAttribute('aria-hidden', String(!open));
-      document.body.style.overflow = open ? 'hidden' : '';
-    }
-
-    let suppressViewModalUntil = 0;
-
-    viewTiles.forEach((tile) => {
-      tile.addEventListener('click', (e) => {
-        if (Date.now() < suppressViewModalUntil || e.target.closest('.ch4-side-rail-group')) return;
-        const foundIdx = CH4_VIEWS.findIndex((item) => item.id === tile.dataset.ch4View);
-        renderViewModal(foundIdx >= 0 ? foundIdx : 0);
-        setViewModalOpen(true);
-      });
-    });
-
-    // 側視圖 SVG 內三組推桿（EU / AUS / UK）支援點擊切換與水平拖曳互動（互斥鎖定）
-    const sideSvg = document.getElementById('ch4-side-svg');
-    const sideRailGroups = sideSvg ? Array.from(sideSvg.querySelectorAll('.ch4-side-rail-group')) : [];
-    if (sideSvg && sideRailGroups.length) {
-      const SLIDE_MIN = -72; // 推至左側啟用態
-      const SLIDE_MAX = 0;   // 收回右側待命態
-      const railOffset = { eu: 0, aus: 0, uk: SLIDE_MIN };
-
-      function setRailState(activeKey) {
-        sideRailGroups.forEach((group) => {
-          const key = group.dataset.sideRail;
-          const isOn = key === activeKey;
-          railOffset[key] = isOn ? SLIDE_MIN : SLIDE_MAX;
-          group.classList.toggle('is-active', isOn);
-          const knob = group.querySelector('.ch4-side-knob');
-          const txt = group.querySelector('.ch4-side-rail-text');
-          if (knob) {
-            knob.style.transform = `translateX(${railOffset[key]}px)`;
-            knob.setAttribute('fill', isOn ? '#E5550D' : '#111111');
-          }
-          if (txt) txt.setAttribute('fill', isOn ? '#E5550D' : '#555555');
-        });
-      }
-
+    function setRailState(activeKey) {
       sideRailGroups.forEach((group) => {
         const key = group.dataset.sideRail;
+        const isOn = key === activeKey;
+        railOffset[key] = isOn ? SLIDE_MIN : SLIDE_MAX;
+        group.classList.toggle('is-active', isOn);
         const knob = group.querySelector('.ch4-side-knob');
-        let dragging = false;
-        let moved = false;
-        let startClientX = 0;
-        let startOffset = 0;
-
-        group.addEventListener('pointerdown', (e) => {
-          e.stopPropagation();
-          e.preventDefault();
-          dragging = true;
-          moved = false;
-          startClientX = e.clientX;
-          startOffset = railOffset[key] || 0;
-          group.classList.add('is-dragging');
-          if (group.setPointerCapture) {
-            try { group.setPointerCapture(e.pointerId); } catch (_) {}
-          }
-        });
-
-        group.addEventListener('pointermove', (e) => {
-          if (!dragging || !knob) return;
-          e.stopPropagation();
-          const rect = sideSvg.getBoundingClientRect();
-          const scale = 320 / Math.max(1, rect.width);
-          const dx = (e.clientX - startClientX) * scale;
-          if (Math.abs(dx) > 3) moved = true;
-          const nextX = Math.max(SLIDE_MIN, Math.min(SLIDE_MAX, startOffset + dx));
-          railOffset[key] = nextX;
-          knob.style.transform = `translateX(${nextX.toFixed(1)}px)`;
-          knob.setAttribute('fill', nextX < SLIDE_MIN * 0.5 ? '#E5550D' : '#111111');
-        });
-
-        function finishRailDrag(e) {
-          if (!dragging) return;
-          e.stopPropagation();
-          dragging = false;
-          group.classList.remove('is-dragging');
-          suppressViewModalUntil = Date.now() + 260;
-          if (group.releasePointerCapture) {
-            try { group.releasePointerCapture(e.pointerId); } catch (_) {}
-          }
-          if (!moved) {
-            // 純點擊：若已推出則收回，否則推出並互斥收回其他推桿
-            setRailState(group.classList.contains('is-active') ? null : key);
-          } else {
-            // 拖曳放開：過半即推出並互斥收回其他推桿，否則保留既有狀態或彈回收回
-            const prevActiveEl = sideRailGroups.find((g) => g.classList.contains('is-active'));
-            const prevActiveKey = prevActiveEl ? prevActiveEl.dataset.sideRail : null;
-            setRailState(railOffset[key] < SLIDE_MIN * 0.45 ? key : (prevActiveKey === key ? null : prevActiveKey));
-          }
+        const txt = group.querySelector('.ch4-side-rail-text');
+        if (knob) {
+          knob.style.transform = `translateX(${railOffset[key]}px)`;
+          knob.setAttribute('fill', isOn ? '#E5550D' : '#111111');
         }
-
-        group.addEventListener('pointerup', finishRailDrag);
-        group.addEventListener('pointercancel', finishRailDrag);
+        if (txt) txt.setAttribute('fill', isOn ? '#E5550D' : '#555555');
       });
     }
 
-    if (modalCloseBtn) modalCloseBtn.addEventListener('click', () => setViewModalOpen(false));
-    if (modalBackdrop) modalBackdrop.addEventListener('click', () => setViewModalOpen(false));
-    if (modalPrevBtn) modalPrevBtn.addEventListener('click', () => renderViewModal(currentViewIdx - 1));
-    if (modalNextBtn) modalNextBtn.addEventListener('click', () => renderViewModal(currentViewIdx + 1));
+    sideRailGroups.forEach((group) => {
+      const key = group.dataset.sideRail;
+      const knob = group.querySelector('.ch4-side-knob');
+      let dragging = false;
+      let moved = false;
+      let startClientX = 0;
+      let startOffset = 0;
 
-    document.addEventListener('keydown', (e) => {
-      if (!viewModal.classList.contains('is-open')) return;
-      if (e.key === 'Escape') {
-        setViewModalOpen(false);
-      } else if (e.key === 'ArrowLeft') {
-        renderViewModal(currentViewIdx - 1);
-      } else if (e.key === 'ArrowRight') {
-        renderViewModal(currentViewIdx + 1);
+      group.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        dragging = true;
+        moved = false;
+        startClientX = e.clientX;
+        startOffset = railOffset[key] || 0;
+        group.classList.add('is-dragging');
+        if (group.setPointerCapture) {
+          try { group.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+      });
+
+      group.addEventListener('pointermove', (e) => {
+        if (!dragging || !knob) return;
+        e.stopPropagation();
+        const rect = sideSvg.getBoundingClientRect();
+        const scale = 320 / Math.max(1, rect.width);
+        const dx = (e.clientX - startClientX) * scale;
+        if (Math.abs(dx) > 3) moved = true;
+        const nextX = Math.max(SLIDE_MIN, Math.min(SLIDE_MAX, startOffset + dx));
+        railOffset[key] = nextX;
+        knob.style.transform = `translateX(${nextX.toFixed(1)}px)`;
+        knob.setAttribute('fill', nextX < SLIDE_MIN * 0.5 ? '#E5550D' : '#111111');
+      });
+
+      function finishRailDrag(e) {
+        if (!dragging) return;
+        e.stopPropagation();
+        dragging = false;
+        group.classList.remove('is-dragging');
+        if (group.releasePointerCapture) {
+          try { group.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+        if (!moved) {
+          setRailState(group.classList.contains('is-active') ? null : key);
+        } else {
+          const prevActiveEl = sideRailGroups.find((g) => g.classList.contains('is-active'));
+          const prevActiveKey = prevActiveEl ? prevActiveEl.dataset.sideRail : null;
+          setRailState(railOffset[key] < SLIDE_MIN * 0.45 ? key : (prevActiveKey === key ? null : prevActiveKey));
+        }
       }
+
+      group.addEventListener('pointerup', finishRailDrag);
+      group.addEventListener('pointercancel', finishRailDrag);
     });
   }
 
@@ -323,12 +247,12 @@ document.addEventListener('DOMContentLoaded', () => {
       tip: '轉接頭不具變壓功能，僅適用標示 100–240V 寬電壓電器。'
     },
     aus: {
-      badge: 'AUS / US · TYPE-A / I',
-      title: '美規平行與澳規八字扁腳',
-      desc: '推動 AUS 推桿伸出雙扁平金屬插腳，可依當地插座調整為八字斜角（澳／紐／中）或平行（美／加／日／臺），體積最為輕巧俐落。',
-      regions: '澳洲、紐西蘭、中國大陸、美國、加拿大、日本、臺灣',
-      voltage: '100V–120V（美日臺）／ 220V–240V（澳紐中）',
-      tip: '跨區前往 230V 國家前，請先檢查充電器背面是否標示 INPUT 100–240V。'
+      badge: 'AUS · TYPE-I',
+      title: '大陸規格八字扁腳構造',
+      desc: '推動 AUS 推桿即可伸出雙金屬八字斜角扁腳，對應中國大陸、澳洲與紐西蘭等地常見的 Type-I 斜角插座，結構緊湊牢固。',
+      regions: '中國大陸、澳洲、紐西蘭、阿根廷',
+      voltage: '220V–240V / 50Hz（最大負載 10A · 2500W）',
+      tip: '前往 220V–240V 地區前，請先確認電器本體標示 INPUT 100–240V 寬電壓。'
     },
     eu: {
       badge: 'EU · TYPE-C',
@@ -420,6 +344,7 @@ document.addEventListener('DOMContentLoaded', () => {
         canvas: canvas3d,
         antialias: true,
         alpha: true,
+        stencil: true,
         powerPreference: 'high-performance'
       });
     } catch (_) {
@@ -499,26 +424,26 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const matteBlackMat = new THREE.MeshStandardMaterial({
-      color: 0x1b1b1f,
-      roughness: 0.46,
-      metalness: 0.08
+      color: new THREE.Color('#222226').convertSRGBToLinear(),
+      roughness: 0.84,
+      metalness: 0.0
     });
 
     const darkRecessMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#0A0A0C').convertSRGBToLinear(),
-      roughness: 0.9,
+      roughness: 0.92,
       metalness: 0.0
     });
 
     const chromeMat = new THREE.MeshStandardMaterial({
-      color: 0xe6e8ee,
-      roughness: 0.18,
-      metalness: 0.92
+      color: new THREE.Color('#C8CCD2').convertSRGBToLinear(),
+      roughness: 0.58,
+      metalness: 0.32
     });
 
     const orangeTongueMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#D84506').convertSRGBToLinear(),
-      roughness: 0.48,
+      roughness: 0.84,
       metalness: 0.0
     });
 
@@ -527,6 +452,74 @@ document.addEventListener('DOMContentLoaded', () => {
       color: new THREE.Color('#E5550D').convertSRGBToLinear(),
       toneMapped: false
     });
+
+    // 共用 Stencil 實體挖孔材質組（供 +Z 插腳孔、-X 副插座孔與 +Y USB 孔刻畫真實 3D 凹槽深度）
+    const cavityStencilMaskMat = new THREE.MeshBasicMaterial({
+      colorWrite: false,
+      depthWrite: false,
+      side: THREE.FrontSide,
+      stencilWrite: true,
+      stencilRef: 1,
+      stencilFunc: THREE.AlwaysStencilFunc,
+      stencilZPass: THREE.ReplaceStencilOp
+    });
+    const cavityWallMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color('#3B3F47').convertSRGBToLinear(),
+      roughness: 0.56,
+      metalness: 0.32,
+      side: THREE.DoubleSide,
+      stencilWrite: true,
+      stencilRef: 1,
+      stencilFunc: THREE.EqualStencilFunc
+    });
+    const cavityFloorMat = new THREE.MeshBasicMaterial({
+      color: 0x050507,
+      stencilWrite: true,
+      stencilRef: 1,
+      stencilFunc: THREE.EqualStencilFunc
+    });
+
+    function createCircleShape(radius) {
+      const s = new THREE.Shape();
+      s.absarc(0, 0, radius, 0, Math.PI * 2, false);
+      return s;
+    }
+
+    function createCircleHole(radius) {
+      const p = new THREE.Path();
+      p.absarc(0, 0, radius, 0, Math.PI * 2, true);
+      return p;
+    }
+
+    // 建立沿局部 -Z 深入機身的真實 3D 凹槽（外露口位於局部 z=0、法線朝 +Z）
+    function createRecessedSlotGroup(width, height, radius, depth, isCircle) {
+      const group = new THREE.Group();
+      const holeShape = isCircle ? createCircleShape(radius) : createRoundedRectShape(width, height, radius);
+
+      const maskMesh = new THREE.Mesh(new THREE.ShapeGeometry(holeShape, 14), cavityStencilMaskMat);
+      maskMesh.position.z = 0.001;
+      maskMesh.renderOrder = 1;
+      group.add(maskMesh);
+
+      const outerShape = isCircle
+        ? createCircleShape(radius + 0.028)
+        : createRoundedRectShape(width + 0.036, height + 0.036, radius + 0.012);
+      outerShape.holes.push(
+        isCircle ? createCircleHole(radius) : makeRoundedHole(0, 0, width, height, radius)
+      );
+      const wallGeo = new THREE.ExtrudeGeometry(outerShape, { depth, bevelEnabled: false, curveSegments: 12 });
+      const wallMesh = new THREE.Mesh(wallGeo, cavityWallMat);
+      wallMesh.position.z = -depth;
+      wallMesh.renderOrder = 3;
+      group.add(wallMesh);
+
+      const floorMesh = new THREE.Mesh(new THREE.ShapeGeometry(holeShape, 14), cavityFloorMat);
+      floorMesh.position.z = -depth + 0.005;
+      floorMesh.renderOrder = 3;
+      group.add(floorMesh);
+
+      return group;
+    }
 
     // 1) 主體圓角霧白 ABS 機身（12 條邊與 8 角皆具平滑圓弧導角；背面預留 0.28 深度供深層 3D 凹陷插孔面板嵌合）
     const bodyShape = createRoundedRectShape(W - BEVEL * 2, H - BEVEL * 2, 0.24);
@@ -539,8 +532,13 @@ document.addEventListener('DOMContentLoaded', () => {
       curveSegments: 12
     });
     bodyGeo.center();
-    const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+    const bodyShellMat = bodyMat.clone();
+    bodyShellMat.stencilWrite = true;
+    bodyShellMat.stencilRef = 1;
+    bodyShellMat.stencilFunc = THREE.NotEqualStencilFunc;
+    const bodyMesh = new THREE.Mesh(bodyGeo, bodyShellMat);
     bodyMesh.position.z = 0.14;
+    bodyMesh.renderOrder = 2;
     adapterRoot.add(bodyMesh);
 
     // 正面（插腳端）細緻分模線
@@ -554,10 +552,10 @@ document.addEventListener('DOMContentLoaded', () => {
     frontSeam.position.z = D / 2 - 0.004;
     adapterRoot.add(frontSeam);
 
-    // 2) +Z 插腳面貼圖（CE / RoHS 絲印、EU 頂緣凹槽、UK/AUS 孔槽）
+    // 2) +Z 插腳面貼圖（CE / RoHS 絲印與 EU 膠囊淺凹線；7 處插腳孔改由真實 3D Stencil 深凹通道刻畫）
     const plugFaceTex = makeCanvasTexture(1024, 1024, (ctx, w, h) => {
       ctx.clearRect(0, 0, w, h);
-      // 頂緣 EU 雙圓腳膠囊蓋板凹線（還原圖二頂側長圓蓋板）
+      // 頂緣 EU 雙圓腳膠囊蓋板凹線
       drawRoundRect(ctx, 220, 44, 584, 152, 76);
       ctx.fillStyle = '#EAEBEF';
       ctx.fill();
@@ -565,46 +563,26 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.strokeStyle = '#C9CBD1';
       ctx.stroke();
 
-      // EU 雙圓孔
+      // 挖空 EU 雙圓孔貼圖區域，讓下方 3D 深凹圓孔通道完全透出
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
       [345, 679].forEach((cx) => {
         ctx.beginPath();
         ctx.arc(cx, 120, 40, 0, Math.PI * 2);
-        ctx.fillStyle = '#2A2A2E';
         ctx.fill();
-        ctx.lineWidth = 6;
+      });
+      ctx.restore();
+
+      // EU 雙圓孔外緣細銀框
+      [345, 679].forEach((cx) => {
+        ctx.beginPath();
+        ctx.arc(cx, 120, 41, 0, Math.PI * 2);
+        ctx.lineWidth = 5;
         ctx.strokeStyle = '#B8BAC2';
         ctx.stroke();
       });
 
-      // UK 上方直向地線槽
-      drawRoundRect(ctx, 466, 250, 92, 168, 12);
-      ctx.fillStyle = '#1D1D21';
-      ctx.fill();
-
-      // UK 下方左右橫向插槽
-      drawRoundRect(ctx, 182, 540, 178, 92, 12);
-      ctx.fill();
-      drawRoundRect(ctx, 664, 540, 178, 92, 12);
-      ctx.fill();
-
-      // AUS/US 斜向八字插槽
-      ctx.save();
-      ctx.translate(334, 770);
-      ctx.rotate(-0.48);
-      drawRoundRect(ctx, -20, -74, 40, 148, 8);
-      ctx.fillStyle = '#26262B';
-      ctx.fill();
-      ctx.restore();
-
-      ctx.save();
-      ctx.translate(690, 770);
-      ctx.rotate(0.48);
-      drawRoundRect(ctx, -20, -74, 40, 148, 8);
-      ctx.fillStyle = '#26262B';
-      ctx.fill();
-      ctx.restore();
-
-      // CE / RoHS / FC 認證小標（移除下方小字保持面板簡潔）
+      // CE / RoHS / FC 認證小標
       ctx.fillStyle = '#7A7C84';
       ctx.font = '700 42px Inter, sans-serif';
       ctx.textAlign = 'center';
@@ -616,7 +594,29 @@ document.addEventListener('DOMContentLoaded', () => {
       new THREE.MeshBasicMaterial({ map: plugFaceTex, transparent: true })
     );
     plugFacePlane.position.z = D / 2 + 0.004;
+    plugFacePlane.renderOrder = 4;
     adapterRoot.add(plugFacePlane);
+
+    // +Z 插腳面 7 處真實 3D 深凹插孔通道（EU 雙圓孔、UK 三孔、AUS 雙斜槽）
+    [-0.297, 0.297].forEach((xPos) => {
+      const euSlot = createRecessedSlotGroup(0, 0, 0.073, 0.30, true);
+      euSlot.position.set(xPos, 0.727, D / 2);
+      adapterRoot.add(euSlot);
+    });
+    const ukEarthSlot = createRecessedSlotGroup(0.164, 0.312, 0.022, 0.34, false);
+    ukEarthSlot.position.set(0, 0.330, D / 2);
+    adapterRoot.add(ukEarthSlot);
+    [-0.428, 0.428].forEach((xPos) => {
+      const ukPowerSlot = createRecessedSlotGroup(0.316, 0.171, 0.022, 0.34, false);
+      ukPowerSlot.position.set(xPos, -0.137, D / 2);
+      adapterRoot.add(ukPowerSlot);
+    });
+    [-1, 1].forEach((dir) => {
+      const ausSlot = createRecessedSlotGroup(0.072, 0.275, 0.014, 0.34, false);
+      ausSlot.position.set(dir * 0.316, -0.479, D / 2);
+      ausSlot.rotation.z = -dir * 0.463;
+      adapterRoot.add(ausSlot);
+    });
 
     // 3) 實體 3D 三規伸縮插腳群組（座標精準換算自 plugFacePlane 1.82 × 1.90，與孔槽 100% 置中對齊零錯位）
     // 3A. UK Type-G 三腳（上方長黑地腳 + 下方半絕緣金屬雙腳）
@@ -768,7 +768,7 @@ document.addEventListener('DOMContentLoaded', () => {
     brandWordPlane.rotation.y = Math.PI;
     adapterRoot.add(brandWordPlane);
 
-    // 5) +X 側推桿面（EU / AUS / UK 三軌凹槽絲印＋三顆真實立體黑色圓角推鈕）
+    // 5) +X 側推桿面（EU / AUS / UK 標籤絲印＋三條真實 3D Stencil 深凹滑槽＋防滑紋理立體推鈕）
     const sliderFaceTex = makeCanvasTexture(1024, 1024, (ctx, w, h) => {
       ctx.clearRect(0, 0, w, h);
       const rows = [
@@ -783,10 +783,11 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.textAlign = 'left';
         ctx.fillText(row.label, 128, row.y - 34);
 
-        // 細長內凹滑軌槽（左側靠 +Z 插腳端，右側靠 -Z 插孔端）
-        drawRoundRect(ctx, 130, row.y, 764, 34, 17);
-        ctx.fillStyle = '#1E1E22';
-        ctx.fill();
+        // 滑槽周緣細緻微凹陰影框（實際黑色滑槽由下方 3D Stencil 深凹通道構成）
+        drawRoundRect(ctx, 126, row.y - 4, 772, 42, 21);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.12)';
+        ctx.stroke();
 
         // 滑軌下方細微裝飾橫線
         ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
@@ -800,38 +801,108 @@ document.addEventListener('DOMContentLoaded', () => {
     );
     sliderFacePlane.position.x = W / 2 + 0.004;
     sliderFacePlane.rotation.y = Math.PI / 2;
+    sliderFacePlane.renderOrder = 4;
     adapterRoot.add(sliderFacePlane);
 
-    // 三顆真實立體圓角推鈕（啟用時整顆切換為品牌橘，收回時恢復深灰黑）
-    const knobShape = createRoundedRectShape(0.32, 0.24, 0.08);
+    // +X 側推桿面三條真實 3D 深凹滑槽（精準對齊 EU / AUS / UK 高度，深入機身 -X 方向 0.24 深度）
+    const SLIDER_RAIL_Y = { eu: 0.474, aus: 0.057, uk: -0.360 };
+    Object.values(SLIDER_RAIL_Y).forEach((yPos) => {
+      const railSlot = createRecessedSlotGroup(1.73, 0.066, 0.032, 0.24, false);
+      railSlot.rotation.y = Math.PI / 2;
+      railSlot.position.set(W / 2, yPos, 0);
+      adapterRoot.add(railSlot);
+    });
+
+    // 三顆真實立體推鈕（含深入滑槽連桿、階梯底座裙邊與 3 道立體防滑拇指條紋）
+    const knobShape = createRoundedRectShape(0.32, 0.23, 0.075);
     const knobGeo = new THREE.ExtrudeGeometry(knobShape, {
-      depth: 0.14,
+      depth: 0.11,
       bevelEnabled: true,
-      bevelThickness: 0.04,
-      bevelSize: 0.04,
+      bevelThickness: 0.036,
+      bevelSize: 0.036,
       bevelSegments: 4,
       curveSegments: 8
     });
     knobGeo.center();
 
+    const knobSkirtShape = createRoundedRectShape(0.36, 0.27, 0.085);
+    const knobSkirtGeo = new THREE.ExtrudeGeometry(knobSkirtShape, {
+      depth: 0.036,
+      bevelEnabled: true,
+      bevelThickness: 0.012,
+      bevelSize: 0.012,
+      bevelSegments: 2,
+      curveSegments: 8
+    });
+    knobSkirtGeo.center();
+
+    const knobStemGeo = new THREE.BoxGeometry(0.22, 0.052, 0.24);
+    const knobRidgeGeo = new THREE.BoxGeometry(0.024, 0.165, 0.022);
+    const blackRidgeMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color('#383840').convertSRGBToLinear(),
+      roughness: 0.72,
+      metalness: 0.04
+    });
+    const orangeRidgeMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color('#F26D24').convertSRGBToLinear(),
+      roughness: 0.72,
+      metalness: 0.0
+    });
+
+    function setSliderKnobActive(knobGroup, isActive) {
+      const bodyTargetMat = isActive ? orangeTongueMat : matteBlackMat;
+      const ridgeTargetMat = isActive ? orangeRidgeMat : blackRidgeMat;
+      if (knobGroup.userData.bodyMeshes) {
+        knobGroup.userData.bodyMeshes.forEach((m) => { m.material = bodyTargetMat; });
+      }
+      if (knobGroup.userData.ridgeMeshes) {
+        knobGroup.userData.ridgeMeshes.forEach((m) => { m.material = ridgeTargetMat; });
+      }
+    }
+
     function createSliderKnob(yPos) {
       const g = new THREE.Group();
+
+      // 深入 3D 凹槽內的滑動連桿柱（讓推鈕與滑槽實體相連不懸空）
+      const stemMesh = new THREE.Mesh(knobStemGeo, darkRecessMat);
+      stemMesh.position.x = -0.14;
+      g.add(stemMesh);
+
+      // 緊貼機身表面的階梯底座裙邊
+      const skirtMesh = new THREE.Mesh(knobSkirtGeo, matteBlackMat);
+      skirtMesh.rotation.y = Math.PI / 2;
+      skirtMesh.position.x = -0.026;
+      g.add(skirtMesh);
+
+      // 主體圓角立體推鈕帽
       const mesh = new THREE.Mesh(knobGeo, matteBlackMat);
       mesh.rotation.y = Math.PI / 2;
+      mesh.position.x = 0.036;
       g.add(mesh);
+
+      // 推鈕頂面 3 道平行防滑拇指凸紋
+      const ridgeMeshes = [-0.078, 0, 0.078].map((zOff) => {
+        const ridge = new THREE.Mesh(knobRidgeGeo, blackRidgeMat);
+        ridge.position.set(0.128, 0, zOff);
+        g.add(ridge);
+        return ridge;
+      });
+
       g.userData.mesh = mesh;
-      g.position.set(W / 2 + 0.06, yPos, -0.46);
+      g.userData.bodyMeshes = [mesh, skirtMesh];
+      g.userData.ridgeMeshes = ridgeMeshes;
+      g.position.set(W / 2 + 0.045, yPos, -0.46);
       adapterRoot.add(g);
       return g;
     }
 
     const sliderKnobs = {
-      eu: createSliderKnob(0.47),
-      aus: createSliderKnob(0.03),
-      uk: createSliderKnob(-0.41)
+      eu: createSliderKnob(SLIDER_RAIL_Y.eu),
+      aus: createSliderKnob(SLIDER_RAIL_Y.aus),
+      uk: createSliderKnob(SLIDER_RAIL_Y.uk)
     };
 
-    // 6) -X 另一側面：簡潔內凹雙扁孔副插座
+    // 6) -X 另一側面：簡潔內凹雙扁孔副插座（雙扁孔改由真實 3D Stencil 深凹通道刻畫）
     const auxSideTex = makeCanvasTexture(1024, 1024, (ctx, w, h) => {
       ctx.clearRect(0, 0, w, h);
 
@@ -843,12 +914,14 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.strokeStyle = '#C9CBD2';
       ctx.stroke();
 
-      // 雙扁平插槽
+      // 挖空雙扁平插槽區域，讓 3D 深凹內壁完整透出
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
       drawRoundRect(ctx, 620, 326, 138, 34, 6);
-      ctx.fillStyle = '#1C1C20';
       ctx.fill();
       drawRoundRect(ctx, 620, 520, 138, 34, 6);
       ctx.fill();
+      ctx.restore();
     });
 
     const auxSidePlane = new THREE.Mesh(
@@ -857,7 +930,16 @@ document.addEventListener('DOMContentLoaded', () => {
     );
     auxSidePlane.position.x = -W / 2 - 0.004;
     auxSidePlane.rotation.y = -Math.PI / 2;
+    auxSidePlane.renderOrder = 4;
     adapterRoot.add(auxSidePlane);
+
+    // -X 副插座雙扁孔真實 3D 深凹通道（深入機身 +X 方向 0.30 深度）
+    [0.320, -0.047].forEach((yPos) => {
+      const auxSlot = createRecessedSlotGroup(0.313, 0.064, 0.012, 0.30, false);
+      auxSlot.rotation.y = -Math.PI / 2;
+      auxSlot.position.set(-W / 2, yPos, 0.401);
+      adapterRoot.add(auxSlot);
+    });
 
     // 7) +Y 頂部快充面：雙 USB-C + USB-A（品牌橘內舌）＋ 20W GaN 絲印
     const usbFaceTex = makeCanvasTexture(1024, 1024, (ctx, w, h) => {
@@ -890,30 +972,84 @@ document.addEventListener('DOMContentLoaded', () => {
     );
     usbFacePlane.position.y = H / 2 + 0.004;
     usbFacePlane.rotation.x = -Math.PI / 2;
+    usbFacePlane.renderOrder = 4;
     adapterRoot.add(usbFacePlane);
 
-    // 實體 3D USB-C2、USB-C1 與 USB-A1 內凹孔＋橘色內舌（凸顯立體層次）
-    [-0.46, 0].forEach((xPos) => {
-      const cBezel = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.03, 0.34), darkRecessMat);
-      cBezel.position.set(xPos, H / 2 + 0.003, -0.08);
-      adapterRoot.add(cBezel);
-
-      const cTongue = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.035, 0.22), usbOrangeMat);
-      cTongue.position.set(xPos, H / 2 + 0.004, -0.08);
-      adapterRoot.add(cTongue);
+    // 實體深凹 3D USB-C2、USB-C1 與 USB-A1 內腔＋金屬內壁＋內縮立體橘舌（沿用共用 Stencil 真挖孔材質）
+    const usbWallMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color('#3F434C').convertSRGBToLinear(),
+      roughness: 0.48,
+      metalness: 0.42,
+      side: THREE.DoubleSide,
+      stencilWrite: true,
+      stencilRef: 1,
+      stencilFunc: THREE.EqualStencilFunc
+    });
+    const usbTongueTopMat = usbOrangeMat.clone();
+    usbTongueTopMat.stencilWrite = true;
+    usbTongueTopMat.stencilRef = 1;
+    usbTongueTopMat.stencilFunc = THREE.EqualStencilFunc;
+    const usbTongueSideMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color('#B53E06').convertSRGBToLinear(),
+      toneMapped: false,
+      stencilWrite: true,
+      stencilRef: 1,
+      stencilFunc: THREE.EqualStencilFunc
+    });
+    const usbTongueMats = [usbTongueSideMat, usbTongueSideMat, usbTongueTopMat, usbTongueSideMat, usbTongueSideMat, usbTongueSideMat];
+    const usbCRimMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color('#4A4E58').convertSRGBToLinear(),
+      roughness: 0.5,
+      metalness: 0.45
     });
 
-    const aBezel = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.03, 0.46), darkRecessMat);
-    aBezel.position.set(0.46, H / 2 + 0.003, -0.08);
-    adapterRoot.add(aBezel);
+    function buildRecessedUsbPort(cfg) {
+      // 1. 頂面挖孔 Stencil 遮罩（僅正面可見，底部視角自動背面剔除）
+      const holeShape = createRoundedRectShape(cfg.width, cfg.length, cfg.radius);
+      const maskMesh = new THREE.Mesh(new THREE.ShapeGeometry(holeShape, 12), cavityStencilMaskMat);
+      maskMesh.rotation.x = -Math.PI / 2;
+      maskMesh.position.set(cfg.x, H / 2 + 0.001, cfg.z);
+      maskMesh.renderOrder = 1;
+      adapterRoot.add(maskMesh);
 
-    const aMetalRim = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.018, 0.49), chromeMat);
-    aMetalRim.position.set(0.46, H / 2 + 0.001, -0.08);
-    adapterRoot.add(aMetalRim);
+      // 2. 深入機身內部的 3D 金屬內腔側壁（旋轉 -90° 朝 -Y 延伸）
+      const sleeveOuter = createRoundedRectShape(cfg.width + 0.036, cfg.length + 0.036, cfg.radius + 0.012);
+      sleeveOuter.holes.push(makeRoundedHole(0, 0, cfg.width, cfg.length, cfg.radius));
+      const sleeveGeo = new THREE.ExtrudeGeometry(sleeveOuter, { depth: cfg.depth, bevelEnabled: false, curveSegments: 10 });
+      const sleeveMesh = new THREE.Mesh(sleeveGeo, usbWallMat);
+      sleeveMesh.rotation.x = Math.PI / 2;
+      sleeveMesh.position.set(cfg.x, H / 2, cfg.z);
+      sleeveMesh.renderOrder = 3;
+      adapterRoot.add(sleeveMesh);
 
-    const aTongue = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.036, 0.36), usbOrangeMat);
-    aTongue.position.set(0.51, H / 2 + 0.004, -0.08);
-    adapterRoot.add(aTongue);
+      // 3. 凹槽最底端純黑深腔底板
+      const floorMesh = new THREE.Mesh(new THREE.ShapeGeometry(holeShape, 12), cavityFloorMat);
+      floorMesh.rotation.x = -Math.PI / 2;
+      floorMesh.position.set(cfg.x, H / 2 - cfg.depth + 0.005, cfg.z);
+      floorMesh.renderOrder = 3;
+      adapterRoot.add(floorMesh);
+
+      // 4. 內縮於深腔中的 3D 品牌橘舌片（頂面純橘、四側微暗橘呈現立體深度）
+      const tongueH = cfg.depth - 0.055;
+      const tongueMesh = new THREE.Mesh(new THREE.BoxGeometry(cfg.tongueW, tongueH, cfg.tongueL), usbTongueMats);
+      tongueMesh.position.set(cfg.tongueX, H / 2 - cfg.depth + 0.005 + tongueH / 2, cfg.z);
+      tongueMesh.renderOrder = 3;
+      adapterRoot.add(tongueMesh);
+
+      // 5. 孔口外緣細緻金屬導角框
+      const rimOuter = createRoundedRectShape(cfg.width + cfg.rimPad, cfg.length + cfg.rimPad, cfg.radius + 0.01);
+      rimOuter.holes.push(makeRoundedHole(0, 0, cfg.width, cfg.length, cfg.radius));
+      const rimGeo = new THREE.ExtrudeGeometry(rimOuter, { depth: 0.012, bevelEnabled: false, curveSegments: 10 });
+      const rimMesh = new THREE.Mesh(rimGeo, cfg.rimMat);
+      rimMesh.rotation.x = Math.PI / 2;
+      rimMesh.position.set(cfg.x, H / 2 + 0.005, cfg.z);
+      rimMesh.renderOrder = 4;
+      adapterRoot.add(rimMesh);
+    }
+
+    buildRecessedUsbPort({ x: -0.46, z: -0.08, width: 0.115, length: 0.34, radius: 0.052, depth: 0.26, tongueX: -0.46, tongueW: 0.028, tongueL: 0.23, rimPad: 0.024, rimMat: usbCRimMat });
+    buildRecessedUsbPort({ x: 0, z: -0.08, width: 0.115, length: 0.34, radius: 0.052, depth: 0.26, tongueX: 0, tongueW: 0.028, tongueL: 0.23, rimPad: 0.024, rimMat: usbCRimMat });
+    buildRecessedUsbPort({ x: 0.46, z: -0.08, width: 0.24, length: 0.46, radius: 0.024, depth: 0.30, tongueX: 0.515, tongueW: 0.072, tongueL: 0.37, rimPad: 0.032, rimMat: chromeMat });
 
     // 8) -Y 底面：10A 保險絲槽與提醒絲印
     const bottomFaceTex = makeCanvasTexture(1024, 1024, (ctx, w, h) => {
@@ -1101,6 +1237,63 @@ document.addEventListener('DOMContentLoaded', () => {
 
     updateSpecInfoCard('uk');
 
+    // 以目前建立完成的真 3D 模型切一張與商品參考圖同角度的透明去背圖，放入輪播第 1 張右側
+    const heroProductImg = document.getElementById('ch4-slide-product-img');
+    if (heroProductImg) {
+      try {
+        const snapSize = 760;
+        renderer.setPixelRatio(1);
+        renderer.setSize(snapSize, snapSize, false);
+        camera.aspect = 1;
+        // 擺放為立體俯視三面角：清楚露出上方 20W GaN + USB 介面、左側 UK 三腳完整不裁切、右側三組推桿與橘色 UK 鈕
+        camera.position.set(0, 0, 7.85);
+        camera.updateProjectionMatrix();
+
+        shadowPlane.visible = false;
+        ukGroup.position.z = D / 2 - 0.02;
+        ukGroup.visible = true;
+        ausGroup.visible = false;
+        euGroup.visible = false;
+        sliderKnobs.eu.position.z = -0.46;
+        setSliderKnobActive(sliderKnobs.eu, false);
+        sliderKnobs.aus.position.z = -0.46;
+        setSliderKnobActive(sliderKnobs.aus, false);
+        sliderKnobs.uk.position.z = 0.48;
+        setSliderKnobActive(sliderKnobs.uk, true);
+
+        adapterRoot.position.set(0.18, 0.12, 0);
+        adapterRoot.rotation.order = 'XYZ';
+        adapterRoot.rotation.set(
+          THREE.MathUtils.degToRad(29),
+          THREE.MathUtils.degToRad(-42),
+          THREE.MathUtils.degToRad(-5)
+        );
+        renderer.render(scene, camera);
+
+        const dataUrl = canvas3d.toDataURL('image/png');
+        if (dataUrl && dataUrl.startsWith('data:image/png')) {
+          // 同步更新真實第 1 張與無縫循環複製格的 3D 去背商品圖
+          document.querySelectorAll('.ch4-slide-product-img').forEach((imgEl) => {
+            imgEl.src = dataUrl;
+            imgEl.classList.add('is-3d-snapshot');
+            if (imgEl.parentElement) {
+              imgEl.parentElement.classList.add('has-3d-snapshot');
+            }
+          });
+        }
+      } catch (_) {
+        // 保留原始圖片作為備援
+      } finally {
+        shadowPlane.visible = true;
+        adapterRoot.position.set(0, 0, 0);
+        adapterRoot.rotation.order = 'XYZ';
+        adapterRoot.rotation.set(0, 0, 0);
+        camera.position.set(0, 0.18, 6.9);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        resizeRenderer();
+      }
+    }
+
     // 主渲染迴圈（搭配 IntersectionObserver：僅於滑近或停留在章節 4 3D 舞台時啟動 WebGL 渲染，避免在章節 1–3 耗費 GPU）
     let clockT = 0;
     let isStageNearView = true;
@@ -1174,9 +1367,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const knob = sliderKnobs[key];
         const p = extProgress[key];
         knob.position.z = -0.46 + p * 0.94;
-        if (knob.userData.mesh) {
-          knob.userData.mesh.material = p > 0.35 ? orangeTongueMat : matteBlackMat;
-        }
+        setSliderKnobActive(knob, p > 0.35);
       });
 
       // 機身微幅懸浮感（如 Stripe Press 實物漂浮呼吸感）
@@ -1214,9 +1405,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const APPLE_FEATURES = [
     {
-      tag: 'FEATURE 01 / 06 · SLIDE LOCK',
+      tag: 'SLIDE LOCK',
       title: '三軌互斥滑動插腳機構',
-      specs: ['EU / AUS / UK 三軌獨立', '推到底自動防回縮鎖定', '單手操作快速收納'],
+      specs: ['EU / AUS / UK 三軌獨立', '單手操作快速收納'],
       svg: `<svg viewBox="0 0 420 150" fill="none">
         <rect x="26" y="18" width="368" height="114" rx="16" fill="#141416" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
         <text x="56" y="52" fill="#E5550D" font-size="12" font-weight="700" letter-spacing="2">EU</text>
@@ -1231,36 +1422,55 @@ document.addEventListener('DOMContentLoaded', () => {
       </svg>`
     },
     {
-      tag: 'FEATURE 02 / 06 · UNIVERSAL SOCKET',
-      title: '正面泛用插孔 × 側邊 USA/JP 副插座',
-      specs: ['支援 150+ 國家插頭', '高彈性磷青銅夾片', '側邊雙孔擴充供電'],
+      tag: 'UNIVERSAL SOCKET',
+      title: '正面泛用插孔 × 背面多國插腳',
+      specs: ['支援 150+ 國家插頭', '側邊雙孔擴充供電'],
       svg: `<svg viewBox="0 0 420 150" fill="none">
-        <rect x="124" y="14" width="172" height="122" rx="22" fill="#18181B" stroke="#E5550D" stroke-width="2"/>
-        <rect x="200" y="28" width="20" height="28" rx="4" fill="#E5550D"/>
-        <path d="M152 72H186V90H170V110H152V72Z" fill="#2A2A2E" stroke="#FFFFFF" stroke-width="1.6"/>
-        <path d="M268 72H234V90H250V110H268V72Z" fill="#2A2A2E" stroke="#FFFFFF" stroke-width="1.6"/>
-        <circle cx="171" cy="88" r="9" fill="#0B0B0D" stroke="#E5550D" stroke-width="1.8"/>
-        <circle cx="249" cy="88" r="9" fill="#0B0B0D" stroke="#E5550D" stroke-width="1.8"/>
-        <line x1="46" y1="75" x2="112" y2="75" stroke="rgba(229,85,13,0.65)" stroke-dasharray="4 4" stroke-width="1.6"/>
-        <line x1="308" y1="75" x2="374" y2="75" stroke="rgba(229,85,13,0.65)" stroke-dasharray="4 4" stroke-width="1.6"/>
+        <!-- 左：正面泛用插孔（與圖二一致） -->
+        <g transform="translate(4.4 -5.56) scale(0.76)">
+          <rect x="78" y="20" width="164" height="172" rx="28" fill="#000000" stroke="#E5550D" stroke-width="2.4"/>
+          <rect x="150" y="44" width="20" height="24" rx="4" fill="#BEBBBA" stroke="#E5550D" stroke-width="1.8"/>
+          <circle cx="160" cy="70" r="8" fill="#BEBBBA"/>
+          <rect x="155" y="76" width="10" height="26" rx="4" fill="#BEBBBA"/>
+          <path d="M126 78H136V96H118C118 88 121 82 126 78Z" fill="#BEBBBA" stroke="#BEBBBA" stroke-width="1.4"/>
+          <path d="M194 78H184V96H202C202 88 199 82 194 78Z" fill="#BEBBBA" stroke="#BEBBBA" stroke-width="1.4"/>
+          <path d="M112 110H142V126H122L112 118V110Z" fill="#BEBBBA" stroke="#E5550D" stroke-width="1.7"/>
+          <path d="M208 110H178V126H198L208 118V110Z" fill="#BEBBBA" stroke="#E5550D" stroke-width="1.7"/>
+          <rect x="152" y="114" width="16" height="18" rx="4" fill="#BEBBBA" stroke="#BEBBBA" stroke-width="1.4"/>
+          <text x="160" y="160" text-anchor="middle" fill="#BEBBBA" font-size="13" font-weight="700" letter-spacing="3">PLUG-IN</text>
+        </g>
+
+        <!-- 右：背面多國伸縮插腳（與圖三一致） -->
+        <g transform="translate(172.4 -7.08) scale(0.76)">
+          <rect x="78" y="24" width="164" height="168" rx="26" fill="#FFFFFF" stroke="#111111" stroke-width="2.4"/>
+          <rect x="114" y="34" width="92" height="22" rx="11" fill="#BEBBBA" stroke="#BEBBBA" stroke-width="1.4"/>
+          <circle cx="136" cy="45" r="6" fill="#BEBBBA" stroke="#E5550D" stroke-width="1.8"/>
+          <circle cx="184" cy="45" r="6" fill="#BEBBBA" stroke="#E5550D" stroke-width="1.8"/>
+          <rect x="148" y="66" width="24" height="34" rx="4" fill="#1A1A1C"/>
+          <rect x="106" y="114" width="36" height="16" rx="3" fill="#1A1A1C"/>
+          <rect x="106" y="114" width="17" height="16" rx="2" fill="#BEBBBA"/>
+          <rect x="178" y="114" width="36" height="16" rx="3" fill="#1A1A1C"/>
+          <rect x="197" y="114" width="17" height="16" rx="2" fill="#BEBBBA"/>
+          <line x1="130" y1="146" x2="142" y2="164" stroke="#BEBBBA" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="190" y1="146" x2="178" y2="164" stroke="#BEBBBA" stroke-width="4.5" stroke-linecap="round"/>
+        </g>
       </svg>`
     },
     {
-      tag: 'FEATURE 03 / 06 · 10A FUSE GUARD',
+      tag: '10A FUSE GUARD',
       title: '10A 過載熔斷保險絲保護',
-      specs: ['額定 10A / 2500W', '過載自動熔斷切電', '內附備用保險絲管'],
+      specs: ['額定 10A / 2500W', '過載自動熔斷切電'],
       svg: `<svg viewBox="0 0 420 150" fill="none">
         <rect x="44" y="42" width="332" height="66" rx="33" fill="#18181B" stroke="rgba(255,255,255,0.22)" stroke-width="1.8"/>
         <rect x="44" y="42" width="66" height="66" rx="16" fill="#D9D9D9"/>
         <rect x="310" y="42" width="66" height="66" rx="16" fill="#D9D9D9"/>
-        <path d="M110 75H158L174 56L194 94L214 56L234 94L250 75H310" stroke="#E5550D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        <text x="210" y="132" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="11" letter-spacing="2">OVERLOAD AUTO-CUTOFF · 10A</text>
+        <path d="M100 75H158L174 56L194 94L214 56L234 94L250 75H320" stroke="#E5550D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`
     },
     {
-      tag: 'FEATURE 04 / 06 · 20W GaN FAST CHARGE',
+      tag: '20W GaN FAST CHARGE',
       title: '雙 USB-C × USB-A 20W 氮化鎵快充',
-      specs: ['雙 Type-C + USB-A 三埠', '20W GaN 體積更小低發熱', '手機平板相機同時補電'],
+      specs: ['雙 Type-C + USB-A 三埠', '手機平板相機同時補電'],
       svg: `<svg viewBox="0 0 420 150" fill="none">
         <rect x="78" y="28" width="28" height="66" rx="14" fill="#121214" stroke="#E5550D" stroke-width="2.4"/>
         <rect x="89" y="42" width="6" height="38" rx="3" fill="#E5550D"/>
@@ -1274,27 +1484,61 @@ document.addEventListener('DOMContentLoaded', () => {
       </svg>`
     },
     {
-      tag: 'FEATURE 05 / 06 · SAFETY SHUTTER',
-      title: '雙極同步兒童安全保護門',
-      specs: ['防單孔異物誤插', '75N 雙極平衡開啟', '阻燃防火外殼材質'],
+      tag: 'MULTI-PROTECTION',
+      title: '五重主動安全防護，用電層層把關',
+      specs: ['過電壓 / 過電流保護', '過載 / 過熱斷電', '異常短路防護'],
       svg: `<svg viewBox="0 0 420 150" fill="none">
-        <path d="M210 18L286 46V82C286 114 252 132 210 142C168 132 134 114 134 82V46L210 18Z" fill="#18181B" stroke="#E5550D" stroke-width="2.4"/>
-        <rect x="176" y="64" width="24" height="32" rx="5" fill="#E5550D"/>
-        <rect x="220" y="64" width="24" height="32" rx="5" fill="#FFFFFF"/>
-        <path d="M168 50H252" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-dasharray="5 4"/>
+        <!-- 四向電路防護連線 -->
+        <path d="M140 44H168L180 62" stroke="#E5550D" stroke-width="1.6" stroke-dasharray="4 4"/>
+        <path d="M140 106H168L180 88" stroke="#E5550D" stroke-width="1.6" stroke-dasharray="4 4"/>
+        <path d="M280 44H252L240 62" stroke="#E5550D" stroke-width="1.6" stroke-dasharray="4 4"/>
+        <path d="M280 106H252L240 88" stroke="#E5550D" stroke-width="1.6" stroke-dasharray="4 4"/>
+
+        <!-- 中央核心：多重安全防護盾牌 -->
+        <path d="M210 24L250 40V76C250 102 232 119 210 128C188 119 170 102 170 76V40L210 24Z" fill="#161619" stroke="#E5550D" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M214 54L198 78H210L206 98L222 74H210L214 54Z" fill="#E5550D"/>
+
+        <!-- 左上：過電壓 / 過電流保護 -->
+        <rect x="18" y="20" width="122" height="46" rx="12" fill="#18181C" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+        <circle cx="40" cy="43" r="11" fill="rgba(229,85,13,0.18)" stroke="#E5550D" stroke-width="1.4"/>
+        <path d="M41.5 36.5L36 44H40L38.5 49.5L44 42H40L41.5 36.5Z" fill="#E5550D"/>
+        <text x="58" y="39" fill="#FFFFFF" font-size="10.5" font-weight="700" letter-spacing="1.2">過電壓保護</text>
+        <text x="58" y="54" fill="#FFFFFF" font-size="10.5" font-weight="700" letter-spacing="1.2">過電流保護</text>
+
+        <!-- 左下：過載保護 -->
+        <rect x="18" y="84" width="122" height="46" rx="12" fill="#18181C" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+        <circle cx="40" cy="107" r="11" fill="rgba(229,85,13,0.18)" stroke="#E5550D" stroke-width="1.4"/>
+        <path d="M34 110C34 106.7 36.7 104 40 104C43.3 104 46 106.7 46 110" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="40" y1="110" x2="44" y2="105" stroke="#E5550D" stroke-width="1.8" stroke-linecap="round"/>
+        <text x="59" y="111" fill="#FFFFFF" font-size="12" font-weight="700" letter-spacing="1.5">過載保護</text>
+
+        <!-- 右上：過熱保護 -->
+        <rect x="280" y="20" width="122" height="46" rx="12" fill="#18181C" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+        <circle cx="302" cy="43" r="11" fill="rgba(229,85,13,0.18)" stroke="#E5550D" stroke-width="1.4"/>
+        <rect x="300" y="36" width="4" height="10" rx="2" fill="#FFFFFF"/>
+        <circle cx="302" cy="47.5" r="3.2" fill="#E5550D"/>
+        <text x="321" y="47" fill="#FFFFFF" font-size="12" font-weight="700" letter-spacing="1.5">過熱保護</text>
+
+        <!-- 右下：短路保護 -->
+        <rect x="280" y="84" width="122" height="46" rx="12" fill="#18181C" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+        <circle cx="302" cy="107" r="11" fill="rgba(229,85,13,0.18)" stroke="#E5550D" stroke-width="1.4"/>
+        <line x1="296" y1="107" x2="299.5" y2="107" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="304.5" y1="107" x2="308" y2="107" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="300" y1="102" x2="304" y2="112" stroke="#E5550D" stroke-width="1.8" stroke-linecap="round"/>
+        <text x="321" y="111" fill="#FFFFFF" font-size="12" font-weight="700" letter-spacing="1.5">短路保護</text>
       </svg>`
     },
     {
-      tag: 'FEATURE 06 / 06 · NO VOLTAGE CONVERSION',
+      tag: 'NO VOLTAGE CONVERSION',
       title: '重要提醒：僅轉接形狀，不具變壓功能',
-      specs: ['適用 100–240V 寬電壓電器', '110V 吹風機請勿直插 220V', '高功率家電需另配變壓器'],
+      specs: ['適用 100–240V 寬電壓電器', '高功率家電需另配變壓器'],
       svg: `<svg viewBox="0 0 420 150" fill="none">
         <rect x="34" y="24" width="132" height="102" rx="14" fill="#1A1A1D" stroke="rgba(255,255,255,0.28)" stroke-width="1.6"/>
         <text x="100" y="68" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="700">110V</text>
         <text x="100" y="96" text-anchor="middle" fill="rgba(255,255,255,0.65)" font-size="11" letter-spacing="1.5">單電壓家電</text>
-        <path d="M182 75H238" stroke="#E5550D" stroke-width="3" stroke-linecap="round"/>
-        <line x1="198" y1="58" x2="222" y2="92" stroke="#E5550D" stroke-width="3.6" stroke-linecap="round"/>
-        <line x1="222" y1="58" x2="198" y2="92" stroke="#E5550D" stroke-width="3.6" stroke-linecap="round"/>
+        <line x1="186" y1="67" x2="234" y2="67" stroke="#E5550D" stroke-width="4" stroke-linecap="round"/>
+        <line x1="186" y1="83" x2="234" y2="83" stroke="#E5550D" stroke-width="4" stroke-linecap="round"/>
+        <line x1="224" y1="53" x2="196" y2="97" stroke="#E5550D" stroke-width="4" stroke-linecap="round"/>
         <rect x="254" y="24" width="132" height="102" rx="14" fill="rgba(229,85,13,0.16)" stroke="#E5550D" stroke-width="2"/>
         <text x="320" y="68" text-anchor="middle" fill="#E5550D" font-size="22" font-weight="700">220V</text>
         <text x="320" y="96" text-anchor="middle" fill="#FFFFFF" font-size="11" letter-spacing="1.5">不可直接轉換</text>
@@ -1303,21 +1547,34 @@ document.addEventListener('DOMContentLoaded', () => {
   ];
 
   if (appleItems.length && appleStageContent) {
-    let activeFeatureIdx = -1;
+    let openItemIdx = -1;
+    let stageFeatureIdx = -1;
     let switchTimer = null;
 
+    function closeAppleCards() {
+      if (openItemIdx === -1) return;
+      openItemIdx = -1;
+      appleItems.forEach((item) => {
+        item.classList.remove('is-open');
+        const trigger = item.querySelector('.ch4-apple-trigger');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      });
+    }
+
     function selectAppleFeature(idx, animate) {
-      if (idx === activeFeatureIdx) return;
-      activeFeatureIdx = idx;
       const feat = APPLE_FEATURES[idx];
       if (!feat) return;
 
+      openItemIdx = idx;
       appleItems.forEach((item, i) => {
         const open = i === idx;
         item.classList.toggle('is-open', open);
         const trigger = item.querySelector('.ch4-apple-trigger');
         if (trigger) trigger.setAttribute('aria-expanded', String(open));
       });
+
+      if (idx === stageFeatureIdx) return;
+      stageFeatureIdx = idx;
 
       const applyStage = () => {
         if (appleStageTag) appleStageTag.textContent = feat.tag;
@@ -1348,10 +1605,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     appleItems.forEach((item, idx) => {
-      const trigger = item.querySelector('.ch4-apple-trigger');
-      if (trigger) {
-        trigger.addEventListener('click', () => selectAppleFeature(idx, true));
-      }
+      item.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (idx === openItemIdx) {
+          closeAppleCards();
+        } else {
+          selectAppleFeature(idx, true);
+        }
+      });
+    });
+
+    // 點擊畫面任一處皆可關閉展開中的卡片
+    document.addEventListener('click', () => {
+      closeAppleCards();
     });
 
     selectAppleFeature(0, false);
