@@ -21,14 +21,12 @@
   --space-45-h: 4.03vh;     /* 45 / 1117 */
   --orb-size: 32.23vh;      /* 360 / 1117 */
 
-  /* 文章框架卡片比例 (1728 × 1117 基準：大框 1305×405、小框 360×225、上下 90h、左右 112.5w) */
-  --board-big-w: 75.52vw;       /* 1305 / 1728 */
-  --board-big-h: 36.26vh;       /* 405 / 1117 */
-  --board-small-w: 20.83vw;     /* 360 / 1728 */
-  --board-small-h: 20.14vh;     /* 225 / 1117 */
-  --board-gap-y: 8.06vh;        /* 90 / 1117 */
-  --board-gap-x: 6.51vw;        /* 112.5 / 1728 */
-  --board-card-radius: 2.60vw;  /* 45 / 1728 */
+  /* 文章架構頁左右淨空區與精準間距變數 (1728 × 1117 基準) */
+  --space-90-w: 5.21vw;         /* 90 / 1728 */
+  --space-45-w: 2.60vw;         /* 45 / 1728 */
+  --space-90-h: 8.06vh;         /* 90 / 1117 */
+  --space-135-h: 12.09vh;       /* 135 / 1117 */
+  --space-180-h: 16.11vh;       /* 180 / 1117 */
 }
 
 /* =========================================
@@ -94,6 +92,7 @@ body {
   height: 100%;
   display: block;
   object-fit: contain;
+  transition: filter 0.3s ease;
 }
 
 .nav-menu-btn {
@@ -533,17 +532,17 @@ body {
 }
 
 /* =========================================
-10. 刷屏揭露層與文章網站框架（1305×405 大框 + 三張 360×225 小框，上下 90h、左右 112.5w）
+10. 刷屏揭露層與文章網站四欄架構（左右各 90w 淨空區，中間均分 4 欄＋3 條貫穿全屏純白垂直線）
    ========================================= */
 .info-board-reveal {
   position: absolute;
   inset: 0;
   z-index: 30; /* 蓋過擴散白圈 (z-index: 12)，仍低於固定 Logo / Menu (z-index: 120) */
   background-color: var(--bg-black);
+  padding: 0; /* 滿寬呈現，將左右 90w 淨空區納入首尾欄互動範圍，三條白線仍維持中央均分位置 */
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
-  padding-top: 6vh; /* 避開頂部導覽列，讓整體框架視覺平衡落於畫面中央 */
   pointer-events: none;
   /* 預設收束於右上角圓點（0%），向上捲回時以 ease-in 刷回右上角露出白波 */
   clip-path: circle(0% at 100% 0%);
@@ -559,60 +558,156 @@ body {
 }
 
 .info-board-layout {
-  width: var(--board-big-w); /* 1305 / 1728 */
+  width: 100%;
+  height: 100%;
+  display: grid;
+  /* 四欄視覺完全均分全螢幕寬度（各 25%：白線精準落在 25% / 50% / 75%），同時首尾欄內距仍保有 90w 左右淨空 */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+}
+
+/* 四組全高文章縱欄：純黑底白字，第 1～3 欄右側以貫穿全屏純白垂直線區隔 */
+.info-card {
+  position: relative;
+  height: 100%;
+  overflow: hidden; /* 讓 Hover 移入之底圖精準裁切於各欄白線內（呼應圖二效果） */
+  /* 頂距：Logo 底部下方精準 90h（原 135h 上移 45h）；左距白線 45w；底距螢幕底緣精準 180h */
+  padding: calc(3.58vh + var(--logo-size) + var(--space-90-h)) 1.85vw var(--space-180-h) var(--space-45-w);
   display: flex;
   flex-direction: column;
-  gap: var(--board-gap-y); /* 上下間隔 90h */
-}
-
-/* 四張文章按鈕卡片：原生開新分頁連結，具備滑鼠指標、微浮起與亮色互動回饋 */
-.info-card {
-  display: block;
+  justify-content: space-between;
+  align-items: flex-start;
   text-decoration: none;
-  color: inherit;
-  background-color: var(--card-gray);
-  border-radius: var(--board-card-radius);
+  color: var(--pure-white);
+  background-color: var(--bg-black);
   cursor: pointer;
-  transition:
-    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.22s ease,
-    box-shadow 0.25s ease;
+  transition: background-color 0.34s ease;
 }
 
-.info-card:hover {
-  transform: translateY(-0.55vh);
-  background-color: var(--pure-white);
-  box-shadow: 0 1.2vh 2.8vh rgba(229, 85, 13, 0.22);
+/* 第 1 欄文字保留左 90w 淨空起點（對齊 Logo 左緣）；第 4 欄右側保留 90w 淨空緩衝 */
+.info-card:first-child {
+  padding-left: var(--space-90-w);
+}
+
+.info-card:last-child {
+  padding-right: var(--space-90-w);
+}
+
+/* 第 1～3 欄右側繪製 3 條貫穿全螢幕高度之純白垂直分割線 */
+.info-card:not(:last-child) {
+  border-right: max(1.5px, 0.116vw) solid var(--pure-white);
+}
+
+.info-card:hover,
+.info-card:focus-visible {
+  background-color: var(--brand-orange); /* Hover 整欄改為實心品牌橘 #E5550D */
+  outline: none;
 }
 
 .info-card:focus-visible {
-  outline: 3px solid var(--brand-orange);
-  outline-offset: 4px;
+  box-shadow: inset 0 0 0 2px var(--pure-white);
 }
 
-.info-card:active {
-  transform: translateY(-0.15vh) scale(0.99);
+/* 上方章節數字（01 / 02 / 03 / 04）：平時 32 級 Regular，鼠標移入時放大、轉粗體並上移 45h */
+.info-card-num {
+  position: relative;
+  z-index: 4;
+  display: inline-block;
+  transform-origin: left top;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: 1.85vw; /* 32 / 1728 */
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--pure-white);
+  transition: color 0.28s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 上方大框：1305w × 405h */
-.info-card-featured {
-  width: 100%;
-  height: var(--board-big-h);
-}
-
-/* 下方三張小框列：各 360w × 225h，左右間隔 112.5w（360×3 + 112.5×2 = 1305w 精準切齊） */
-.info-board-small-row {
+/* 下方章節小標與主標題組 */
+.info-card-meta {
+  position: relative;
+  z-index: 4;
   width: 100%;
   display: flex;
-  align-items: stretch;
-  justify-content: space-between;
-  gap: var(--board-gap-x);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5vh;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.info-card-small {
-  width: var(--board-small-w);
-  height: var(--board-small-h);
-  flex-shrink: 0;
+.info-card-kicker {
+  font-size: 0.93vw; /* 16 / 1728 */
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.78);
+  transition: color 0.28s ease;
+}
+
+.info-card-title {
+  font-size: 1.50vw; /* ~26px @ 1728w，四欄標題切齊單行水平基線 */
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  color: var(--pure-white);
+  white-space: nowrap;
+  transition: color 0.28s ease;
+}
+
+/* 副標平時隱藏且不佔高度（確保主標底緣精準維持 180h），滑鼠移入時平滑浮現 */
+.info-card-sub {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 1.2vh);
+  font-size: 0.93vw; /* 16 / 1728，與章節小標一致維持細緻層次 */
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  color: var(--bg-black);
+  opacity: 0;
+  transform: translateY(0.8vh);
+  pointer-events: none;
+  transition:
+    opacity 0.34s ease,
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.info-card:hover .info-card-num,
+.info-card:focus-visible .info-card-num {
+  color: var(--bg-black);
+  font-weight: 700; /* 鼠標移入才轉為粗體 */
+  transform: translateY(calc(-1 * var(--space-45-h))) scale(1.45); /* 上移 45h 並平滑放大 */
+}
+
+.info-card:hover .info-card-kicker,
+.info-card:focus-visible .info-card-kicker,
+.info-card:hover .info-card-title,
+.info-card:focus-visible .info-card-title {
+  color: var(--bg-black);
+}
+
+.info-card:hover .info-card-sub,
+.info-card:focus-visible .info-card-sub {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.info-card:hover .info-card-meta,
+.info-card:focus-visible .info-card-meta {
+  transform: translateY(var(--space-45-h)); /* 下方章節與標題下移 45h (4.03vh) */
+}
+
+/* Hover 第 1 欄或第 4 欄變為品牌橘底時，同步將重疊其上的 Logo／橘色選單線轉為純黑維持高對比 */
+body:has(.info-board-reveal.is-revealed .info-card:first-child:hover) .nav-logo img,
+body:has(.info-board-reveal.is-revealed .info-card:first-child:focus-visible) .nav-logo img {
+  filter: brightness(0);
+}
+
+body:has(.info-board-reveal.is-revealed .info-card:last-child:hover) .bar-orange,
+body:has(.info-board-reveal.is-revealed .info-card:last-child:focus-visible) .bar-orange {
+  background-color: var(--bg-black);
 }
 
 /* =========================================
@@ -633,7 +728,12 @@ body {
   .info-intro-copy.is-visible,
   .info-board-reveal,
   .info-board-reveal.is-revealed,
-  .info-card {
+  .info-card,
+  .info-card-num,
+  .info-card-meta,
+  .info-card-kicker,
+  .info-card-title,
+  .info-card-sub {
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
   }

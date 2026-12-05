@@ -103,20 +103,49 @@
         <!-- 直徑 360h 白圈：左下角 → 下弧線置中下移 90h → 右上角 1/4 圓 → 擴散全螢幕刷屏 -->
         <div class="info-white-orb" id="info-white-orb" aria-hidden="true"></div>
 
-        <!-- 刷屏揭露之文章網站框架（上方大框 1305w×405h，下方三張小框 360w×225h，上下間隔 90h、左右間隔 112.5w）
-             四張卡片皆以 target="_blank" 另開新分頁進入對應文章模板 article.html -->
+        <!-- 刷屏揭露之文章網站框架（左右各 90w 淨空區，中間均分為 4 等寬全高縱欄＋3 條純白垂直線）
+             四欄皆於原頁直接開啟對應文章章節 article.html -->
         <section class="info-board-reveal" id="info-board-reveal" aria-label="資訊與文章框架" aria-hidden="true">
           <div class="info-board-layout">
-            <!-- 大框按鈕：另開新分頁前往精選文章 -->
-            <a class="info-card info-card-featured" href="./article.html?id=featured" target="_blank" rel="noopener noreferrer" data-card-id="featured" aria-label="前往精選文章（另開新分頁）"></a>
-            <div class="info-board-small-row">
-              <!-- 小框按鈕 1：另開新分頁前往文章 01 -->
-              <a class="info-card info-card-small" href="./article.html?id=1" target="_blank" rel="noopener noreferrer" data-card-id="card-1" aria-label="前往文章 01（另開新分頁）"></a>
-              <!-- 小框按鈕 2：另開新分頁前往文章 02 -->
-              <a class="info-card info-card-small" href="./article.html?id=2" target="_blank" rel="noopener noreferrer" data-card-id="card-2" aria-label="前往文章 02（另開新分頁）"></a>
-              <!-- 小框按鈕 3：另開新分頁前往四章節疊卡之章節 4（?id=3） -->
-              <a class="info-card info-card-small" href="./article.html?id=3" target="_blank" rel="noopener noreferrer" data-card-id="card-3" aria-label="前往章節 4：拆解萬用插頭（另開新分頁）"></a>
-            </div>
+            <!-- 欄 01：原頁前往章節 1 -->
+            <a class="info-card" href="./article.html?id=featured" data-card-id="featured" aria-label="章節 01：關於插頭的為什麼">
+              <span class="info-card-num" aria-hidden="true">01</span>
+              <div class="info-card-meta">
+                <span class="info-card-kicker">章節 01</span>
+                <span class="info-card-title">關於插頭的為什麼</span>
+                <span class="info-card-sub">住宅火災數據與用電疑問</span>
+              </div>
+            </a>
+
+            <!-- 欄 02：原頁前往章節 2 -->
+            <a class="info-card" href="./article.html?id=1" data-card-id="card-1" aria-label="章節 02：插頭的基本知識">
+              <span class="info-card-num" aria-hidden="true">02</span>
+              <div class="info-card-meta">
+                <span class="info-card-kicker">章節 02</span>
+                <span class="info-card-title">插頭的基本知識</span>
+                <span class="info-card-sub">電壓、頻率與二三腳結構解析</span>
+              </div>
+            </a>
+
+            <!-- 欄 03：原頁前往章節 3 -->
+            <a class="info-card" href="./article.html?id=2" data-card-id="card-2" aria-label="章節 03：15種插頭你認識幾種？">
+              <span class="info-card-num" aria-hidden="true">03</span>
+              <div class="info-card-meta">
+                <span class="info-card-kicker">章節 03</span>
+                <span class="info-card-title">15種插頭你認識幾種？</span>
+                <span class="info-card-sub">全球 Type-A 至 O 規格帶你認識</span>
+              </div>
+            </a>
+
+            <!-- 欄 04：原頁前往章節 4 -->
+            <a class="info-card" href="./article.html?id=3" data-card-id="card-3" aria-label="章節 04：拆解萬用插頭">
+              <span class="info-card-num" aria-hidden="true">04</span>
+              <div class="info-card-meta">
+                <span class="info-card-kicker">章節 04</span>
+                <span class="info-card-title">拆解萬用插頭</span>
+                <span class="info-card-sub">立體構造解析、規格與使用限制</span>
+              </div>
+            </a>
           </div>
         </section>
       </div>

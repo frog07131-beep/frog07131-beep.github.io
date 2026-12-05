@@ -1622,4 +1622,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
     selectAppleFeature(0, false);
   }
+
+  // =========================================
+  // 7. 區塊六：萬用插頭使用限制與痛點（2×4 描邊格點擊展開／收合）
+  // =========================================
+  const painCards = Array.from(document.querySelectorAll('#ch4-pain-grid .ch4-pain-card'));
+  if (painCards.length) {
+    painCards.forEach((card) => {
+      const trigger = card.querySelector('.ch4-pain-trigger');
+      if (!trigger) return;
+      trigger.addEventListener('click', () => {
+        const willOpen = !card.classList.contains('is-open');
+        painCards.forEach((other) => {
+          const open = other === card && willOpen;
+          other.classList.toggle('is-open', open);
+          const otherTrigger = other.querySelector('.ch4-pain-trigger');
+          if (otherTrigger) otherTrigger.setAttribute('aria-expanded', String(open));
+        });
+      });
+    });
+  }
 });

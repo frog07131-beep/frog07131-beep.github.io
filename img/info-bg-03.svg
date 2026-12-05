@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 225" width="360" height="225" fill="none">
+  <rect width="360" height="225" fill="#D9D9D9"/>
+  <!-- 極簡瑞士幾何：三組放大圓形國際插座代表（美式扁孔／歐式雙圓／英式三矩形） -->
+  <g transform="translate(56 76)">
+    <circle r="38" fill="#FFFFFF"/>
+    <rect x="-13" y="-12" width="6.5" height="24" fill="#000000"/>
+    <rect x="6.5" y="-12" width="6.5" height="24" fill="#000000"/>
+  </g>
+  <g transform="translate(144 76)">
+    <circle r="38" fill="#000000"/>
+    <circle cx="-13" cy="0" r="6" fill="#FFFFFF"/>
+    <circle cx="13" cy="0" r="6" fill="#FFFFFF"/>
+  </g>
+  <g transform="translate(232 76)">
+    <circle r="38" fill="#FFFFFF"/>
+    <rect x="-4" y="-21" width="8" height="15" fill="#000000"/>
+    <rect x="-21" y="7" width="14" height="7" fill="#000000"/>
+    <rect x="7" y="7" width="14" height="7" fill="#000000"/>
+  </g>
+</svg>
