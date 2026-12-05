@@ -25,8 +25,9 @@
     } catch (_) {
       // 忽略部分離線／無痕環境下的 storage 限制
     }
-    // 同步透過 URL 參數傳遞原本頁面路徑，確保 file:// 與 http:// 皆可精準返回原頁
-    window.location.href = `./404.html?from=${encodeURIComponent(relUrl)}`;
+    // 同步透過 URL 參數傳遞原本頁面路徑與語言狀態，確保 file:// 與 http:// 皆可精準返回原頁
+    const langParam = (window.PluginI18n && window.PluginI18n.getLang() === 'en') ? '&lang=en' : '';
+    window.location.href = `./404.html?from=${encodeURIComponent(relUrl)}${langParam}`;
   }
 
   function scheduleIdleCheck() {

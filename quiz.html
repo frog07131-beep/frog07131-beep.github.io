@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/quiz.css">
+  <link rel="stylesheet" href="./css/i18n.css">
 </head>
 <body data-stage="intro">
 
@@ -23,11 +24,9 @@
 
   <!-- ==================== 頂部導覽列 (與 guide / travel / search 一致) ==================== -->
   <header class="top-nav">
-    <!-- 遊戲中不放 logo（之後要放回來，把這段註解拿掉即可）
     <a href="./index.html" class="nav-logo" aria-label="返回 PLUG IN 首頁">
       <img src="./img/button-logo.svg" alt="PLUG IN Logo">
     </a>
-    -->
 
     <button type="button" id="menu-btn" class="nav-menu-btn" aria-label="開啟選單" aria-expanded="false">
       <span class="menu-bar bar-orange"></span>
@@ -82,7 +81,7 @@
   <main class="quiz-stage stage-intro is-active" id="stage-intro" aria-label="用電安全隨堂考說明">
     <div class="notched-board">
       <!-- 底部背板圖片 (Figma background_panel: x=80, y=85, w=1576, h=942) -->
-      <img src="./img/quiz-bg-panel.png" alt="" class="board-bg-img" aria-hidden="true">
+      <img src="./img/quiz-bg-panel.svg" alt="" class="board-bg-img" aria-hidden="true">
 
       <!-- 主標題區 (Headline: x=438, y=196, w=852) -->
       <header class="intro-headline">
@@ -139,7 +138,7 @@
        ======================================================================== -->
   <main class="quiz-stage stage-question" id="stage-question" aria-label="測驗關卡">
     <div class="notched-board">
-      <img src="./img/quiz-bg-panel.png" alt="" class="board-bg-img" aria-hidden="true">
+      <img src="./img/quiz-bg-panel.svg" alt="" class="board-bg-img" aria-hidden="true">
 
       <!-- 題目區 (Question: x=214, y=220, w=1031) -->
       <section class="question-area">
@@ -195,23 +194,23 @@
        ======================================================================== -->
   <main class="quiz-stage stage-loading" id="stage-loading" aria-label="結果計算中" aria-live="polite">
     <div class="loading-center">
-      <!-- 插頭通電動畫圖示 -->
-      <div class="plug-loader" aria-hidden="true">
-        <div class="loader-ring"></div>
-        <div class="loader-prongs">
-          <span class="prong"></span>
-          <span class="prong"></span>
-        </div>
-        <div class="loader-body"></div>
+      <div class="loading-top">
+        <!-- 與首頁同款之四圓順時針循環動態 Logo（高 135h） -->
+        <svg class="loading-logo" viewBox="0 0 70 70" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path class="loading-logo-piece loading-logo-tl" d="M31 15.5C31 24.0604 24.0604 31 15.5 31C6.93959 31 0 24.0604 0 15.5C0 6.93959 6.93959 0 15.5 0C24.0604 0 31 6.93959 31 15.5Z" fill="#E5550D"/>
+          <path class="loading-logo-piece loading-logo-tr" d="M62 15.5C62 11.3579 58.6421 8 54.5 8C50.3579 8 47 11.3579 47 15.5C47 19.6421 50.3579 23 54.5 23V31C45.9396 31 39 24.0604 39 15.5C39 6.93959 45.9396 0 54.5 0C63.0604 0 70 6.93959 70 15.5C70 24.0604 63.0604 31 54.5 31V23C58.6421 23 62 19.6421 62 15.5Z" fill="#E5550D"/>
+          <path class="loading-logo-piece loading-logo-bl" d="M23 54.5C23 50.3579 19.6421 47 15.5 47C11.3579 47 8 50.3579 8 54.5C8 58.6421 11.3579 62 15.5 62V70C6.93959 70 0 63.0604 0 54.5C0 45.9396 6.93959 39 15.5 39C24.0604 39 31 45.9396 31 54.5C31 63.0604 24.0604 70 15.5 70V62C19.6421 62 23 58.6421 23 54.5Z" fill="#E5550D"/>
+          <path class="loading-logo-piece loading-logo-br" d="M70 54.5C70 63.0604 63.0604 70 54.5 70C45.9396 70 39 63.0604 39 54.5C39 45.9396 45.9396 39 54.5 39C63.0604 39 70 45.9396 70 54.5Z" fill="#E5550D"/>
+        </svg>
+
+        <p class="loading-subtitle">正在為你計算用電安全測驗結果…</p>
       </div>
 
-      <p class="loading-title">LOADING</p>
-      <p class="loading-subtitle">正在為你計算用電安全測驗結果…</p>
-
-      <div class="loading-bar-track" aria-hidden="true">
-        <div class="loading-bar-fill" id="loading-bar-fill"></div>
+      <!-- 底部膠囊狀分段進度條與百分比（距螢幕底緣 180h） -->
+      <div class="loading-bottom">
+        <div class="loading-bar-track" id="loading-bar-fill" aria-hidden="true"></div>
+        <span class="loading-percent" id="loading-percent">0%</span>
       </div>
-      <span class="loading-percent" id="loading-percent">0%</span>
     </div>
   </main>
 
@@ -251,6 +250,7 @@
     </div>
   </main>
 
+  <script src="./js/i18n.js"></script>
   <script src="./js/quiz.js"></script>
   <script src="./js/idle-redirect.js"></script>
 </body>

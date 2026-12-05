@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1728 1117" preserveAspectRatio="none" fill="none">
+  <!-- Razor-sharp pure-vector black notched board for quiz.html (symmetric 124px top/bottom & 80px left/right orange borders) -->
+  <path d="M 80 294
+           A 170 170 0 0 1 250 124
+           H 1246
+           C 1298 124, 1328 130, 1372 152
+           L 1546 236
+           C 1614 269, 1648 326, 1648 400
+           V 823
+           A 170 170 0 0 1 1478 993
+           H 1020
+           C 964 993, 930 988, 876 960
+           L 738 884
+           C 674 848, 628 824, 550 824
+           H 250
+           A 170 170 0 0 1 80 654
+           Z"
+        fill="#000000"/>
+</svg>

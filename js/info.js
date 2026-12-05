@@ -242,6 +242,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (storyStage) {
       storyStage.classList.toggle('is-orb-centered', nextOrbStage >= 2);
     }
+    whiteOrb.classList.toggle('is-wiping', nextOrbStage === 4);
 
     const end = getOrbAnchor(nextOrbStage);
     if (immediate || prefersReducedMotion.matches) {

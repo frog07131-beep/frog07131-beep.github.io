@@ -502,10 +502,43 @@ body {
   height: var(--orb-size);
   border-radius: 50%;
   background-color: var(--pure-white);
+  overflow: hidden;
   z-index: 12; /* 低於固定 Logo / Menu (z-index: 120) */
   opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;
+}
+
+/* 白圈內緣 20 級、字距 20% 品牌標準字 PLUG IN 旋轉動畫（2.2s ease-in-out 循環轉速） */
+.orb-brand-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform-origin: 50% 50%;
+  animation: orbBrandSpin 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  transition: opacity 0.22s ease;
+  will-change: transform, opacity;
+}
+
+.info-white-orb.is-wiping .orb-brand-ring {
+  opacity: 0;
+}
+
+@keyframes orbBrandSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-brand-ring {
+    animation: none;
+  }
 }
 
 /* 白圈沿下弧線移至中央時，同步將主標題、散開點點與 5 行橘色陳述往上平滑移動並漸淡（向上捲回時降回浮現） */

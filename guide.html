@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/guide.css">
+  <link rel="stylesheet" href="./css/i18n.css">
 </head>
 <body data-view="map">
 
@@ -227,9 +228,11 @@
         <img src="./img/plug-type-F.png" alt="TYPE-F 平面規格圖" id="detail-diagram-img" decoding="async">
       </div>
 
-      <!-- 下圓：橘色圓底 + 插頭立體插圖 A–O (406×406) -->
-      <div class="detail-photo-circle">
-        <img src="./img/plug-3d-F.png" alt="TYPE-F 實體示意圖" id="detail-photo-img" data-plug-type="F" decoding="async">
+      <!-- 下圓：橘色圓底 + 插頭立體插圖 A–O (406×406，含類 3D 微幅懸浮與視差傾斜) -->
+      <div class="detail-photo-circle" id="detail-photo-circle">
+        <div class="detail-photo-3d-stage" id="detail-photo-stage">
+          <img src="./img/plug-3d-F.png" alt="TYPE-F 實體示意圖" id="detail-photo-img" data-plug-type="F" decoding="async">
+        </div>
       </div>
     </aside>
 
@@ -335,6 +338,7 @@
 
   </main>
 
+  <script src="./js/i18n.js"></script>
   <script src="./js/guide.js"></script>
   <script src="./js/idle-redirect.js"></script>
 </body>

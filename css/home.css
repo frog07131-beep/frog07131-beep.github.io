@@ -467,3 +467,51 @@ body {
   border-radius: 50%;
   background-color: var(--bg-black);
 }
+
+/* 左下兩顆黑圓共用按鈕質感（左：Person 按鈕不導頁；右：EN / 中文 切換鈕） */
+.hero-circle-btn {
+  pointer-events: auto;
+  border: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--brand-orange);
+  cursor: pointer;
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.2s ease,
+    box-shadow 0.24s ease;
+}
+
+.hero-circle-btn:hover,
+.hero-circle-btn:focus-visible {
+  color: var(--pure-white);
+  transform: scale(1.07);
+  box-shadow: 0 0.8vh 2.2vh rgba(0, 0, 0, 0.28);
+  outline: none;
+}
+
+.hero-circle-btn:focus-visible {
+  box-shadow: 0 0 0 3px var(--pure-white), 0 0.8vh 2.2vh rgba(0, 0, 0, 0.28);
+}
+
+.hero-circle-btn:active {
+  transform: scale(0.97);
+}
+
+.hero-person-icon {
+  width: 48%;
+  height: 48%;
+  display: block;
+}
+
+/* 第 2 顆黑圓：全站中英文切換按鈕（EN / 中文） */
+.hero-lang-btn {
+  padding-left: 0.08em;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: min(1.85vw, 2.8vh);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+}

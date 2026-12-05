@@ -1,0 +1,256 @@
+/* =========================================
+   PLUG IN — English Mode Typography & Layout Refinement (html.lang-en)
+   Tightens wide CJK letter-spacing (0.16em–0.45em) to natural English tracking
+   so headlines, capsules, tabs, and 4-column titles stay crisp without overflow.
+   ========================================= */
+html.lang-en body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Home page (index.html) */
+html.lang-en .hero-subtitle {
+  letter-spacing: 0.14em;
+  font-size: min(2.4vw, 3.2vh);
+}
+
+html.lang-en .hero-nav {
+  width: 48vw;
+  gap: 1.6vw;
+}
+
+html.lang-en .hero-nav-link {
+  letter-spacing: 0.05em;
+  padding-left: 0.35vw;
+  font-size: 1.22vw;
+}
+
+/* Side menu drawer across all pages */
+html.lang-en .menu-nav-list a {
+  letter-spacing: 0.05em;
+  font-size: 18px;
+}
+
+html.lang-en .menu-chapter-sublist a {
+  letter-spacing: 0.03em;
+  font-size: 15px;
+}
+
+/* Info page (info.html) */
+html.lang-en .info-main-title {
+  font-size: 1.85vw;
+}
+
+html.lang-en .info-main-title .title-char {
+  padding: 0.15em 0.02em;
+  white-space: pre;
+}
+
+html.lang-en .info-keyword {
+  letter-spacing: 0.12em;
+  font-size: 3.2vw;
+}
+
+html.lang-en .info-keyword-inner {
+  padding-left: 0.12em;
+}
+
+html.lang-en .info-intro-copy {
+  letter-spacing: 0.04em;
+  padding-left: 0;
+  font-size: 1.65vw;
+  line-height: 1.6;
+}
+
+html.lang-en .info-card-kicker {
+  letter-spacing: 0.08em;
+}
+
+html.lang-en .info-card-title {
+  font-size: 1.28vw;
+  letter-spacing: 0.02em;
+  white-space: normal;
+}
+
+html.lang-en .info-card-sub {
+  font-size: 0.85vw;
+  letter-spacing: 0.02em;
+  line-height: 1.45;
+}
+
+/* Guide & World Map (guide.html) */
+html.lang-en .map-heading {
+  letter-spacing: 0.04em;
+}
+
+html.lang-en .region-label,
+html.lang-en .spec-tab-btn,
+html.lang-en .gallery-spec-btn {
+  letter-spacing: 0.04em;
+}
+
+html.lang-en .detail-desc,
+html.lang-en .accordion-title,
+html.lang-en .spec-label,
+html.lang-en .spec-value,
+html.lang-en .safety-label,
+html.lang-en .safety-value {
+  letter-spacing: 0.02em;
+}
+
+/* Travel & Search (travel.html / search.html) */
+html.lang-en .page-title,
+html.lang-en .travel-title,
+html.lang-en .field-label,
+html.lang-en .select-btn,
+html.lang-en .query-btn,
+html.lang-en .guide-title,
+html.lang-en .guide-step,
+html.lang-en .result-label,
+html.lang-en .btn-more,
+html.lang-en .modal-stat-label {
+  letter-spacing: 0.04em;
+}
+
+/* Quiz (quiz.html) */
+html.lang-en .intro-section-title,
+html.lang-en .intro-desc,
+html.lang-en .rule-steps li,
+html.lang-en .tier-row dt,
+html.lang-en .question-number,
+html.lang-en .question-text,
+html.lang-en .option-label,
+html.lang-en .feedback-verdict,
+html.lang-en .feedback-answer,
+html.lang-en .feedback-explain,
+html.lang-en .result-subhead,
+html.lang-en .result-score-pill,
+html.lang-en .result-action-btn {
+  letter-spacing: 0.03em;
+}
+
+/* Article Chapters 1-4 (article.html) */
+html.lang-en .chapter-label,
+html.lang-en .chapter-heading,
+html.lang-en .chapter-body,
+html.lang-en .chapter-pill,
+html.lang-en .stat-kicker,
+html.lang-en .stat-caption,
+html.lang-en .editorial-heading,
+html.lang-en .editorial-meta-label,
+html.lang-en .editorial-meta-value,
+html.lang-en .editorial-about-title,
+html.lang-en .editorial-about-text,
+html.lang-en .chapter-types-heading,
+html.lang-en .spec-cord-title,
+html.lang-en .spec-cord-desc,
+html.lang-en .why-safety-question,
+html.lang-en .why-q-text,
+html.lang-en .why-a-text,
+html.lang-en .fire-bento-title,
+html.lang-en .fire-bento-sub,
+html.lang-en .fire-kpi-label,
+html.lang-en .fire-kpi-desc,
+html.lang-en .pin-compare-heading,
+html.lang-en .wire-card-title,
+html.lang-en .wire-card-desc {
+  letter-spacing: 0.03em;
+}
+
+html.lang-en .chapter-heading {
+  font-size: 2.35vw;
+  line-height: 1.24;
+}
+
+html.lang-en .chapter-body {
+  text-align: left;
+  font-size: 1.04vw;
+  line-height: 1.62;
+}
+
+html.lang-en .chapter-pill {
+  padding: 0.72vh 1.8vw;
+  font-size: 1.02vw;
+}
+
+html.lang-en .editorial-heading,
+html.lang-en .ch4-3d-heading,
+html.lang-en .ch4-3d-badge {
+  letter-spacing: 0.14em;
+  padding-left: 0.14em;
+}
+
+/* Chapter 4 specific English typography fit */
+html.lang-en .ch4-intro-title {
+  font-size: 1.95vw;
+  letter-spacing: 0.02em;
+  padding-left: 0;
+}
+
+html.lang-en .ch4-intro-desc,
+html.lang-en .ch4-pain-lead,
+html.lang-en .ch4-reference-note {
+  letter-spacing: 0.02em;
+  font-size: 1.04vw;
+}
+
+html.lang-en .ch4-slide--hero .ch4-slide-title {
+  font-size: 2.25vw;
+  letter-spacing: 0.04em;
+}
+
+html.lang-en .ch4-slide-title,
+html.lang-en .ch4-slide-desc,
+html.lang-en .ch4-view-name,
+html.lang-en .ch4-3d-hint,
+html.lang-en .ch4-spec-tab-code,
+html.lang-en .ch4-spec-tab-title,
+html.lang-en .ch4-3d-info-title,
+html.lang-en .ch4-3d-info-desc,
+html.lang-en .ch4-3d-meta-row dt,
+html.lang-en .ch4-3d-meta-row dd,
+html.lang-en .ch4-apple-label,
+html.lang-en .ch4-apple-body-inner p,
+html.lang-en .ch4-apple-stage-title,
+html.lang-en .ch4-apple-spec-pill,
+html.lang-en .ch4-bento-name,
+html.lang-en .ch4-bento-subtitle,
+html.lang-en .ch4-bento-row dt,
+html.lang-en .ch4-bento-row dd,
+html.lang-en .ch4-strip-headline,
+html.lang-en .ch4-strip-desc,
+html.lang-en .ch4-strip-metric span,
+html.lang-en .ch4-strip-cta,
+html.lang-en .ch4-pain-title,
+html.lang-en .ch4-pain-body-inner > p:first-child,
+html.lang-en .ch4-pain-tip {
+  letter-spacing: 0.03em;
+}
+
+html.lang-en .ch4-spec-tab-title {
+  font-size: 1.04vw;
+}
+
+html.lang-en .ch4-apple-spec-pill {
+  padding: 0 1.25vw;
+  font-size: 0.96vw;
+}
+
+html.lang-en .ch4-strip-headline {
+  font-size: 1.62vw;
+}
+
+html.lang-en .ch4-pain-title {
+  font-size: 1.48vw;
+}
+
+html.lang-en .ch4-pain-body-inner > p:first-child,
+html.lang-en .ch4-pain-tip {
+  font-size: 1.02vw;
+}
+
+/* 404 Sleep page */
+html.lang-en .sleep-subtitle,
+html.lang-en .sleep-body {
+  letter-spacing: 0.05em;
+  padding-left: 0;
+}

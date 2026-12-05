@@ -337,6 +337,64 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // 對應 img/map-base.png (68 欄 × 37 橫排) 每橫排實際白點的起訖欄索引 [minCol, maxCol]
+  const MAP_GRID_COLS = 68;
+  const MAP_GRID_ROWS = 37;
+  const MAP_ROW_SPANS = [
+    [17, 30], [15, 51], [11, 52], [10, 60], [9, 59], [2, 66], [0, 67], [2, 67],
+    [1, 65], [2, 63], [2, 63], [1, 62], [9, 62], [9, 60], [9, 59], [10, 62],
+    [11, 61], [11, 60], [13, 57], [13, 58], [16, 56], [16, 60], [17, 61], [17, 60],
+    [17, 62], [17, 63], [18, 59], [19, 60], [19, 61], [19, 61], [19, 61], [19, 66],
+    [19, 65], [19, 64], [19, 20], [19, 21], [20, 20]
+  ];
+  let mapScanVeil = null;
+
+  function ensureMapScanVeil() {
+    if (mapScanVeil || !mapStage) return mapScanVeil;
+    const baseImg = mapStage.querySelector('.map-base-img');
+    if (!baseImg) return null;
+
+    const veil = document.createElement('div');
+    veil.className = 'map-scan-veil';
+    veil.setAttribute('aria-hidden', 'true');
+
+    const rowStaggerMs = 62;
+    const colStepMs = 11;
+
+    MAP_ROW_SPANS.forEach(([minCol, maxCol], rowIdx) => {
+      const span = maxCol - minCol + 1;
+      const rowEl = document.createElement('span');
+      rowEl.className = 'map-scan-row';
+      rowEl.style.top = `calc(${(rowIdx / MAP_GRID_ROWS) * 100}% - 0.5px)`;
+      rowEl.style.height = `calc(${100 / MAP_GRID_ROWS}% + 1px)`;
+      rowEl.style.left = `${(minCol / MAP_GRID_COLS) * 100}%`;
+      rowEl.style.width = `${(span / MAP_GRID_COLS) * 100}%`;
+      rowEl.style.setProperty('--row-steps', String(span));
+      rowEl.style.setProperty('--row-dur', `${Math.max(45, Math.round(span * colStepMs))}ms`);
+      rowEl.style.setProperty('--row-delay', `${rowIdx * rowStaggerMs}ms`);
+      veil.appendChild(rowEl);
+    });
+
+    baseImg.insertAdjacentElement('afterend', veil);
+    mapScanVeil = veil;
+    return mapScanVeil;
+  }
+
+  function triggerMapRowScan() {
+    if (!mapStage) return;
+    ensureMapScanVeil();
+    mapStage.classList.remove('is-map-scanning');
+    const mapControls = views.map ? views.map.querySelector('.map-controls') : null;
+    if (mapControls) {
+      mapControls.classList.remove('is-map-entering');
+    }
+    void mapStage.offsetWidth;
+    mapStage.classList.add('is-map-scanning');
+    if (mapControls) {
+      mapControls.classList.add('is-map-entering');
+    }
+  }
+
   function switchView(nextView, options = {}) {
     const viewChanged = state.view !== nextView;
     state.view = nextView;
@@ -355,11 +413,14 @@ document.addEventListener('DOMContentLoaded', () => {
       el.classList.toggle('is-active', key === state.view);
     });
 
-    if (state.view === 'gallery') {
+    if (state.view === 'map') {
+      triggerMapRowScan();
+    } else if (state.view === 'gallery') {
       renderGallery(viewChanged);
     } else if (state.view === 'detail') {
       renderDetail(state.plugType);
     }
+    syncDetailPhoto3D();
 
     if (!options.skipHistory) {
       pushUrlState(Boolean(options.replaceHistory));
@@ -718,6 +779,97 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (detailBackPlugBtn) {
     detailBackPlugBtn.addEventListener('click', () => stepDetailPlug(-1, detailBackPlugBtn));
+  }
+
+  // 下圓插頭圖樣單一 rAF 慣性類 3D 微幅懸浮＋滑鼠視差（平滑混合、無頓挫與裁切）
+  const detailPhotoCircle = document.getElementById('detail-photo-circle');
+  const detailPhotoStage = document.getElementById('detail-photo-stage');
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const photo3d = {
+    rafId: null,
+    hovering: false,
+    hoverBlend: 0,
+    targetNx: 0,
+    targetNy: 0,
+    curRx: 0,
+    curRy: 0,
+    curTx: 0,
+    curTy: 0,
+    curScale: 1
+  };
+
+  function stepDetailPhoto3D(now) {
+    if (state.view !== 'detail' || reducedMotionQuery.matches || !detailPhotoStage) {
+      photo3d.rafId = null;
+      return;
+    }
+
+    const t = now * 0.001;
+    const hoverTarget = photo3d.hovering ? 1 : 0;
+    photo3d.hoverBlend += (hoverTarget - photo3d.hoverBlend) * 0.08;
+    const ambWeight = 1 - photo3d.hoverBlend * 0.78;
+
+    const targetRx = Math.sin(t * 1.15) * 1.8 * ambWeight + (-photo3d.targetNy * 6.5) * photo3d.hoverBlend;
+    const targetRy = Math.cos(t * 0.9) * 3.2 * ambWeight + (photo3d.targetNx * 8.0) * photo3d.hoverBlend;
+    const targetTx = (photo3d.targetNx * 4.0) * photo3d.hoverBlend;
+    const targetTy = Math.sin(t * 1.15 + 0.6) * 2.4 * ambWeight + (photo3d.targetNy * 4.0) * photo3d.hoverBlend;
+    const targetScale = 1 + 0.02 * photo3d.hoverBlend;
+
+    photo3d.curRx += (targetRx - photo3d.curRx) * 0.085;
+    photo3d.curRy += (targetRy - photo3d.curRy) * 0.085;
+    photo3d.curTx += (targetTx - photo3d.curTx) * 0.085;
+    photo3d.curTy += (targetTy - photo3d.curTy) * 0.085;
+    photo3d.curScale += (targetScale - photo3d.curScale) * 0.085;
+
+    detailPhotoStage.style.transform =
+      `rotateX(${photo3d.curRx.toFixed(2)}deg) rotateY(${photo3d.curRy.toFixed(2)}deg) ` +
+      `translate3d(${photo3d.curTx.toFixed(2)}px, ${photo3d.curTy.toFixed(2)}px, 0) ` +
+      `scale(${photo3d.curScale.toFixed(4)})`;
+
+    photo3d.rafId = requestAnimationFrame(stepDetailPhoto3D);
+  }
+
+  function syncDetailPhoto3D() {
+    if (!detailPhotoStage) return;
+    if (state.view === 'detail' && !reducedMotionQuery.matches) {
+      if (!photo3d.rafId) {
+        photo3d.rafId = requestAnimationFrame(stepDetailPhoto3D);
+      }
+    } else {
+      if (photo3d.rafId) {
+        cancelAnimationFrame(photo3d.rafId);
+        photo3d.rafId = null;
+      }
+      photo3d.hovering = false;
+      photo3d.hoverBlend = 0;
+      photo3d.targetNx = 0;
+      photo3d.targetNy = 0;
+      detailPhotoStage.style.transform = '';
+    }
+  }
+
+  if (detailPhotoCircle && detailPhotoStage) {
+    detailPhotoCircle.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const rect = detailPhotoCircle.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      let nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      let ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+      const dist = Math.hypot(nx, ny);
+      if (dist > 1) {
+        nx /= dist;
+        ny /= dist;
+      }
+      photo3d.hovering = true;
+      photo3d.targetNx = nx;
+      photo3d.targetNy = ny;
+    });
+
+    detailPhotoCircle.addEventListener('pointerleave', () => {
+      photo3d.hovering = false;
+      photo3d.targetNx = 0;
+      photo3d.targetNy = 0;
+    });
   }
 
   // =========================================

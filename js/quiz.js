@@ -217,7 +217,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const state = {
     currentIndex: 0,
     answers: new Array(QUIZ_LENGTH).fill(null),
-    loadingTimer: null
+    loadingTimer: null,
+    loadingFinishTimer: null
   };
 
   // =========================================
@@ -372,27 +373,79 @@ document.addEventListener('DOMContentLoaded', () => {
   // =========================================
   // 6. 4-3 加載動畫與 4-4 等級結算
   // =========================================
-  function startLoadingAndFinish() {
-    if (state.loadingTimer) {
-      clearInterval(state.loadingTimer);
-    }
+  const LOADING_SEG_COUNT = 20;
+  const MIN_LOADING_MS = 800;                     // 全站 Loading 最短不得小於 0.8s
+  const QUIZ_LOADING_MS = Math.max(MIN_LOADING_MS, 3000); // 隨堂考結算 Loading 延長至 3s
 
+  function ensureLoadingSegments() {
+    if (!loadingBarFill) return [];
+    if (loadingBarFill.children.length !== LOADING_SEG_COUNT) {
+      loadingBarFill.innerHTML = Array.from(
+        { length: LOADING_SEG_COUNT },
+        () => '<span class="loading-seg"></span>'
+      ).join('');
+    }
+    return Array.from(loadingBarFill.children);
+  }
+
+  function clearLoadingTimers() {
+    if (state.loadingTimer) {
+      cancelAnimationFrame(state.loadingTimer);
+      state.loadingTimer = null;
+    }
+    if (state.loadingFinishTimer) {
+      clearTimeout(state.loadingFinishTimer);
+      state.loadingFinishTimer = null;
+    }
+  }
+
+  function startLoadingAndFinish(loopPreview = false, durationMs = QUIZ_LOADING_MS) {
+    clearLoadingTimers();
+
+    const safeDuration = Math.max(MIN_LOADING_MS, durationMs);
     showStage('loading');
-    let progress = 0;
-    loadingBarFill.style.width = '0%';
+    const segments = ensureLoadingSegments();
+    segments.forEach((seg) => seg.classList.remove('is-lit'));
     loadingPercent.textContent = '0%';
 
-    state.loadingTimer = setInterval(() => {
-      progress = Math.min(100, progress + Math.floor(Math.random() * 14) + 8);
-      loadingBarFill.style.width = `${progress}%`;
-      loadingPercent.textContent = `${progress}%`;
+    const startAt = performance.now();
+    let lastLit = -1;
+    let lastPct = -1;
 
-      if (progress >= 100) {
-        clearInterval(state.loadingTimer);
-        state.loadingTimer = null;
-        setTimeout(renderResult, 320);
+    function tick(now) {
+      const ratio = Math.min(1, (now - startAt) / safeDuration);
+      const progress = Math.round(ratio * 100);
+      const litCount = Math.floor(ratio * LOADING_SEG_COUNT);
+
+      if (litCount !== lastLit) {
+        lastLit = litCount;
+        segments.forEach((seg, idx) => {
+          seg.classList.toggle('is-lit', idx < litCount);
+        });
       }
-    }, 140);
+      if (progress !== lastPct) {
+        lastPct = progress;
+        loadingPercent.textContent = `${progress}%`;
+      }
+
+      if (ratio < 1) {
+        state.loadingTimer = requestAnimationFrame(tick);
+      } else {
+        state.loadingTimer = null;
+        segments.forEach((seg) => seg.classList.add('is-lit'));
+        loadingPercent.textContent = '100%';
+        state.loadingFinishTimer = setTimeout(() => {
+          state.loadingFinishTimer = null;
+          if (loopPreview) {
+            startLoadingAndFinish(true, safeDuration);
+          } else {
+            renderResult();
+          }
+        }, loopPreview ? 700 : 240);
+      }
+    }
+
+    state.loadingTimer = requestAnimationFrame(tick);
   }
 
   function buildGradeVisual(grade) {
@@ -482,10 +535,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function resetQuiz() {
-    if (state.loadingTimer) {
-      clearInterval(state.loadingTimer);
-      state.loadingTimer = null;
-    }
+    clearLoadingTimers();
     startNewRound();
     showStage('intro');
   }
@@ -581,7 +631,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const stageParam = params.get('stage');
   const qParam = Number(params.get('q'));
   if (stageParam === 'loading') {
-    startLoadingAndFinish();
+    startLoadingAndFinish(params.get('loop') === '1');
   } else if (Number.isInteger(qParam) && qParam >= 1 && qParam <= QUESTION_BANK.length) {
     // ?q=8 → 預覽題庫第 8 題（排在這一局的第 1 題）
     startNewRound(qParam);

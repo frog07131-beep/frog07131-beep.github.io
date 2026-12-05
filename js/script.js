@@ -175,7 +175,8 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    const targetUrl = `./search.html?from=${encodeURIComponent(state.origin.value)}&to=${encodeURIComponent(state.dest.value)}`;
+    const langSuffix = (window.PluginI18n && window.PluginI18n.getLang() === 'en') ? '&lang=en' : '';
+    const targetUrl = `./search.html?from=${encodeURIComponent(state.origin.value)}&to=${encodeURIComponent(state.dest.value)}${langSuffix}`;
     window.location.href = targetUrl;
   });
 

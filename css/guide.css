@@ -388,6 +388,43 @@ body[data-view="detail"] .menu-nav-list a[data-nav-view="gallery"] {
   object-fit: fill;
   display: block;
   pointer-events: none;
+  z-index: 1;
+}
+
+/* 37 橫排獨立黑幕遮罩：逐排（1→2→3→4...）各自從右往左（←）逐點打字般揭開白點 */
+.map-scan-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.map-scan-row {
+  position: absolute;
+  background: var(--bg-black);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+.map-stage.is-map-scanning .map-scan-row {
+  animation: mapRowTypeRTL var(--row-dur, 420ms) steps(var(--row-steps, 30), end) var(--row-delay, 0ms) both;
+}
+
+@keyframes mapRowTypeRTL {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-scan-veil {
+    display: none;
+  }
 }
 
 /* 1-1-2 橘色覆蓋層群組：切換時正中對齊白底，滑鼠移動時微幅上下左右視差跟隨 */
@@ -397,6 +434,7 @@ body[data-view="detail"] .menu-nav-list a[data-nav-view="gallery"] {
   width: 100%;
   height: 100%;
   pointer-events: none;
+  z-index: 3;
   will-change: transform;
   transform: translate3d(0, 0, 0);
 }
@@ -475,6 +513,7 @@ body[data-view="detail"] .menu-nav-list a[data-nav-view="gallery"] {
   position: absolute;
   left: 3.66%;     /* (214 - 163) / 1394 */
   bottom: 4.5%;
+  z-index: 4;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -507,6 +546,38 @@ body[data-view="detail"] .menu-nav-list a[data-nav-view="gallery"] {
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+/* 等上方點陣地圖動態完成（~2.55s）後，下方按鈕由右至左逐一滑入（對齊首頁 heroNavSlideIn 手感，採 translate 避開 hover transform 衝突） */
+.map-controls.is-map-entering .region-btn,
+.map-controls.is-map-entering .circle-arrow-btn {
+  animation: mapBtnSlideInRight 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.map-controls.is-map-entering .circle-arrow-btn { animation-delay: 2.58s; }
+.map-controls.is-map-entering .region-btn:nth-child(4) { animation-delay: 2.80s; }
+.map-controls.is-map-entering .region-btn:nth-child(3) { animation-delay: 3.02s; }
+.map-controls.is-map-entering .region-btn:nth-child(2) { animation-delay: 3.24s; }
+.map-controls.is-map-entering .region-btn:nth-child(1) { animation-delay: 3.46s; }
+
+@keyframes mapBtnSlideInRight {
+  from {
+    opacity: 0;
+    translate: 44px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-controls.is-map-entering .region-btn,
+  .map-controls.is-map-entering .circle-arrow-btn {
+    animation: none;
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 .map-btn-group {
@@ -943,15 +1014,26 @@ body[data-view="detail"] .menu-nav-list a[data-nav-view="gallery"] {
   height: var(--detail-circle-size);
   border-radius: 50%;
   background-color: var(--brand-orange);
-  padding: 10.6%; /* 43 / 406 */
+  padding: 12.5%; /* 預留微幅 3D 擺動與傾斜安全留白，避免插頭邊緣或線尾被圓框裁切 */
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  perspective: 1100px;
 }
 
-/* 下圓內插頭立體插圖：統一以 100% × 100% + object-fit: contain 等比填滿 320px 安全內框，
-   確保直式（D/E/F/H/K/M）與橫式（A/B/C/G/I/J/L/N/O）及不同原始解析度（1x / 高解析）皆一致縮放 */
+/* 類 3D 互動舞台：由單一 rAF 慣性循環統一驅動微幅懸浮與滑鼠傾斜，避免 CSS 動畫與 transition 打架 */
+.detail-photo-3d-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* 下圓內插頭立體插圖：統一以 100% × 100% + object-fit: contain 等比填滿安全內框 */
 .detail-photo-circle img {
   width: 100%;
   height: 100%;
@@ -959,6 +1041,14 @@ body[data-view="detail"] .menu-nav-list a[data-nav-view="gallery"] {
   max-height: 100%;
   object-fit: contain;
   display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-photo-3d-stage {
+    transform: none !important;
+  }
 }
 
 /* 下半部黑色背景資訊區 (left: 80 / 1728 = 4.63vw, top 距 581 -> 668 = 87h = 7.79vh) */

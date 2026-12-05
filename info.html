@@ -16,6 +16,7 @@
   <link rel="prefetch" href="./js/article.js" as="script">
   <link rel="prefetch" href="./js/article4.js" as="script">
   <link rel="stylesheet" href="./css/info.css">
+  <link rel="stylesheet" href="./css/i18n.css">
 </head>
 <body>
 
@@ -101,7 +102,36 @@
         </p>
 
         <!-- 直徑 360h 白圈：左下角 → 下弧線置中下移 90h → 右上角 1/4 圓 → 擴散全螢幕刷屏 -->
-        <div class="info-white-orb" id="info-white-orb" aria-hidden="true"></div>
+        <div class="info-white-orb" id="info-white-orb" aria-hidden="true">
+          <!-- 圈內 20 級、字距 20% 品牌標準字 PLUG IN 沿內緣旋轉 -->
+          <svg class="orb-brand-ring" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <filter id="info-orb-orange-tint" filterUnits="userSpaceOnUse" x="0" y="0" width="360" height="360" color-interpolation-filters="sRGB">
+                <feColorMatrix type="matrix" values="0 0 0 0 0.898039  0 0 0 0 0.333333  0 0 0 0 0.050980  0 0 0 1 0"/>
+              </filter>
+            </defs>
+            <g class="orb-brand-letters" filter="url(#info-orb-orange-tint)">
+              <g transform="translate(180 180) rotate(-6.47) translate(0 140)">
+                <image href="./img/letter-P.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
+              </g>
+              <g transform="translate(180 180) rotate(-15.06) translate(0 140)">
+                <image href="./img/letter-L.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
+              </g>
+              <g transform="translate(180 180) rotate(-23.66) translate(0 140)">
+                <image href="./img/letter-U.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
+              </g>
+              <g transform="translate(180 180) rotate(-32.25) translate(0 140)">
+                <image href="./img/letter-G.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
+              </g>
+              <g transform="translate(180 180) rotate(-44.94) translate(0 140)">
+                <image href="./img/letter-I.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
+              </g>
+              <g transform="translate(180 180) rotate(-53.53) translate(0 140)">
+                <image href="./img/letter-N.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
+              </g>
+            </g>
+          </svg>
+        </div>
 
         <!-- 刷屏揭露之文章網站框架（左右各 90w 淨空區，中間均分為 4 等寬全高縱欄＋3 條純白垂直線）
              四欄皆於原頁直接開啟對應文章章節 article.html -->
@@ -152,6 +182,7 @@
     </section>
   </main>
 
+  <script src="./js/i18n.js"></script>
   <script src="./js/info.js"></script>
   <script src="./js/idle-redirect.js"></script>
 </body>
