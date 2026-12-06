@@ -508,16 +508,15 @@ body[data-view="detail"] .menu-nav-list a[data-nav-view="gallery"] {
   object-fit: fill;
 }
 
-/* 左下角「插座 世界地圖」標題區 (x=214, y=716 -> 相對於 stage 163, 130) */
+/* 左下角「插座 世界地圖」標題區 (原 3.66% 左移 45w -> 0.41%，原 4.5% 上移 45h -> 10.46%) */
 .map-title-block {
   position: absolute;
-  left: 3.66%;     /* (214 - 163) / 1394 */
-  bottom: 4.5%;
+  left: 0.41%;
+  bottom: 10.46%;
   z-index: 4;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  z-index: 4;
 }
 
 .map-heading {

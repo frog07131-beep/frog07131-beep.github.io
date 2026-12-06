@@ -641,6 +641,116 @@ body {
   box-shadow: inset 0 0 0 2px var(--pure-white);
 }
 
+/* 章節 01～03 Hover 浮現之瑞士純黑對角向量裝飾圖層（平時隱藏於左右邊界外，Hover 橘底時滑入） */
+.info-card-art {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.info-art-piece {
+  position: absolute;
+  display: block;
+  height: auto;
+  opacity: 0;
+  will-change: transform, opacity;
+  /* 滑鼠離開時柔順收回 */
+  transition:
+    transform 0.65s cubic-bezier(0.25, 0.8, 0.25, 1),
+    opacity 0.45s ease;
+}
+
+.info-art-tr {
+  transform: translate3d(42%, -5%, 0) rotate(var(--art-rot, 0deg));
+}
+
+.info-art-bl {
+  transform: translate3d(-42%, 5%, 0) rotate(var(--art-rot, 0deg));
+}
+
+.info-card:hover .info-art-tr,
+.info-card:focus-visible .info-art-tr,
+.info-card:hover .info-art-bl,
+.info-card:focus-visible .info-art-bl {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotate(var(--art-rot, 0deg));
+  /* 移入時放慢節奏並拉長 ease-out 尾段，到達定位後仍持續緩緩滑行一段再柔和停住 */
+  transition:
+    transform 2.1s cubic-bezier(0.12, 0.84, 0.18, 1),
+    opacity 0.75s ease;
+}
+
+/* 01：右上大問號（-22°）＋ 左下小問號（+40°），維持原尺寸並使視覺最外緣距左右邊各內縮約 5w（0.29vw）不切邊 */
+.info-art-01-tr {
+  --art-rot: -22deg;
+  top: 16vh;
+  right: -2.35vw;
+  width: 15.8vw;
+}
+
+.info-art-01-bl {
+  --art-rot: 40deg;
+  bottom: 24vh;
+  left: -0.29vw;
+  width: 8.6vw;
+}
+
+/* 02：右上大 Type-A 雙孔插座（-22°）＋ 左下小 Type-B 三孔插座（+34°） */
+.info-art-02-tr {
+  --art-rot: -22deg;
+  top: 15vh;
+  right: -4.62vw;
+  width: 18.2vw;
+}
+
+.info-art-02-bl {
+  --art-rot: 34deg;
+  bottom: 24vh;
+  left: -3.62vw;
+  width: 13.4vw;
+}
+
+/* 03：右上 S 曲線插頭 ＋ 左下對稱 S 曲線插頭（切齊欄位左右邊線） */
+.info-art-03-tr {
+  --art-rot: 0deg;
+  top: 20vh;
+  right: -0.4vw;
+  width: 19.6vw;
+}
+
+.info-art-03-bl {
+  --art-rot: 0deg;
+  bottom: 24vh;
+  left: -0.4vw;
+  width: 19.2vw;
+}
+
+/* 04：右上大萬用插頭（切右緣一角）＋ 左下較小鏡像換邊萬用插頭（與 01～03 對角呼應） */
+.info-art-04-tr {
+  --art-rot: 0deg;
+  top: 9vh;
+  right: -8.6vw;
+  width: 28.5vw;
+  overflow: visible;
+}
+
+.info-art-04-bl {
+  --art-rot: 0deg;
+  bottom: 20vh;
+  left: -3.6vw;
+  width: 17.5vw;
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .info-art-piece {
+    transition: opacity 0.2s ease;
+    transform: translate3d(0, 0, 0) rotate(var(--art-rot, 0deg));
+  }
+}
+
 /* 上方章節數字（01 / 02 / 03 / 04）：平時 32 級 Regular，鼠標移入時放大、轉粗體並上移 45h */
 .info-card-num {
   position: relative;

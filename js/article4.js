@@ -1489,42 +1489,40 @@ document.addEventListener('DOMContentLoaded', () => {
       specs: ['過電壓 / 過電流保護', '過載 / 過熱斷電', '異常短路防護'],
       svg: `<svg viewBox="0 0 420 150" fill="none">
         <!-- 四向電路防護連線 -->
-        <path d="M140 44H168L180 62" stroke="#E5550D" stroke-width="1.6" stroke-dasharray="4 4"/>
-        <path d="M140 106H168L180 88" stroke="#E5550D" stroke-width="1.6" stroke-dasharray="4 4"/>
-        <path d="M280 44H252L240 62" stroke="#E5550D" stroke-width="1.6" stroke-dasharray="4 4"/>
-        <path d="M280 106H252L240 88" stroke="#E5550D" stroke-width="1.6" stroke-dasharray="4 4"/>
+        <path d="M140 44H164L174 60" stroke="#E5550D" stroke-width="1.6" stroke-dasharray="4 4"/>
+        <path d="M140 106H164L174 90" stroke="#E5550D" stroke-width="1.6" stroke-dasharray="4 4"/>
+        <path d="M280 44H256L246 60" stroke="#E5550D" stroke-width="1.6" stroke-dasharray="4 4"/>
+        <path d="M280 106H256L246 90" stroke="#E5550D" stroke-width="1.6" stroke-dasharray="4 4"/>
 
-        <!-- 中央核心：多重安全防護盾牌 -->
-        <path d="M210 24L250 40V76C250 102 232 119 210 128C188 119 170 102 170 76V40L210 24Z" fill="#161619" stroke="#E5550D" stroke-width="2.4" stroke-linejoin="round"/>
-        <path d="M214 54L198 78H210L206 98L222 74H210L214 54Z" fill="#E5550D"/>
+        <!-- 中央核心：Icon 風格多重安全防護盾牌與閃電 -->
+        <path d="M210 22C222 30 236 33.5 247 35.5V72C247 98.5 231 116.5 210 126C189 116.5 173 98.5 173 72V35.5C184 33.5 198 30 210 22Z" fill="#121214" stroke="#E5550D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M213.5 52L196.5 76H209.5L206.5 96L223.5 72H210.5L213.5 52Z" fill="#E5550D" stroke="#E5550D" stroke-width="2" stroke-linejoin="round"/>
 
-        <!-- 左上：過電壓 / 過電流保護 -->
+        <!-- 左上：過電壓 / 過電流保護（移除圓形底色與外框，保留簡潔閃電 icon） -->
         <rect x="18" y="20" width="122" height="46" rx="12" fill="#18181C" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
-        <circle cx="40" cy="43" r="11" fill="rgba(229,85,13,0.18)" stroke="#E5550D" stroke-width="1.4"/>
-        <path d="M41.5 36.5L36 44H40L38.5 49.5L44 42H40L41.5 36.5Z" fill="#E5550D"/>
+        <path d="M41.5 34.5L34.5 44H39.8L38.5 51.5L45.5 42H40.2L41.5 34.5Z" fill="#E5550D" stroke="#E5550D" stroke-width="1.1" stroke-linejoin="round"/>
         <text x="58" y="39" fill="#FFFFFF" font-size="10.5" font-weight="700" letter-spacing="1.2">過電壓保護</text>
         <text x="58" y="54" fill="#FFFFFF" font-size="10.5" font-weight="700" letter-spacing="1.2">過電流保護</text>
 
-        <!-- 左下：過載保護 -->
+        <!-- 左下：過載保護（移除圓形底色與外框，保留儀表 icon） -->
         <rect x="18" y="84" width="122" height="46" rx="12" fill="#18181C" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
-        <circle cx="40" cy="107" r="11" fill="rgba(229,85,13,0.18)" stroke="#E5550D" stroke-width="1.4"/>
-        <path d="M34 110C34 106.7 36.7 104 40 104C43.3 104 46 106.7 46 110" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
-        <line x1="40" y1="110" x2="44" y2="105" stroke="#E5550D" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M32.5 111.5C32.5 107.3 35.9 104 40 104C44.1 104 47.5 107.3 47.5 111.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="40" y1="111.5" x2="45" y2="105.5" stroke="#E5550D" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="40" cy="111.5" r="1.6" fill="#E5550D"/>
         <text x="59" y="111" fill="#FFFFFF" font-size="12" font-weight="700" letter-spacing="1.5">過載保護</text>
 
-        <!-- 右上：過熱保護 -->
+        <!-- 右上：過熱保護（移除圓形底色與外框，保留溫度計 icon） -->
         <rect x="280" y="20" width="122" height="46" rx="12" fill="#18181C" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
-        <circle cx="302" cy="43" r="11" fill="rgba(229,85,13,0.18)" stroke="#E5550D" stroke-width="1.4"/>
-        <rect x="300" y="36" width="4" height="10" rx="2" fill="#FFFFFF"/>
-        <circle cx="302" cy="47.5" r="3.2" fill="#E5550D"/>
+        <path d="M300 35.5C300 34.4 300.9 33.5 302 33.5C303.1 33.5 304 34.4 304 35.5V44.4C305.4 45.2 306.2 46.7 306 48.4C305.8 50.2 304.2 51.6 302.3 51.7C299.9 51.9 298 50 298 47.7C298 46.3 298.8 45.1 300 44.4V35.5Z" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>
+        <circle cx="302" cy="47.7" r="2.3" fill="#E5550D"/>
+        <line x1="302" y1="41" x2="302" y2="47" stroke="#E5550D" stroke-width="1.8" stroke-linecap="round"/>
         <text x="321" y="47" fill="#FFFFFF" font-size="12" font-weight="700" letter-spacing="1.5">過熱保護</text>
 
-        <!-- 右下：短路保護 -->
+        <!-- 右下：短路保護（移除圓形底色與外框，保留斷路 icon） -->
         <rect x="280" y="84" width="122" height="46" rx="12" fill="#18181C" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
-        <circle cx="302" cy="107" r="11" fill="rgba(229,85,13,0.18)" stroke="#E5550D" stroke-width="1.4"/>
-        <line x1="296" y1="107" x2="299.5" y2="107" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
-        <line x1="304.5" y1="107" x2="308" y2="107" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
-        <line x1="300" y1="102" x2="304" y2="112" stroke="#E5550D" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="294.5" y1="107" x2="299" y2="107" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+        <line x1="305" y1="107" x2="309.5" y2="107" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+        <line x1="299.5" y1="101" x2="304.5" y2="113" stroke="#E5550D" stroke-width="2" stroke-linecap="round"/>
         <text x="321" y="111" fill="#FFFFFF" font-size="12" font-weight="700" letter-spacing="1.5">短路保護</text>
       </svg>`
     },

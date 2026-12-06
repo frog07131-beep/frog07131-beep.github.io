@@ -219,10 +219,10 @@ body {
 }
 
 .pill-sublabel {
-  font-size: var(--font-10);
+  font-size: var(--font-20);
   font-weight: 500;
   letter-spacing: 0.15em;
-  color: var(--text-muted);
+  color: var(--hover-gray); /* #BEBBBA */
   white-space: nowrap;
 }
 
@@ -374,11 +374,12 @@ body {
   gap: var(--card-gap);
 }
 
-/* 左側狀態卡 (TRUE 需要 / FAILE 不需要) */
+/* 左側狀態卡 (TRUE 需要：實心橘底黑字 / FAILE 不需要：透明橘框橘字) */
 .result-badge {
   width: var(--badge-w);
   height: 100%;
   background-color: var(--brand-orange);
+  border: var(--line-weight) solid var(--brand-orange);
   border-radius: var(--card-radius);
   padding: 4.03vh 0 0; /* 45 / 1117 */
   display: flex;
@@ -386,6 +387,18 @@ body {
   align-items: center;
   justify-content: space-between;
   flex-shrink: 0;
+}
+
+.result-card.is-faile .result-badge {
+  background-color: transparent;
+}
+
+.result-card.is-faile .result-letter-img {
+  filter: url(#search-orange-tint);
+}
+
+.result-card.is-faile .result-label {
+  color: var(--brand-orange);
 }
 
 .result-letters {
@@ -435,22 +448,22 @@ body {
 .card-body-left {
   display: flex;
   align-items: flex-end;
-  gap: 2.55vw; /* 44 / 1728 */
+  gap: 1.35vw; /* 將右側規格組往左拉近，與分隔黑線保留充裕留白 */
   height: 10.74vh; /* 120 / 1117 */
 }
 
-/* 插頭比對區 (448 × 90) */
+/* 插頭比對區 */
 .plug-compare {
   display: flex;
   align-items: center;
-  gap: 1.68vw; /* 29 / 1728 */
+  gap: 1.25vw;
   height: 8.06vh; /* 90 / 1117 */
 }
 
 .plug-item {
   display: flex;
   align-items: center;
-  width: 10.42vw; /* 180 / 1728 */
+  min-width: 10.42vw; /* 180 / 1728 */
   height: 100%;
 }
 
@@ -471,13 +484,14 @@ body {
 }
 
 .plug-meta {
-  width: 5.21vw; /* 90 / 1728 */
+  min-width: 5.5vw;
+  padding-left: 0.8vw;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   gap: 0.36vh;
-  text-align: center;
+  text-align: left;
   color: var(--brand-orange);
 }
 
@@ -485,7 +499,6 @@ body {
   font-size: var(--font-20);
   font-weight: 500;
   letter-spacing: 0.2em;
-  padding-left: 0.2em;
   line-height: 1.4;
   white-space: nowrap;
 }
@@ -494,7 +507,6 @@ body {
   font-size: var(--font-14);
   font-weight: 500;
   letter-spacing: 0.2em;
-  padding-left: 0.2em;
   line-height: 1.4;
   white-space: nowrap;
 }
@@ -509,50 +521,48 @@ body {
   object-fit: contain;
 }
 
-/* 規格與標籤區 (info-group: 225 × 120) */
+/* 規格與標籤區 (info-group: 標籤上移拉開間距，兩欄標籤與數值皆齊左並向內收緊避開黑線) */
 .spec-group {
-  width: 13.02vw; /* 225 / 1728 */
-  height: 100%;
-  /* 整組共用同一個三欄網格：兩行的數字、箭頭會上下對齊 */
+  min-width: 0;
+  height: 11.65vh; /* 較先前下移 5h (0.45vh) */
+  /* 整組共用同一個三欄網格：依內容寬度收斂，標籤、電壓、頻率上下齊左對齊 */
   display: grid;
-  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  grid-template-columns: max-content auto max-content;
   grid-template-rows: auto 1fr 1fr;
   align-items: center;
-  column-gap: 0.58vw; /* 10 / 1728 */
+  column-gap: 0.7vw;
 }
 
 .spec-tags {
-  grid-column: 1 / -1; /* 標籤列橫跨三欄 */
-  width: 100%;
-  height: max(2.69vh, 1.74vw); /* 30 / 1117 */
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.58vw; /* 10 / 1728：兩個標籤之間至少留一點空隙 */
+  display: contents; /* 讓兩顆膠囊直接落入第 1 欄與第 3 欄，與下方數值精準置左對齊 */
 }
 
 .tag-pill {
-  height: 100%;
+  height: max(2.15vh, 1.35vw); /* 減低膠囊高度，視覺更精巧俐落 */
+  margin-bottom: 0.75vh;       /* 配合下移 5h，維持乾淨間距 */
   border-radius: 999px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  justify-self: start;
   font-weight: 500;
   line-height: 1; /* 文字高度不超出外框 */
   white-space: nowrap;
 }
 
 .tag-outline {
+  grid-column: 1;
   min-width: 5.15vw; /* 89 / 1728 */
   padding-right: 0.46vw;
   padding-left: calc(0.46vw + 0.1em);
-  border: var(--line-weight) solid var(--brand-orange);
+  border: 1.5px solid var(--brand-orange); /* 框線改細為 1.5px */
   color: var(--brand-orange);
-  font-size: calc(var(--font-20) * 0.85); /* 讓字完整收在外框裡 */
+  font-size: var(--font-14); /* 與右側標籤同字級，完美收在減低後的膠囊內 */
   letter-spacing: 0.1em;
 }
 
 .tag-filled {
+  grid-column: 3;
   min-width: 5.21vw; /* 90 / 1728 */
   padding-right: 0.46vw;
   padding-left: calc(0.46vw + 0.1em);
@@ -573,11 +583,11 @@ body {
 }
 
 .spec-val {
-  text-align: center;
+  text-align: left;
+  justify-self: start;
   font-size: var(--font-20);
   font-weight: 500;
   letter-spacing: 0.12em; /* 原本 0.2em，「50/60Hz」會撐爆欄位 */
-  padding-left: 0.12em;
   color: var(--bg-black);
   white-space: nowrap;
 }
@@ -599,21 +609,21 @@ body {
 
 .card-action-area {
   width: 12.96vw; /* 224 / 1728 */
-  height: 10.74vh; /* 120 / 1117 */
+  height: 12.1vh; /* 與左側 .spec-group 高度一致 */
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   text-align: center;
 }
 
 .action-title {
-  height: 4.03vh; /* 45 / 1117 */
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: var(--font-32);
   font-weight: 500;
+  line-height: 1.2;
   letter-spacing: 0.2em;
   padding-left: 0.2em;
   white-space: nowrap;
@@ -628,12 +638,14 @@ body {
 }
 
 .action-subtitle {
-  height: 4.03vh; /* 45 / 1117 */
+  margin-top: 0.7vh;
+  margin-bottom: 1.5vh; /* 與下方「了解更多」按鈕拉開清楚間距 */
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: var(--font-14);
   font-weight: 400;
+  line-height: 1.4;
   letter-spacing: 0.1em;
   color: var(--text-muted);
   white-space: nowrap;

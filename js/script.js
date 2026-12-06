@@ -20,6 +20,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const missingClose = document.getElementById('missing-close');
   const missingScrim = document.getElementById('missing-scrim');
 
+  // 查詢加載中遮罩元素
+  const travelLoading = document.getElementById('travel-loading');
+  const travelLoadingBar = document.getElementById('travel-loading-bar');
+  const travelLoadingPercent = document.getElementById('travel-loading-percent');
+  const LOADING_SEG_COUNT = 20;
+  const MIN_LOADING_MS = 800;
+  const TRAVEL_LOADING_MS = Math.max(MIN_LOADING_MS, 3000);
+  let loadingRafId = null;
+  let loadingNavTimer = null;
+  let isNavigating = false;
+
   // 側邊選單元素
   const menuBtn = document.getElementById('menu-btn');
   const menuDrawer = document.getElementById('menu-drawer');
@@ -169,6 +180,82 @@ document.addEventListener('DOMContentLoaded', () => {
     syncUI();
   });
 
+  function clearLoadingState() {
+    isNavigating = false;
+    if (loadingRafId !== null) {
+      cancelAnimationFrame(loadingRafId);
+      loadingRafId = null;
+    }
+    if (loadingNavTimer !== null) {
+      clearTimeout(loadingNavTimer);
+      loadingNavTimer = null;
+    }
+    document.body.classList.remove('is-loading');
+    if (travelLoading) {
+      travelLoading.classList.remove('is-active');
+      travelLoading.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  function startLoadingAndNavigate(targetUrl) {
+    if (!travelLoading || !travelLoadingBar || !travelLoadingPercent) {
+      window.location.href = targetUrl;
+      return;
+    }
+    if (isNavigating) return;
+    isNavigating = true;
+    closeAllMenus();
+
+    if (travelLoadingBar.children.length !== LOADING_SEG_COUNT) {
+      travelLoadingBar.innerHTML = Array.from(
+        { length: LOADING_SEG_COUNT },
+        () => '<span class="loading-seg"></span>'
+      ).join('');
+    }
+    const segments = Array.from(travelLoadingBar.children);
+    segments.forEach((seg) => seg.classList.remove('is-lit'));
+    travelLoadingPercent.textContent = '0%';
+
+    document.body.classList.add('is-loading');
+    travelLoading.classList.add('is-active');
+    travelLoading.setAttribute('aria-hidden', 'false');
+
+    const startAt = performance.now();
+    let lastLit = -1;
+    let lastPct = -1;
+
+    function tick(now) {
+      const ratio = Math.min(1, (now - startAt) / TRAVEL_LOADING_MS);
+      const progress = Math.round(ratio * 100);
+      const litCount = Math.floor(ratio * LOADING_SEG_COUNT);
+
+      if (litCount !== lastLit) {
+        lastLit = litCount;
+        segments.forEach((seg, idx) => {
+          seg.classList.toggle('is-lit', idx < litCount);
+        });
+      }
+      if (progress !== lastPct) {
+        lastPct = progress;
+        travelLoadingPercent.textContent = `${progress}%`;
+      }
+
+      if (ratio < 1) {
+        loadingRafId = requestAnimationFrame(tick);
+      } else {
+        loadingRafId = null;
+        segments.forEach((seg) => seg.classList.add('is-lit'));
+        travelLoadingPercent.textContent = '100%';
+        loadingNavTimer = setTimeout(() => {
+          loadingNavTimer = null;
+          window.location.href = targetUrl;
+        }, 240);
+      }
+    }
+
+    loadingRafId = requestAnimationFrame(tick);
+  }
+
   searchBtn.addEventListener('click', () => {
     if (!state.origin.value || !state.dest.value) {
       openMissingDialog();
@@ -177,8 +264,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const langSuffix = (window.PluginI18n && window.PluginI18n.getLang() === 'en') ? '&lang=en' : '';
     const targetUrl = `./search.html?from=${encodeURIComponent(state.origin.value)}&to=${encodeURIComponent(state.dest.value)}${langSuffix}`;
-    window.location.href = targetUrl;
+    startLoadingAndNavigate(targetUrl);
   });
+
+  // 瀏覽器返回本頁（含 bfcache 還原）時自動清除 Loading 狀態
+  window.addEventListener('pageshow', clearLoadingState);
 
   missingClose.addEventListener('click', closeMissingDialog);
   missingScrim.addEventListener('click', closeMissingDialog);

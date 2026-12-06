@@ -276,6 +276,7 @@
     '未作答': 'Skipped',
     '先選一個答案': 'Please choose an answer first',
     '正在為你計算用電安全測驗結果…': 'Calculating your electrical safety quiz score…',
+    '正在為你比對各國插座與電壓規格…': 'Matching plug & voltage specs for your trip…',
     '再玩一次': 'Play Again',
     '回到圖鑑': 'Back to Guide',
     '韓國': 'South Korea',
