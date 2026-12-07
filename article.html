@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="./css/article.css">
   <link rel="stylesheet" href="./css/article4.css">
   <link rel="stylesheet" href="./css/i18n.css">
+  <!-- 音效開關按鈕樣式 -->
+  <link rel="stylesheet" href="./css/sound.css">
   <!-- 進入章節 2 / 3 / 4（?id=1 / ?id=2 / ?id=3）時先於首繪前遮蔽主內容，待定位完成再淡入，避免先閃過章節 1 再亂跳 -->
   <script>
     if ('scrollRestoration' in history) {
@@ -118,6 +120,7 @@
       <!-- 下滑導引箭頭（位於副標上方 45h）＋ 36 級字距 20% 提問副標（位於主標下方 135h） -->
       <section class="why-safety-lead" id="why-safety-lead" aria-labelledby="why-safety-question">
         <button type="button" class="why-scroll-cue" id="why-scroll-cue" aria-label="往下滑動查看住宅起火因素統計">
+          <span class="scroll-cue-label" data-no-i18n>SCROLL</span>
           <svg class="why-scroll-cue-svg" viewBox="0 0 32 40" fill="none" aria-hidden="true">
             <path d="M16 4V34M16 34L6 24M16 34L26 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
@@ -339,7 +342,7 @@
               <!-- 左側：雙色互動圓餅圖（依選取項目動態切換橘色佔比） -->
               <div class="elec-pie-col">
                 <svg class="elec-pie-svg" viewBox="0 0 200 200" role="img" aria-label="電氣火災起火設備與部位佔比圓餅圖">
-                  <circle cx="100" cy="100" r="100" fill="#D9D9D9"/>
+                  <circle cx="100" cy="100" r="100" fill="#BEBBBA"/>
                   <circle
                     id="elec-pie-slice"
                     class="elec-pie-slice"
@@ -735,6 +738,15 @@
 
       <!-- ==================== 章節 2（02）主體區塊 ==================== -->
       <div class="chapter-body-02" id="chapter-body-02">
+      <!-- 章節 2 下滑導引純箭頭（獨立於 #chapter-stats 外層，避免被 JS 重繪清除） -->
+      <div class="chapter-scroll-cue-wrap">
+        <button type="button" class="chapter-scroll-cue chapter-scroll-cue--inline" id="ch2-scroll-cue" aria-label="往下滑動查看插頭重點數據">
+          <span class="scroll-cue-label" data-no-i18n>SCROLL</span>
+          <svg class="chapter-scroll-cue-svg" viewBox="0 0 32 40" fill="none" aria-hidden="true">
+            <path d="M16 4V34M16 34L6 24M16 34L26 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
       <!-- 下方兩排統計數據（GSAP ScrollTrigger 數字跳動效果，上下排間隔 90h） -->
       <section class="chapter-stats" id="chapter-stats" aria-label="插頭重點數據">
         <div class="stat-item">
@@ -930,8 +942,14 @@
 
         <!-- 章節 3（03）主體區塊：世界上的插頭規格種類＋雙排反向輪播＋四大規格＋五圓互動輪播＋黑圓開關 -->
         <div class="chapter-body-03" id="chapter-body-03">
-        <!-- 小標「世界上的插頭規格種類」與下方置中細黑底線（比照章節 2 小標樣式，距上方黑橘圈 270h、20 級、字距 20%） -->
-        <div class="chapter-types-header">
+        <!-- 小標「世界上的插頭規格種類」與下方置中細黑底線（上方內嵌純黑下滑導引箭頭） -->
+        <div class="chapter-types-header" id="chapter-types-header">
+          <button type="button" class="chapter-scroll-cue chapter-scroll-cue--on-orange" id="ch3-scroll-cue" aria-label="往下滑動查看世界上的插頭規格種類">
+            <span class="scroll-cue-label" data-no-i18n>SCROLL</span>
+            <svg class="chapter-scroll-cue-svg" viewBox="0 0 32 40" fill="none" aria-hidden="true">
+              <path d="M16 4V34M16 34L6 24M16 34L26 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
           <h2 class="chapter-types-heading">世界上的插頭規格種類</h2>
           <span class="chapter-types-divider" aria-hidden="true"></span>
         </div>
@@ -1123,8 +1141,14 @@
           </div>
         </section>
 
-        <!-- 章節 4 置中序言開頭（位於 Hero 下方 135h，比照 Apple 產品頁大字序言編排） -->
+        <!-- 章節 4 置中序言開頭（Hero 與箭頭間、箭頭與序言間皆再加 +90h，改為純箭頭下滑導引） -->
         <section class="ch4-intro-section" id="ch4-intro-section" aria-labelledby="ch4-intro-title">
+          <button type="button" class="ch4-scroll-cue" id="ch4-scroll-cue" aria-label="往下滑動閱讀萬用轉接設計">
+            <span class="scroll-cue-label" data-no-i18n>SCROLL</span>
+            <svg class="ch4-scroll-cue-svg" viewBox="0 0 32 40" fill="none" aria-hidden="true">
+              <path d="M16 4V34M16 34L6 24M16 34L26 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
           <p class="ch4-intro-kicker">萬用轉接設計</p>
           <h2 class="ch4-intro-title" id="ch4-intro-title">一顆萬用插頭，通電全球。</h2>
           <p class="ch4-intro-desc">將 EU 歐規、AUS 大陸規格與 UK 英規三組獨立伸縮插腳，濃縮進掌心大小的精巧機身。推開推桿，即可單手切換逾 150 個國家與地區的插座介面，無須再為不同目的地塞滿整袋轉接頭。頂部同步整合 20W GaN 雙 Type-C 與 USB-A 三埠快充，並內建 10A 安全保險絲與五重電路防護。一切電力所需，盡收這顆俐落方塊之中。這是萬用插頭，你最輕裝的跨國電力解答。</p>
@@ -1399,7 +1423,39 @@
                   <span class="ch4-apple-plus" aria-hidden="true">+</span>
                   <span class="ch4-apple-label">滑動插腳</span>
                 </button>
-                <div class="ch頹<button type="button" class="ch4-apple-trigger" aria-expanded="false">
+                <div class="ch4-apple-body">
+                  <div class="ch4-apple-body-inner">
+                    <p><strong>單手推拉切換，推到底自動鎖定。</strong>內建 EU、AUS/US、UK 三組獨立滑軌，一次僅能推出一組插腳，防止多組同時伸出造成短路或誤觸。</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ch4-apple-item" data-feature="1">
+                <button type="button" class="ch4-apple-trigger" aria-expanded="false">
+                  <span class="ch4-apple-plus" aria-hidden="true">+</span>
+                  <span class="ch4-apple-label">多國插孔</span>
+                </button>
+                <div class="ch4-apple-body">
+                  <div class="ch4-apple-body-inner">
+                    <p><strong>正面複合孔位＋側邊 USA/JP 副插座。</strong>內部採高彈性磷青銅夾片設計，無論扁腳、圓腳或八字腳都能穩固咬合，減少鬆動發熱。</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ch4-apple-item" data-feature="2">
+                <button type="button" class="ch4-apple-trigger" aria-expanded="false">
+                  <span class="ch4-apple-plus" aria-hidden="true">+</span>
+                  <span class="ch4-apple-label">安全保險絲</span>
+                </button>
+                <div class="ch4-apple-body">
+                  <div class="ch4-apple-body-inner">
+                    <p><strong>內建 10A 過載保護，並附備用保險絲。</strong>當總電流超過 10A 安全上限時保險絲會優先熔斷切電，旅途中可免工具直接替換備用管。</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ch4-apple-item" data-feature="3">
+                <button type="button" class="ch4-apple-trigger" aria-expanded="false">
                   <span class="ch4-apple-plus" aria-hidden="true">+</span>
                   <span class="ch4-apple-label">20W GaN 快充</span>
                 </button>
@@ -1756,6 +1812,8 @@
   <script src="./js/i18n.js"></script>
   <script src="./js/article.js"></script>
   <script src="./js/article4.js"></script>
+  <!-- 全站音效 -->
+  <script src="./js/sound.js"></script>
   <script src="./js/idle-redirect.js"></script>
 </body>
 </html>

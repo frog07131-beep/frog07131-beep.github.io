@@ -1,0 +1,212 @@
+/* =========================================
+   PLUG IN 全站音效控制樣式 (sound.css)
+   1. 首頁左下角圓形按鈕（兩階開／關切換）
+   2. 側邊選單 Menu 底部音量控制（距底部 90h = 8.06vh，喇叭靜音＋三條可點選聲波）
+   ========================================= */
+
+/* -----------------------------------------
+   1. 首頁左下角黑圓聲音按鈕狀態（兩階：開啟顯示聲波／關閉顯示叉叉）
+   ----------------------------------------- */
+.hero-sound-icon {
+  overflow: visible;
+}
+
+.hero-sound-speaker {
+  fill: currentColor;
+  transition: opacity 0.2s ease;
+}
+
+.hero-sound-wave,
+.hero-sound-cross {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  transition: opacity 0.2s ease;
+}
+
+/* 開啟狀態：顯示聲波、隱藏叉叉 */
+.hero-sound-wave {
+  opacity: 1;
+}
+
+.hero-sound-cross {
+  opacity: 0;
+}
+
+/* 關閉狀態（靜音）：隱藏聲波、顯示叉叉 */
+.hero-sound-btn[data-sound-level="0"] .hero-sound-wave {
+  opacity: 0;
+}
+
+.hero-sound-btn[data-sound-level="0"] .hero-sound-cross {
+  opacity: 1;
+}
+
+/* -----------------------------------------
+   2. 全站側邊選單 Menu 底部音量控制（距選單最底部 90h = 8.06vh）
+   ----------------------------------------- */
+.menu-drawer-panel {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 8.06vh; /* 90 / 1117 = 8.06vh，與設計稿 90h 對齊 */
+}
+
+.menu-sound-control {
+  margin-top: auto;
+  width: min(7.81vw, 12.09vh);  /* 135 / 1728 = 7.81vw，等比鎖定 135w × 90h (3:2) */
+  height: min(5.21vw, 8.06vh);  /* 90 / 1117 = 8.06vh，高度精準對齊 90h */
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0;
+  color: #E5550D;
+  opacity: 0;
+  transform: translateX(-28px);
+  transition: opacity 0.08s ease, transform 0.08s ease;
+  transition-delay: 0s;
+}
+
+/* 隨選單開啟最後一項之後滑入進場 */
+.menu-drawer.open .menu-sound-control {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 0.3s ease 0.72s,
+    transform 0.325s cubic-bezier(0.22, 1, 0.36, 1) 0.72s;
+}
+
+/* 喇叭本體（佔 135w 中左側 48w = 35.56%，點擊切換關閉／恢復開啟） */
+.menu-sound-mute-btn {
+  position: relative;
+  width: 35.56%;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: #E5550D;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.18s ease, opacity 0.2s ease, color 0.2s ease;
+}
+
+.menu-sound-mute-btn svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* 喇叭本體線條風格（依 135×90 座標等比粗度 stroke-width: 5） */
+.menu-sound-body-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* 靜音斜線（僅關閉時顯示） */
+.menu-sound-mute-slash {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.menu-sound-control[data-sound-level="0"] .menu-sound-mute-btn {
+  opacity: 0.75;
+}
+
+.menu-sound-control[data-sound-level="0"] .menu-sound-mute-slash {
+  opacity: 1;
+}
+
+.menu-sound-mute-btn:hover {
+  color: #FFFFFF;
+  transform: scale(1.06);
+}
+
+.menu-sound-mute-btn:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* 右側三條獨立可點擊的弧形聲波按鈕群組（佔 135w 中右側 87w = 64.44%，各 29w） */
+.menu-sound-waves {
+  display: inline-flex;
+  align-items: center;
+  width: 64.44%;
+  height: 100%;
+  margin-left: 0;
+}
+
+.menu-sound-wave-btn {
+  position: relative;
+  width: 33.3333%;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: rgba(229, 85, 13, 0.26); /* 未啟用段數：低飽和暗橘 */
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.menu-sound-wave-btn svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.menu-sound-wave-btn path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+/* 啟用中的音量段數：純品牌橘 */
+.menu-sound-wave-btn.is-active {
+  color: #E5550D;
+}
+
+/* 滑鼠預覽高亮段數（hover 到第 k 條時，1..k 條同步亮白提示） */
+.menu-sound-wave-btn.is-preview,
+.menu-sound-wave-btn:hover {
+  color: #FFFFFF;
+}
+
+.menu-sound-wave-btn:hover {
+  transform: scale(1.08);
+}
+
+.menu-sound-wave-btn:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* 尊重使用者「減少動態效果」偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .menu-sound-control,
+  .menu-drawer.open .menu-sound-control,
+  .menu-sound-mute-btn,
+  .menu-sound-wave-btn,
+  .hero-sound-wave,
+  .hero-sound-cross {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 225" width="360" height="225" fill="none">
-  <rect width="360" height="225" fill="#D9D9D9"/>
+  <rect width="360" height="225" fill="#BEBBBA"/>
   <!-- 極簡瑞士幾何：二腳（白圓）與三腳（黑圓）交疊圓環對照 -->
   <circle cx="104" cy="76" r="50" fill="#FFFFFF"/>
   <rect x="87" y="61" width="8" height="30" rx="1.5" fill="#000000"/>

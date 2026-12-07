@@ -5,7 +5,7 @@
   /* 色彩規範 (與 travel.css / guide.css / search.css 統一) */
   --bg-black: #000000;
   --brand-orange: #E5550D;
-  --card-gray: #D9D9D9;
+  --card-gray: #BEBBBA; /* 統一對齊全站標準中性灰 #BEBBBA */
   --pure-white: #FFFFFF;
   --text-muted: #464444;
   --hover-gray: #BEBBBA;

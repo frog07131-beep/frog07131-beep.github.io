@@ -5,7 +5,7 @@
   /* 色彩規範 */
   --bg-black: #000000;
   --brand-orange: #E5550D;
-  --card-gray: #D9D9D9;
+  --card-gray: #BEBBBA; /* 統一對齊全站標準中性灰 #BEBBBA */
   --pure-white: #FFFFFF;
   --text-muted: #464444;
 
@@ -791,14 +791,14 @@ body[data-view="detail"] .menu-nav-list a[data-nav-view="gallery"] {
   display: block;
 }
 
-/* 右下灰色條塊：預設佔右側 66.07%，滑入時向左滑展成滿版確認軌道 */
+/* 右下純白條塊：預設佔右側 66.07%，滑入時向左滑展成滿版確認軌道 */
 .plug-card-gray-bar {
   position: absolute;
   right: 0;
   bottom: 0;
   width: 66.07%;
   height: 16.67%;
-  background-color: var(--card-gray);
+  background-color: var(--pure-white);
   pointer-events: none;
   transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1009,6 +1009,7 @@ body[data-view="detail"] .menu-nav-list a[data-nav-view="gallery"] {
 }
 
 .detail-photo-circle {
+  position: relative;
   width: var(--detail-circle-size);
   height: var(--detail-circle-size);
   border-radius: 50%;
@@ -1019,6 +1020,48 @@ body[data-view="detail"] .menu-nav-list a[data-nav-view="gallery"] {
   justify-content: center;
   overflow: hidden;
   perspective: 1100px;
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+}
+
+.detail-photo-circle:hover,
+.detail-photo-circle:focus-visible {
+  transform: scale(1.03);
+  box-shadow: 0 0 0 3px rgba(229, 85, 13, 0.45), 0 1.4vh 3.2vh rgba(229, 85, 13, 0.28);
+  outline: none;
+}
+
+.detail-photo-circle:active {
+  transform: scale(0.99);
+}
+
+/* 下圓底部「3D 檢視」微提示膠囊：提示使用者點擊可展開 3D 立體檢視 */
+.detail-photo-3d-badge {
+  position: absolute;
+  bottom: 7.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.48vh 1.05vw 0.48vh calc(1.05vw + 0.16em);
+  border-radius: 999px;
+  background-color: rgba(0, 0, 0, 0.78);
+  color: var(--pure-white);
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: max(11px, calc(var(--stage-w) * 0.0075));
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0.86;
+  transition: background-color 0.22s ease, color 0.22s ease, opacity 0.22s ease, transform 0.22s ease;
+}
+
+.detail-photo-circle:hover .detail-photo-3d-badge,
+.detail-photo-circle:focus-visible .detail-photo-3d-badge {
+  background-color: var(--bg-black);
+  color: var(--brand-orange);
+  opacity: 1;
+  transform: translateX(-50%) translateY(-2px);
 }
 
 /* 類 3D 互動舞台：由單一 rAF 慣性循環統一驅動微幅懸浮與滑鼠傾斜，避免 CSS 動畫與 transition 打架 */
@@ -1336,4 +1379,188 @@ body[data-view="detail"] .menu-nav-list a[data-nav-view="gallery"] {
   letter-spacing: 0.16em;
   padding-left: 0.16em;
   color: currentColor;
+}
+
+/* ========================================================================
+   9. 1-3 插頭 3D 互動檢視彈窗（置中展開、背景暗化、橘黑白品牌視覺）
+   ======================================================================== */
+.plug-3d-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+.plug-3d-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.plug-3d-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.plug-3d-box {
+  position: relative;
+  z-index: 2;
+  width: min(1080px, 88vw);
+  height: min(720px, 84vh);
+  background-color: #0D0D0F;
+  border: 2px solid var(--brand-orange);
+  border-radius: 28px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.65);
+  transform: translateY(18px) scale(0.95);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.plug-3d-modal.is-open .plug-3d-box {
+  transform: translateY(0) scale(1);
+}
+
+/* 頂部資訊與視角控制列（左右內距 45w = 2.60vw） */
+.plug-3d-topbar {
+  padding: 18px 2.60vw; /* 左右 45 / 1728 = 45w */
+  background-color: var(--bg-black);
+  border-bottom: 1px solid rgba(229, 85, 13, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.plug-3d-identity {
+  display: flex;
+  align-items: center;
+  gap: 2.60vw; /* 45 / 1728 = 45w */
+  min-width: 0;
+}
+
+/* 左上 TYPE - X：純品牌橘字、無底框 */
+.plug-3d-type-badge {
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--brand-orange);
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+
+.plug-3d-serial {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--pure-white);
+  white-space: nowrap;
+}
+
+.plug-3d-desc {
+  font-size: 14px;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.68);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plug-3d-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.plug-3d-preset {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background-color: rgba(255, 255, 255, 0.06);
+  color: var(--pure-white);
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.plug-3d-preset:hover,
+.plug-3d-preset.is-active {
+  background-color: var(--pure-white);
+  border-color: var(--pure-white);
+  color: var(--bg-black);
+}
+
+.plug-3d-preset.is-toggle[aria-pressed="true"] {
+  background-color: var(--brand-orange);
+  border-color: var(--brand-orange);
+  color: var(--bg-black);
+  font-weight: 700;
+}
+
+/* 3D 畫布舞台：中性深灰棚拍漸層，讓橘、黑、白三色機身皆具高立體對比 */
+.plug-3d-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: radial-gradient(circle at 50% 45%, #38383E 0%, #1F1F24 52%, #111114 100%);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  overflow: hidden;
+}
+
+.plug-3d-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.plug-3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.plug-3d-hint {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 16px;
+  border-radius: 999px;
+  background-color: rgba(0, 0, 0, 0.48);
+  color: #BEBBBA;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plug-3d-modal,
+  .plug-3d-box,
+  .detail-photo-circle,
+  .detail-photo-3d-badge {
+    transition-duration: 0.01ms !important;
+  }
 }

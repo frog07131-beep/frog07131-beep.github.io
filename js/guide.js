@@ -872,6 +872,33 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // 點擊下圓橘底插頭（A–O 皆支援）展開置中 3D 互動檢視視窗
+  const plug3DViewer = typeof window.createPlug3DViewer === 'function'
+    ? window.createPlug3DViewer({
+        getPlugMeta: (typeKey) => PLUG_DATA[typeKey],
+        onTypeChange: (nextType) => {
+          if (PLUG_DATA[nextType]) {
+            switchView('detail', { type: nextType, replaceHistory: true });
+          }
+        }
+      })
+    : null;
+
+  if (detailPhotoCircle && plug3DViewer) {
+    const openCurrentPlug3D = () => {
+      if (state.view !== 'detail') return;
+      plug3DViewer.open(state.plugType);
+    };
+
+    detailPhotoCircle.addEventListener('click', openCurrentPlug3D);
+    detailPhotoCircle.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openCurrentPlug3D();
+      }
+    });
+  }
+
   // =========================================
   // 8. 頂部導覽與側邊選單互動
   // =========================================

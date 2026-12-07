@@ -10,6 +10,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/guide.css">
   <link rel="stylesheet" href="./css/i18n.css">
+  <!-- 音效開關按鈕樣式 -->
+  <link rel="stylesheet" href="./css/sound.css">
 </head>
 <body data-view="map">
 
@@ -228,11 +230,18 @@
         <img src="./img/plug-type-F.png" alt="TYPE-F 平面規格圖" id="detail-diagram-img" decoding="async">
       </div>
 
-      <!-- 下圓：橘色圓底 + 插頭立體插圖 A–O (406×406，含類 3D 微幅懸浮與視差傾斜) -->
-      <div class="detail-photo-circle" id="detail-photo-circle">
+      <!-- 下圓：橘色圓底 + 插頭立體插圖 A–O (406×406，可點擊展開 3D 互動檢視視窗) -->
+      <div
+        class="detail-photo-circle"
+        id="detail-photo-circle"
+        role="button"
+        tabindex="0"
+        aria-label="點擊展開 3D 插頭立體模型檢視"
+      >
         <div class="detail-photo-3d-stage" id="detail-photo-stage">
           <img src="./img/plug-3d-F.png" alt="TYPE-F 實體示意圖" id="detail-photo-img" data-plug-type="F" decoding="async">
         </div>
+        <span class="detail-photo-3d-badge" aria-hidden="true">3D 檢視</span>
       </div>
     </aside>
 
@@ -338,8 +347,38 @@
 
   </main>
 
+  <!-- ==================== 1-3 插頭 3D 互動檢視彈窗（置中展開，點擊任一處或 ESC 關閉返回） ==================== -->
+  <div class="plug-3d-modal" id="plug-3d-modal" role="dialog" aria-modal="true" aria-labelledby="plug-3d-type-badge" aria-hidden="true">
+    <div class="plug-3d-backdrop" id="plug-3d-backdrop"></div>
+    <div class="plug-3d-box">
+      <header class="plug-3d-topbar">
+        <div class="plug-3d-identity">
+          <span class="plug-3d-type-badge" id="plug-3d-type-badge">TYPE - F</span>
+          <span class="plug-3d-serial" id="plug-3d-serial">CEE 7/4</span>
+          <span class="plug-3d-desc" id="plug-3d-desc">北歐主要插頭規格，無極性設計</span>
+        </div>
+
+        <div class="plug-3d-controls">
+          <button type="button" class="plug-3d-preset is-active" data-preset="iso">立體斜角</button>
+          <button type="button" class="plug-3d-preset" data-preset="front">正面插腳</button>
+          <button type="button" class="plug-3d-preset is-toggle" id="plug-3d-autospin" aria-pressed="false">自動旋轉</button>
+        </div>
+      </header>
+
+      <div class="plug-3d-stage" id="plug-3d-stage" aria-label="可 360 度拖曳旋轉的插頭 3D 模型，點擊空白處可返回">
+        <canvas class="plug-3d-canvas" id="plug-3d-canvas" aria-hidden="true"></canvas>
+
+        <div class="plug-3d-hint">按住拖曳 360° 旋轉 · 滾輪縮放 · 點擊任一處返回</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
   <script src="./js/i18n.js"></script>
+  <script src="./js/plug-3d-viewer.js"></script>
   <script src="./js/guide.js"></script>
+  <!-- 全站音效 -->
+  <script src="./js/sound.js"></script>
   <script src="./js/idle-redirect.js"></script>
 </body>
 </html>

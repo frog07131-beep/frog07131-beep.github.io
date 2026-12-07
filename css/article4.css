@@ -52,15 +52,59 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
 }
 
 /* =========================================
-5.5 章節 4 置中序言開頭（位於 Hero 下方 135h，比照 Apple 產品頁大字序言編排）
+5.5 章節 4 置中序言開頭（箭頭上下各再 +90h → 總距 Hero 405h，採純箭頭下滑導引）
    ========================================= */
 .ch4-intro-section {
+  position: relative;
   width: 100%;
-  margin-top: var(--space-135-h); /* 距章節 4 開頭下方精準 135h (12.09vh) */
+  margin-top: calc(var(--space-225-h) + var(--space-180-h)); /* 原 225h + 上下各 90h = 405h (36.26vh) */
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
+}
+
+/* 章節 4 下滑導引（SCROLL ＋ 45w × 50h 箭頭，上下各保留加寬後的 +90h 留白） */
+.ch4-scroll-cue {
+  position: absolute;
+  bottom: calc(100% + 6.8vh + var(--space-90-h)); /* 原 6.8vh 再 +90h (8.06vh) = 14.86vh */
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.4vh 0.8vw;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(0.7vh + var(--space-45-h)); /* 原 0.7vh 再加 45h (4.03vh) */
+  background: transparent;
+  border: none;
+  color: var(--brand-orange);
+  cursor: pointer;
+  animation: ch4CueFloat 1.9s ease-in-out infinite;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.ch4-scroll-cue:hover,
+.ch4-scroll-cue:focus-visible {
+  color: var(--bg-black);
+  outline: none;
+}
+
+.ch4-scroll-cue-svg {
+  width: 2.60vw;  /* 45 / 1728，與章節 1～3 一致 */
+  height: 4.48vh; /* 50 / 1117，與章節 1～3 一致 */
+  display: block;
+}
+
+@keyframes ch4CueFloat {
+  0%, 100% {
+    transform: translate(-50%, 0);
+    opacity: 0.76;
+  }
+  50% {
+    transform: translate(-50%, 0.85vh);
+    opacity: 1;
+  }
 }
 
 .ch4-intro-kicker {
@@ -1476,7 +1520,7 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
 
 .ch4-bento-table {
   flex: 1;
-  background-color: var(--card-gray); /* 全站標準中性灰 #D9D9D9 */
+  background-color: var(--card-gray); /* 全站標準中性灰 #BEBBBA */
   border-radius: 1.39vw;
   padding: 2.2vh 2.1vw;
   display: flex;
@@ -1861,6 +1905,10 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
 @media (prefers-reduced-motion: reduce) {
   .chapter-deck-04 {
     margin-top: var(--space-90-h);
+  }
+
+  .ch4-scroll-cue {
+    animation: none !important;
   }
 
   .ch4-carousel-track,

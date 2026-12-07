@@ -10,6 +10,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/home.css">
   <link rel="stylesheet" href="./css/i18n.css">
+  <!-- 音效開關按鈕樣式 -->
+  <link rel="stylesheet" href="./css/sound.css">
 </head>
 <body>
 
@@ -114,12 +116,14 @@
       <path class="hero-logo-piece hero-logo-br" d="M70 54.5C70 63.0604 63.0604 70 54.5 70C45.9396 70 39 63.0604 39 54.5C39 45.9396 45.9396 39 54.5 39C63.0604 39 70 45.9396 70 54.5Z" fill="#E5550D"/>
     </svg>
 
-    <!-- 左下角橘底上的兩顆黑色圓按鈕（左為 Person 視覺按鈕不導頁，右為全站中英文切換按鈕） -->
+    <!-- 左下角橘底上的兩顆黑色圓按鈕（左為全站音效兩階開關，右為全站中英文切換按鈕） -->
     <div class="hero-bottom-dots">
-      <button type="button" class="hero-dot hero-circle-btn hero-person-btn" id="hero-person-btn" aria-label="個人帳號">
-        <svg class="hero-person-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="12" cy="7.8" r="3.5" stroke="currentColor" stroke-width="2.2"/>
-          <path d="M4.8 19.4V17.8C4.8 15.7 7.9 14.3 12 14.3C16.1 14.3 19.2 15.7 19.2 17.8V19.4H4.8Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter"/>
+      <button type="button" class="hero-dot hero-circle-btn hero-sound-btn" id="hero-sound-btn" data-sound-toggle data-sound-level="3" data-no-i18n aria-pressed="true" aria-label="關閉音效">
+        <svg class="hero-sound-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path class="hero-sound-speaker" d="M4 12h6l8-7v22l-8-7H4z" fill="currentColor"/>
+          <path class="hero-sound-wave" d="M22 11.5a6 6 0 0 1 0 9"/>
+          <path class="hero-sound-wave" d="M25.5 7.5a11.5 11.5 0 0 1 0 17"/>
+          <path class="hero-sound-cross" d="M22 12l8 8M30 12l-8 8"/>
         </svg>
       </button>
       <button type="button" class="hero-dot hero-circle-btn hero-lang-btn" id="lang-toggle-btn" data-lang-toggle data-no-i18n aria-pressed="false" aria-label="切換為英文 (Switch to English)">EN</button>
@@ -128,6 +132,8 @@
 
   <script src="./js/i18n.js"></script>
   <script src="./js/home.js"></script>
+  <!-- 全站音效 -->
+  <script src="./js/sound.js"></script>
   <script src="./js/idle-redirect.js"></script>
 </body>
 </html>

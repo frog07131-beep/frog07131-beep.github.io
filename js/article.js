@@ -207,6 +207,26 @@ document.addEventListener('DOMContentLoaded', () => {
   const counterEls = document.querySelectorAll('.counter');
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // 章節 2 / 3 下滑導引箭頭點擊平滑捲動至對應主體起點（不限單章或全章模式皆生效）
+  [
+    { btnId: 'ch2-scroll-cue', targetId: 'chapter-stats', offsetRatio: 0.14 },
+    { btnId: 'ch3-scroll-cue', targetId: 'chapter-types-header', offsetRatio: 0.12 }
+  ].forEach(({ btnId, targetId, offsetRatio }) => {
+    const btn = document.getElementById(btnId);
+    const targetEl = document.getElementById(targetId);
+    if (!btn || !targetEl) return;
+    btn.addEventListener('click', () => {
+      const targetTop = targetEl.getBoundingClientRect().top + window.scrollY;
+      const topOffset = window.innerHeight * offsetRatio;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const destY = Math.max(0, Math.min(maxScroll, targetTop - topOffset));
+      window.scrollTo({
+        top: destY,
+        behavior: prefersReducedMotion ? 'auto' : 'smooth'
+      });
+    });
+  });
+
   // =========================================
   // 3-0. 章節 1（01）滾動驅動標籤雲（原生 sticky 舞台＋rAF 絲滑插值，離線亦 100% 穩定）
   //      先置中聚攏成扇形標籤堆 → 往下滑動時 360° 綻放歸位為整齊 4×3 陣列；往上滑反向聚攏
@@ -812,6 +832,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (accordionSection && accordionItems.length) {
       let scrollAnimId = null;
+      const flipTimers = new Set();
+
+      // 統一管理短暫動畫計時器，避免快速連點時殘留舊狀態
+      function scheduleFlipTimer(fn, delayMs) {
+        const id = window.setTimeout(() => {
+          flipTimers.delete(id);
+          fn();
+        }, delayMs);
+        flipTimers.add(id);
+        return id;
+      }
+
+      function clearTransientFlipStates() {
+        flipTimers.forEach((id) => window.clearTimeout(id));
+        flipTimers.clear();
+        accordionItems.forEach((el) => {
+          el.classList.remove('is-flipping-open', 'is-flap-sweep', 'is-pushed-wave');
+          el.style.removeProperty('--wave-delay');
+        });
+      }
 
       function setAccordionOpen(item, open) {
         const headerBtn = item.querySelector('.why-accordion-header');
@@ -821,8 +861,39 @@ document.addEventListener('DOMContentLoaded', () => {
         if (panel) panel.setAttribute('aria-hidden', String(!open));
       }
 
+      // 觸發「3D 翻牌彈入」與「下方列依序被下推的速度波浪」
+      function triggerFlipFeedback(targetItem) {
+        if (prefersReducedMotion || !targetItem) return;
+
+        // 1. 標題列翻牌衝擊動畫（透過重排強制重播）
+        targetItem.classList.remove('is-flipping-open');
+        void targetItem.offsetWidth;
+        targetItem.classList.add('is-flipping-open');
+        scheduleFlipTimer(() => {
+          targetItem.classList.remove('is-flipping-open');
+        }, 420);
+
+        // 2. 找出位於目標列下方的前 5 筆可見列，依序錯開 24ms 觸發下壓翻動波浪
+        const visibleItems = accordionItems.filter((el) => !el.hidden);
+        const startPos = visibleItems.indexOf(targetItem);
+        if (startPos >= 0) {
+          const downstream = visibleItems.slice(startPos + 1, startPos + 6);
+          downstream.forEach((row, offset) => {
+            row.classList.remove('is-pushed-wave');
+            row.style.setProperty('--wave-delay', `${offset * 24}ms`);
+            void row.offsetWidth;
+            row.classList.add('is-pushed-wave');
+            scheduleFlipTimer(() => {
+              row.classList.remove('is-pushed-wave');
+              row.style.removeProperty('--wave-delay');
+            }, 420 + offset * 24);
+          });
+        }
+      }
+
       // 切換主題篩選（ALL / #用電安全 / #日常保養 / #出國必備）並更新左側索引筆數
       function applyWhyFilter(tag) {
+        clearTransientFlipStates();
         let visibleCount = 0;
         accordionItems.forEach((item) => {
           const match = tag === 'all' || item.dataset.whyTag === tag;
@@ -851,8 +922,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       });
 
-      // 快速俐落的平滑捲動至目標 Y（約 480ms 三次緩出，比原生 scrollIntoView 更明快順手）
-      function fastSmoothScrollTo(destY) {
+      // 高速衝刺下滑至目標 Y（420ms 四次方緩出 easeOutQuart：起手極具速度感、到位急停煞車）
+      function fastSmoothScrollTo(destY, { durationMs = 420, onProgress = null, onComplete = null } = {}) {
         if (scrollAnimId !== null) {
           cancelAnimationFrame(scrollAnimId);
           scrollAnimId = null;
@@ -862,44 +933,54 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (prefersReducedMotion) {
           window.scrollTo(0, targetY);
+          if (onProgress) onProgress(1);
+          if (onComplete) onComplete();
           return;
         }
 
         const startY = window.scrollY;
         const delta = targetY - startY;
-        const durationMs = 480;
         const startTime = performance.now();
 
         function stepScroll(now) {
           const t = Math.min(1, (now - startTime) / durationMs);
-          const eased = 1 - Math.pow(1 - t, 3);
+          // easeOutQuart：初速比原本三次方更快 33%，呈現俐落下衝＋急停煞車
+          const eased = 1 - Math.pow(1 - t, 4);
           window.scrollTo(0, startY + delta * eased);
+          if (onProgress) onProgress(t);
           if (t < 1) {
             scrollAnimId = requestAnimationFrame(stepScroll);
           } else {
             scrollAnimId = null;
+            if (onComplete) onComplete();
           }
         }
 
         scrollAnimId = requestAnimationFrame(stepScroll);
       }
 
-      // 點擊任一條標題長條：單開手風琴模式（一次僅展開一題，點選下一題時自動收回其他題目）
+      // 點擊任一條標題長條：單開手風琴模式＋3D 翻牌展開與下方列下推速度波
       accordionItems.forEach((item) => {
         const headerBtn = item.querySelector('.why-accordion-header');
         if (!headerBtn) return;
         headerBtn.addEventListener('click', () => {
-          const isOpen = item.classList.contains('is-open');
+          const willOpen = !item.classList.contains('is-open');
+          clearTransientFlipStates();
           accordionItems.forEach((other) => {
-            setAccordionOpen(other, other === item ? !isOpen : false);
+            setAccordionOpen(other, other === item ? willOpen : false);
           });
+          if (willOpen) {
+            triggerFlipFeedback(item);
+          }
           if (typeof ScrollTrigger !== 'undefined') {
             window.setTimeout(() => ScrollTrigger.refresh(), 440);
           }
         });
       });
 
-      // 點擊上方 4×3 標籤雲的任一問題膠囊：切回 ALL、展開對應 WHY 並快速下滑定位至該標題列
+      // 點擊上方 4×3 標籤雲的任一問題膠囊：
+      // 1. 先高速衝刺下滑並沿途觸發經過列的翻牌連拍（Split-Flap Sweep）
+      // 2. 即將抵達目標列瞬間（進度 62%）才立體翻開目標 WHY，完整看見翻牌與下推速度感
       questionPills.forEach((pill) => {
         pill.addEventListener('click', () => {
           const idx = parseInt(pill.dataset.whyIdx, 10);
@@ -908,9 +989,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
           applyWhyFilter('all');
 
-          // 先收起其他已展開的題目並展開目標題目，精準鎖定最終高度位置
-          accordionItems.forEach((item, i) => {
-            setAccordionOpen(item, i === idx);
+          // 先收起全部題目，確保目標列 Y 座標精準且在抵達瞬間再翻開
+          accordionItems.forEach((item) => {
+            setAccordionOpen(item, false);
           });
 
           const sectionTop = accordionSection.getBoundingClientRect().top + window.scrollY;
@@ -920,7 +1001,45 @@ document.addEventListener('DOMContentLoaded', () => {
           const topMargin = window.innerHeight * 0.14; // 避開頂部固定 Logo / Menu
           const finalY = sectionTop + filterBarH + idx * headerHeight - topMargin;
 
-          fastSmoothScrollTo(finalY);
+          // 沿途翻牌連拍：由第 0 列高速掃掠至目標列前 1 列（間隔約 22ms～34ms）
+          if (!prefersReducedMotion && idx > 0) {
+            const stepDelay = Math.min(34, Math.max(18, Math.round(210 / idx)));
+            for (let i = 0; i < idx; i += 1) {
+              const row = accordionItems[i];
+              scheduleFlipTimer(() => {
+                row.classList.remove('is-flap-sweep');
+                void row.offsetWidth;
+                row.classList.add('is-flap-sweep');
+                scheduleFlipTimer(() => {
+                  row.classList.remove('is-flap-sweep');
+                }, 230);
+              }, 70 + i * stepDelay);
+            }
+          }
+
+          let hasFlippedOpen = false;
+          function openTargetWithFlip() {
+            if (hasFlippedOpen) return;
+            hasFlippedOpen = true;
+            setAccordionOpen(targetItem, true);
+            triggerFlipFeedback(targetItem);
+            if (typeof ScrollTrigger !== 'undefined') {
+              scheduleFlipTimer(() => ScrollTrigger.refresh(), 440);
+            }
+          }
+
+          fastSmoothScrollTo(finalY, {
+            durationMs: 420,
+            onProgress: (t) => {
+              // 捲動進入尾段急停瞬間觸發目標列 3D 翻牌展開
+              if (t >= 0.62) {
+                openTargetWithFlip();
+              }
+            },
+            onComplete: () => {
+              openTargetWithFlip();
+            }
+          });
         });
       });
     }

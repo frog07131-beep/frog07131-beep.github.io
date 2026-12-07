@@ -5,7 +5,7 @@
   /* 色彩規範 */
   --bg-black: #000000;
   --brand-orange: #E5550D;
-  --card-gray: #D9D9D9;
+  --card-gray: #BEBBBA; /* 統一對齊全站標準中性灰 #BEBBBA */
   --pure-white: #FFFFFF;
   --hover-gray: #BEBBBA;
 
@@ -320,7 +320,7 @@ body {
 }
 
 /* =========================================
-5. 章節淺灰底板（距離左右 215w、距離上方 225h，浮動寬度）
+5. 章節純白底板（距離左右 215w、距離上方 225h，浮動寬度）
    ========================================= */
 .article-main {
   width: 100%;
@@ -341,7 +341,7 @@ html.is-chapter-booting .article-main {
   position: relative;
   width: 100%;
   min-height: calc(100vh - var(--sheet-top-gap));
-  background-color: var(--card-gray);
+  background-color: var(--pure-white);
   border-radius: var(--sheet-radius); /* 四角皆採 45w (2.60vw) 圓角收尾 */
   padding-bottom: var(--space-90-h);
   margin-bottom: var(--space-90-h);   /* 底部保留 90h (8.06vh) 黑底邊距 */
@@ -481,14 +481,96 @@ html.is-chapter-booting .article-main {
 /* =========================================
 7. 下方兩排統計數據（第一排：種類 15 / 頻率 50 - 60；第二排：電壓 100 - 240 / 引腳 2 - 3，排距 135h）
    ========================================= */
-.chapter-stats {
+.chapter-scroll-cue-wrap {
   width: 100%;
-  margin-top: calc(7.5vh + var(--space-225-h)); /* 原 7.5vh + 225h (20.14vh) = 27.64vh */
+  margin-top: calc(7.5vh + var(--space-90-h)); /* 與上方 Hero 保留充裕視覺間距 */
+  margin-bottom: var(--space-90-h);            /* 與下方統計數據精準間隔 90h (8.06vh) */
+  display: flex;
+  justify-content: center;
+}
+
+.chapter-stats {
+  position: relative;
+  width: 100%;
+  margin-top: 0;
   padding: 0 var(--space-90-w);
   display: grid;
   grid-template-columns: 1fr 1fr;
   row-gap: var(--space-135-h); /* 上下兩排數據以浮動 135h (原 90h + 45h = 12.09vh) 隔開 */
   align-items: start;
+}
+
+/* 全四章節共用：下滑導引 SCROLL 字樣（搭配下方 45w × 50h 箭頭） */
+.scroll-cue-label {
+  font-family: 'Inter', sans-serif;
+  font-size: max(11px, 0.75vw);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.28em;
+  padding-left: 0.28em; /* 補償尾字字距維持視覺居中 */
+  white-space: nowrap;
+}
+
+/* 章節 2 / 3 共用下滑導引（SCROLL ＋ 45w × 50h 箭頭） */
+.chapter-scroll-cue {
+  position: absolute;
+  bottom: calc(100% + var(--space-90-h)); /* 位於下方內容上方精準 90h (8.06vh) */
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.4vh 0.8vw;
+  background: transparent;
+  border: none;
+  color: var(--brand-orange);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(0.7vh + var(--space-45-h)); /* 原 0.7vh 再加 45h (4.03vh) */
+  cursor: pointer;
+  animation: whyCueFloat 1.9s ease-in-out infinite;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+/* 行內流式置中版本（供章節 2 獨立容器使用，僅做純上下浮動不偏移 X 軸） */
+.chapter-scroll-cue--inline {
+  position: relative;
+  bottom: auto;
+  left: auto;
+  transform: none;
+  animation: chapterCueFloatInline 1.9s ease-in-out infinite;
+}
+
+@keyframes chapterCueFloatInline {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translateY(0.81vh); /* 9 / 1117 */
+    opacity: 1;
+  }
+}
+
+.chapter-scroll-cue:hover,
+.chapter-scroll-cue:focus-visible {
+  color: var(--bg-black);
+  outline: none;
+}
+
+/* 章節 3（橘底）：箭頭改採純黑對比，滑過轉純白 */
+.chapter-scroll-cue--on-orange {
+  color: var(--bg-black);
+}
+
+.chapter-scroll-cue--on-orange:hover,
+.chapter-scroll-cue--on-orange:focus-visible {
+  color: var(--pure-white);
+}
+
+.chapter-scroll-cue-svg {
+  width: 2.60vw;  /* 45 / 1728 */
+  height: 4.48vh; /* 50 / 1117 */
+  display: block;
 }
 
 .stat-item {
@@ -1102,10 +1184,11 @@ body.is-deck-mode .chapter-sheet--02 {
   text-align-last: left;
 }
 
-/* 小標「世界上的插頭規格種類」與下方置中細黑線（比照章節 2 小標樣式，位於標籤下方 180h） */
+/* 小標「世界上的插頭規格種類」與下方置中細黑線（預留 270h 置放純黑下滑導引箭頭） */
 .chapter-types-header {
+  position: relative;
   width: 100%;
-  margin-top: var(--space-180-h); /* 180 / 1117 = 16.11vh */
+  margin-top: var(--space-270-h); /* 270 / 1117 = 24.17vh（原 180h + 90h 容納下滑導引箭頭） */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1767,8 +1850,8 @@ body.is-deck-mode .chapter-sheet--02 {
 
 /* 章節 1（黑底主題）底部「編輯資訊」色彩適配（距上方 WHY 13 精準 135h） */
 .chapter-sheet.theme-black .editorial-bar {
-  border-top-color: rgba(217, 217, 217, 0.42);
-  border-bottom-color: rgba(217, 217, 217, 0.42);
+  border-top-color: rgba(190, 187, 186, 0.42);
+  border-bottom-color: rgba(190, 187, 186, 0.42);
 }
 
 .chapter-sheet.theme-black .editorial-heading {
@@ -1789,7 +1872,7 @@ body.is-deck-mode .chapter-sheet--02 {
 }
 
 .chapter-sheet.theme-black .editorial-vline {
-  background-color: rgba(217, 217, 217, 0.42);
+  background-color: rgba(190, 187, 186, 0.42);
 }
 
 /* =========================================
@@ -1811,14 +1894,15 @@ body.is-deck-mode .chapter-sheet--02 {
   bottom: calc(100% + var(--space-45-h)); /* 精準位於副標上方 45 / 1117 = 4.03vh */
   left: 50%;
   transform: translateX(-50%);
-  width: 2.60vw;  /* 45 / 1728 */
-  height: 4.48vh; /* 50 / 1117，維持原本箭頭高度不拉伸 */
+  padding: 0.4vh 0.8vw;
   background: transparent;
   border: none;
   color: var(--brand-orange);
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: calc(0.7vh + var(--space-45-h)); /* 原 0.7vh 再加 45h (4.03vh) */
   cursor: pointer;
   animation: whyCueFloat 1.9s ease-in-out infinite;
   transition: color 0.2s ease, transform 0.2s ease;
@@ -1829,8 +1913,8 @@ body.is-deck-mode .chapter-sheet--02 {
 }
 
 .why-scroll-cue-svg {
-  width: 100%;
-  height: 100%;
+  width: 2.60vw;  /* 45 / 1728 */
+  height: 4.48vh; /* 50 / 1117，維持原本箭頭高度不拉伸 */
   display: block;
 }
 
@@ -2071,7 +2155,7 @@ body.is-deck-mode .chapter-sheet--02 {
   width: 0.174vw; /* 3 / 1728，對齊全站細線比例 */
   height: var(--stem-h, 50%);
   border-radius: 999px 999px 0 0;
-  background-color: rgba(217, 217, 217, 0.34);
+  background-color: rgba(190, 187, 186, 0.34);
   transform-origin: bottom center;
   transition: background-color 0.2s ease;
 }
@@ -2146,7 +2230,7 @@ body.is-deck-mode .chapter-sheet--02 {
   right: 0;
   top: 50%;
   height: 0.09vh;
-  background-color: rgba(217, 217, 217, 0.28);
+  background-color: rgba(190, 187, 186, 0.28);
   transform: translateY(-50%);
 }
 
@@ -2586,7 +2670,7 @@ body.is-deck-mode .chapter-sheet--02 {
   min-width: 7.4vw;
   padding: 0.63vh 1.16vw 0.63vh calc(1.16vw + 0.2em);
   border-radius: 999px;
-  border: 0.06vw solid rgba(217, 217, 217, 0.45);
+  border: 0.06vw solid rgba(190, 187, 186, 0.45);
   background-color: rgba(255, 255, 255, 0.06);
   font-size: var(--font-14); /* 14 / 1728 = 0.81vw */
   font-weight: 500;
@@ -2953,6 +3037,73 @@ body.is-deck-mode .chapter-sheet--02 {
   letter-spacing: 0.4em;        /* 40% 字距 */
   padding-left: 0.4em;          /* 補償尾字字距維持左右視覺置中 */
   user-select: none;
+  cursor: pointer;
+}
+
+/* 尚未點擊展開時：整組疊合的 WHY 膠囊持續呼吸放大縮小，並自頂層 WHY 擴散柔光漣漪，引導點擊 */
+.why-cloud-section:not(.is-expanded) .why-cloud-grid {
+  cursor: pointer;
+  transform-origin: center center;
+  animation: whyStackPulse 1.85s ease-in-out infinite;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.why-cloud-section:not(.is-expanded) .why-cloud-grid:hover {
+  animation: none;
+  transform: scale(1.11);
+}
+
+.why-cloud-section:not(.is-expanded) .why-cloud-grid:active {
+  animation: none;
+  transform: scale(0.96);
+}
+
+/* 疊合最上層的中央 WHY 膠囊（第 3 排第 2 顆，z-index: 14）：加上同步呼吸光暈與擴散外圈 */
+.why-cloud-section:not(.is-expanded) .why-cloud-row:nth-child(3) .why-pill--accent {
+  animation: whyStackGlow 1.85s ease-in-out infinite;
+}
+
+.why-cloud-section:not(.is-expanded) .why-cloud-row:nth-child(3) .why-pill--accent::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--line-weight) * -1);
+  border-radius: 999px;
+  border: 2px solid var(--brand-orange);
+  pointer-events: none;
+  animation: whyStackRipple 1.85s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.why-cloud-section:not(.is-expanded) .why-cloud-grid:hover .why-cloud-row:nth-child(3) .why-pill--accent {
+  box-shadow: 0 0 2.6vw rgba(229, 85, 13, 0.62);
+}
+
+@keyframes whyStackPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.09);
+  }
+}
+
+@keyframes whyStackGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 rgba(229, 85, 13, 0);
+  }
+  50% {
+    box-shadow: 0 0 2.2vw rgba(229, 85, 13, 0.48);
+  }
+}
+
+@keyframes whyStackRipple {
+  0% {
+    transform: scale(1, 1);
+    opacity: 0.72;
+  }
+  75%, 100% {
+    transform: scale(1.18, 1.56);
+    opacity: 0;
+  }
 }
 
 /* =========================================
@@ -2968,6 +3119,7 @@ body.is-deck-mode .chapter-sheet--02 {
   margin-top: var(--space-90-h);
   display: flex;
   flex-direction: column;
+  perspective: 1400px;           /* 建立整組翻牌清單的 3D 透視景深 */
 }
 
 /* 極簡表頭篩選列（三欄網格：INDEX · 13 ｜ ALL ｜ 右側 26.5vw 三分類） */
@@ -2979,8 +3131,8 @@ body.is-deck-mode .chapter-sheet--02 {
   grid-template-columns: 1fr auto var(--why-right-col);
   align-items: center;
   column-gap: 1.6vw;
-  border-top: 1px solid rgba(217, 217, 217, 0.24);
-  border-bottom: 1px solid rgba(217, 217, 217, 0.24);
+  border-top: 1px solid rgba(190, 187, 186, 0.24);
+  border-bottom: 1px solid rgba(190, 187, 186, 0.24);
   background-color: var(--bg-black);
 }
 
@@ -3017,7 +3169,7 @@ body.is-deck-mode .chapter-sheet--02 {
 
 .why-filter-btn:hover {
   color: var(--pure-white);
-  border-color: rgba(217, 217, 217, 0.35);
+  border-color: rgba(190, 187, 186, 0.35);
 }
 
 .why-filter-btn.is-active {
@@ -3028,13 +3180,28 @@ body.is-deck-mode .chapter-sheet--02 {
 }
 
 .why-accordion-item {
+  position: relative;
+  z-index: 1;
   width: 100%;
   display: flex;
   flex-direction: column;
-  border-bottom: 1px solid rgba(217, 217, 217, 0.22);
+  border-bottom: 1px solid rgba(190, 187, 186, 0.22);
+  transform-style: preserve-3d;
+  perspective: 1200px;
+  transition: box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 展開中的題目浮起於列表上層，並往下方相鄰列投射立體翻牌陰影 */
+.why-accordion-item.is-open {
+  z-index: 6;
+  box-shadow:
+    0 2.2vh 3.8vh rgba(0, 0, 0, 0.78),
+    0 0.45vh 1.1vh rgba(0, 0, 0, 0.52);
 }
 
 .why-accordion-header {
+  position: relative;
+  z-index: 3;
   width: 100%;
   height: var(--space-90-h); /* 90 / 1117 = 8.06vh 緊湊行高，一屏可總覽 10 列以上 */
   padding: 0 9vw;
@@ -3048,7 +3215,108 @@ body.is-deck-mode .chapter-sheet--02 {
   text-align: left;
   font-family: 'Inter', 'Noto Sans TC', sans-serif;
   cursor: pointer;
-  transition: background-color 0.18s ease;
+  overflow: hidden;
+  transform-origin: center top;
+  backface-visibility: hidden;
+  transition:
+    background-color 0.16s ease,
+    box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 翻牌掃光高光層（平時隱藏，翻牌瞬間高速劃過製造速度反光感） */
+.why-accordion-header::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.06) 45%,
+    rgba(0, 0, 0, 0.28) 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 展開中橘色標題列底緣投下實體陰影至下方純白翻牌上緣 */
+.why-accordion-item.is-open .why-accordion-header {
+  box-shadow: 0 1.2vh 2.2vh rgba(0, 0, 0, 0.34);
+}
+
+/* 點擊翻開瞬間：標題列高速 3D 翻牌「喀噠」彈入＋反光掠過 */
+.why-accordion-item.is-flipping-open .why-accordion-header {
+  animation: whyHeaderFlipSnap 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.why-accordion-item.is-flipping-open .why-accordion-header::after {
+  animation: whyFlipSheen 0.32s ease-out both;
+}
+
+/* 從上方問題膠囊快速下滑經過時：沿途每一列如車站翻牌時刻表高速連拍掃過 */
+.why-accordion-item.is-flap-sweep .why-accordion-header {
+  animation: whyFlapSweep 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.why-accordion-item.is-flap-sweep .why-accordion-header::after {
+  background: linear-gradient(
+    180deg,
+    rgba(229, 85, 13, 0.36) 0%,
+    rgba(255, 255, 255, 0.14) 50%,
+    rgba(0, 0, 0, 0.35) 100%
+  );
+  animation: whyFlipSheen 0.22s ease-out both;
+}
+
+/* 被展開卡片往下推開的下方列：依序錯開產生高速下壓與微幅翻牌回彈波浪 */
+.why-accordion-item.is-pushed-wave {
+  animation: whyPushedWave 0.36s cubic-bezier(0.16, 1, 0.3, 1) var(--wave-delay, 0ms) both;
+}
+
+@keyframes whyHeaderFlipSnap {
+  0% {
+    transform: perspective(1200px) rotateX(-28deg) translateY(-0.5vh);
+  }
+  58% {
+    transform: perspective(1200px) rotateX(4.5deg) translateY(0.15vh);
+  }
+  100% {
+    transform: perspective(1200px) rotateX(0deg) translateY(0);
+  }
+}
+
+@keyframes whyFlapSweep {
+  0% {
+    transform: perspective(1200px) rotateX(-38deg);
+    background-color: rgba(229, 85, 13, 0.26);
+  }
+  55% {
+    transform: perspective(1200px) rotateX(6deg);
+    background-color: rgba(229, 85, 13, 0.1);
+  }
+  100% {
+    transform: perspective(1200px) rotateX(0deg);
+  }
+}
+
+@keyframes whyPushedWave {
+  0% {
+    transform: perspective(1200px) translateY(-1.2vh) rotateX(13deg);
+  }
+  62% {
+    transform: perspective(1200px) translateY(0.32vh) rotateX(-2.5deg);
+  }
+  100% {
+    transform: perspective(1200px) translateY(0) rotateX(0deg);
+  }
+}
+
+@keyframes whyFlipSheen {
+  0% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 /* 滑鼠移入或展開中：整條反轉亮起品牌橘 #E5550D＋純黑字，取代靜態斑馬條紋 */
@@ -3103,7 +3371,7 @@ body.is-deck-mode .chapter-sheet--02 {
   min-width: 7.4vw;
   padding: 0.62vh 1.15vw 0.62vh 1.3vw;
   border-radius: 999px;
-  border: 1px solid rgba(217, 217, 217, 0.45);
+  border: 1px solid rgba(190, 187, 186, 0.45);
   background-color: rgba(255, 255, 255, 0.06);
   font-family: 'Inter', 'Noto Sans TC', sans-serif;
   font-size: 0.81vw; /* 約 14 / 1728 */
@@ -3162,12 +3430,16 @@ body.is-deck-mode .chapter-sheet--02 {
   color: var(--brand-orange);
 }
 
-/* 純白展開內文抽屜（採 CSS Grid 0fr → 1fr 平滑伸縮，自動推移下方列） */
+/* 純白展開內文抽屜（高速 0fr → 1fr 推進＋上緣鉸鏈 3D 下翻翻牌與投影） */
 .why-accordion-panel {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-rows: 0fr;
   background-color: var(--pure-white);
-  transition: grid-template-rows 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  perspective: 1300px;
+  transform-style: preserve-3d;
+  transition: grid-template-rows 0.34s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .why-accordion-item.is-open .why-accordion-panel {
@@ -3175,10 +3447,69 @@ body.is-deck-mode .chapter-sheet--02 {
 }
 
 .why-accordion-panel-inner {
+  position: relative;
   overflow: hidden;
+  transform-origin: center top;
+  backface-visibility: hidden;
+  transform: perspective(1300px) rotateX(-76deg);
+  opacity: 0.15;
+  filter: brightness(0.76);
+  transition:
+    transform 0.24s cubic-bezier(0.4, 0, 1, 1),
+    opacity 0.2s ease,
+    filter 0.24s ease;
+}
+
+/* 翻牌鉸鏈上緣漸層陰影（呼應立體翻牌上層卡片壓在白紙上方的真實投影） */
+.why-accordion-panel-inner::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3.4vh;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.28) 0%,
+    rgba(0, 0, 0, 0.08) 52%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+.why-accordion-item.is-open .why-accordion-panel-inner {
+  transform: perspective(1300px) rotateX(0deg);
+  opacity: 1;
+  filter: brightness(1);
+  animation: whyCardFlipDown 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes whyCardFlipDown {
+  0% {
+    transform: perspective(1300px) rotateX(-82deg);
+    opacity: 0.22;
+    filter: brightness(0.68);
+  }
+  62% {
+    transform: perspective(1300px) rotateX(6deg);
+    opacity: 1;
+    filter: brightness(1.02);
+  }
+  84% {
+    transform: perspective(1300px) rotateX(-1.6deg);
+    filter: brightness(1);
+  }
+  100% {
+    transform: perspective(1300px) rotateX(0deg);
+    opacity: 1;
+    filter: brightness(1);
+  }
 }
 
 .why-accordion-answer {
+  position: relative;
+  z-index: 1;
   padding: var(--space-45-h) calc(14vw + var(--space-135-w)) var(--space-45-h) 9vw; /* 左緣對齊上方 WHY 字首，右緣向左縮減 135w (7.81vw) */
   font-size: var(--font-20);
   font-weight: 400;
@@ -3186,6 +3517,17 @@ body.is-deck-mode .chapter-sheet--02 {
   letter-spacing: 0.2em;
   color: var(--bg-black);
   text-align: justify;
+  opacity: 0;
+  transform: translateY(-1.4vh);
+  transition:
+    opacity 0.22s ease,
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.why-accordion-item.is-open .why-accordion-answer {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.05s;
 }
 
 /* =========================================
@@ -3359,7 +3701,23 @@ html.is-chapter-booting .chapter-top-btn {
   .plug-stamp-ring,
   .showcase-ring-svg,
   .showcase-up-arrow,
-  .why-scroll-cue {
+  .why-scroll-cue,
+  .chapter-scroll-cue,
+  .why-cloud-section:not(.is-expanded) .why-cloud-grid,
+  .why-cloud-section:not(.is-expanded) .why-cloud-row:nth-child(3) .why-pill--accent,
+  .why-cloud-section:not(.is-expanded) .why-cloud-row:nth-child(3) .why-pill--accent::after,
+  .why-accordion-item.is-pushed-wave,
+  .why-accordion-item.is-flipping-open .why-accordion-header,
+  .why-accordion-item.is-flipping-open .why-accordion-header::after,
+  .why-accordion-item.is-flap-sweep .why-accordion-header,
+  .why-accordion-item.is-flap-sweep .why-accordion-header::after,
+  .why-accordion-item.is-open .why-accordion-panel-inner {
     animation: none !important;
+  }
+
+  .why-accordion-panel-inner,
+  .why-accordion-answer {
+    transform: none !important;
+    filter: none !important;
   }
 }

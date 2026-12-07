@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 225" width="360" height="225" fill="none">
-  <rect width="360" height="225" fill="#D9D9D9"/>
+  <rect width="360" height="225" fill="#BEBBBA"/>
   <!-- 極簡瑞士幾何：三組放大圓形國際插座代表（美式扁孔／歐式雙圓／英式三矩形） -->
   <g transform="translate(56 76)">
     <circle r="38" fill="#FFFFFF"/>

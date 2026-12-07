@@ -5,7 +5,7 @@
   /* 色彩規範 */
   --bg-black: #000000;
   --brand-orange: #E5550D;
-  --card-gray: #D9D9D9;
+  --card-gray: #BEBBBA; /* 統一對齊全站標準中性灰 #BEBBBA */
   --pure-white: #FFFFFF;
   --text-muted: #464444;
   --hover-gray: #BEBBBA;
@@ -430,11 +430,11 @@ body {
   white-space: nowrap;
 }
 
-/* 右側灰色詳細資訊卡 (1076 × 179) */
+/* 右側純白詳細資訊卡 (1076 × 179) */
 .result-content {
   width: var(--detail-w);
   height: 16.03vh; /* 179 / 1117 */
-  background-color: var(--card-gray);
+  background-color: var(--pure-white);
   border-radius: var(--card-radius);
   padding-left: 2.60vw;  /* 45 / 1728 */
   padding-right: 1.33vw; /* 23 / 1728 */

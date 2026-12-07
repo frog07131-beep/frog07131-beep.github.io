@@ -5,7 +5,7 @@
   --bg-black: #000000;
   --brand-orange: #E5550D;
   --pure-white: #FFFFFF;
-  --card-gray: #D9D9D9;
+  --card-gray: #BEBBBA; /* 統一對齊全站標準中性灰 #BEBBBA */
   --text-muted: #464444;
 
   --line-weight: 0.174vw;        /* 3 / 1728 */
@@ -468,7 +468,7 @@ body {
   background-color: var(--bg-black);
 }
 
-/* 左下兩顆黑圓共用按鈕質感（左：Person 按鈕不導頁；右：EN / 中文 切換鈕） */
+/* 左下兩顆黑圓共用按鈕質感（左：全站聲音控制鈕；右：EN / 中文 切換鈕） */
 .hero-circle-btn {
   pointer-events: auto;
   border: none;
@@ -500,9 +500,10 @@ body {
   transform: scale(0.97);
 }
 
-.hero-person-icon {
-  width: 48%;
-  height: 48%;
+/* 第 1 顆黑圓：首頁聲音控制圖示尺寸 */
+.hero-sound-icon {
+  width: 54%;
+  height: 54%;
   display: block;
 }
 

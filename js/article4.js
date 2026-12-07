@@ -1462,8 +1462,8 @@ document.addEventListener('DOMContentLoaded', () => {
       specs: ['額定 10A / 2500W', '過載自動熔斷切電'],
       svg: `<svg viewBox="0 0 420 150" fill="none">
         <rect x="44" y="42" width="332" height="66" rx="33" fill="#18181B" stroke="rgba(255,255,255,0.22)" stroke-width="1.8"/>
-        <rect x="44" y="42" width="66" height="66" rx="16" fill="#D9D9D9"/>
-        <rect x="310" y="42" width="66" height="66" rx="16" fill="#D9D9D9"/>
+        <rect x="44" y="42" width="66" height="66" rx="16" fill="#BEBBBA"/>
+        <rect x="310" y="42" width="66" height="66" rx="16" fill="#BEBBBA"/>
         <path d="M100 75H158L174 56L194 94L214 56L234 94L250 75H320" stroke="#E5550D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`
     },
@@ -1480,7 +1480,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <text x="210" y="116" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700" letter-spacing="1.5">USB-C1</text>
         <rect x="302" y="24" width="46" height="74" rx="8" fill="#121214" stroke="#FFFFFF" stroke-width="2"/>
         <rect x="325" y="34" width="13" height="54" rx="3" fill="#E5550D"/>
-        <text x="325" y="116" text-anchor="middle" fill="#D9D9D9" font-size="11" font-weight="700" letter-spacing="1.5">USB-A1</text>
+        <text x="325" y="116" text-anchor="middle" fill="#BEBBBA" font-size="11" font-weight="700" letter-spacing="1.5">USB-A1</text>
       </svg>`
     },
     {
@@ -1619,6 +1619,24 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     selectAppleFeature(0, false);
+  }
+
+  // =========================================
+  // 0. 章節 4 SCROLL 下滑導引按鈕：點擊平滑捲動至序言開頭區塊
+  // =========================================
+  const ch4ScrollCueBtn = document.getElementById('ch4-scroll-cue');
+  const ch4IntroEl = document.getElementById('ch4-intro-section');
+  if (ch4ScrollCueBtn && ch4IntroEl) {
+    ch4ScrollCueBtn.addEventListener('click', () => {
+      const targetTop = ch4IntroEl.getBoundingClientRect().top + window.scrollY;
+      const topOffset = window.innerHeight * 0.14; // 避開頂部固定 Logo / Menu 並讓序言完整置中
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const destY = Math.max(0, Math.min(maxScroll, targetTop - topOffset));
+      window.scrollTo({
+        top: destY,
+        behavior: prefersReducedMotion ? 'auto' : 'smooth'
+      });
+    });
   }
 
   // =========================================
