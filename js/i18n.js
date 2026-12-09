@@ -100,6 +100,17 @@
     '無': 'None',
     '約 5–6 A': '~5–6 A',
     '127 V 或 220 V；230 V': '127 V or 220 V; 230 V',
+    '10 A／16 A': '10 A / 16 A',
+    '10 A／20 A': '10 A / 20 A',
+    'Type-C、E、F': 'Type-C, E, F',
+    'TYPE-A、B': 'TYPE-A, B',
+    'TYPE-A、C': 'TYPE-A, C',
+    'TYPE-B、F': 'TYPE-B, F',
+    '3D 檢視': '3D View',
+    '正面插腳': 'Front Pins',
+    '按住拖曳 360° 旋轉 · 滾輪縮放 · 點擊任一處返回': 'Drag to rotate 360° · Scroll to zoom · Click anywhere to return',
+    '上一頁': 'Previous Page',
+    '返回插座世界地圖': 'Back to Socket World Map',
     '引腳數-2': 'Pins: 2',
     '引腳中心距- 12.7毫米': 'Pin spacing: 12.7 mm',
     '引腳寬度- 1.5毫米': 'Pin thickness: 1.5 mm',
@@ -274,7 +285,7 @@
     '你選': 'Yours',
     '正確': 'Answer',
     '未作答': 'Skipped',
-    '先選一個答案': 'Please choose an answer first',
+    '先選一個答案': 'Pick an answer first',
     '正在為你計算用電安全測驗結果…': 'Calculating your electrical safety quiz score…',
     '正在為你比對各國插座與電壓規格…': 'Matching plug & voltage specs for your trip…',
     '再玩一次': 'Play Again',
@@ -581,6 +592,8 @@
     '單手推拉切換，推到底自動鎖定。': 'One-hand slide & auto-lock.',
     '內建 EU、AUS、UK 三組獨立滑軌，一次僅能推出一組插腳，防止多組同時伸出造成短路或誤觸。':
       'Built-in EU, AUS, and UK independent tracks allow only one pin set to deploy at a time, preventing accidental contact or shorts.',
+    '內建 EU、AUS/US、UK 三組獨立滑軌，一次僅能推出一組插腳，防止多組同時伸出造成短路或誤觸。':
+      'Built-in EU, AUS/US, and UK independent tracks allow only one pin set to deploy at a time, preventing accidental contact or shorts.',
     '多國插孔': 'Universal Socket',
     '正面複合孔位＋側邊 USA/JP 副插座。': 'Front universal face + side USA/JP socket.',
     '內部採高彈性磷青銅夾片設計，無論扁腳、圓腳或八字腳都能穩固咬合，減少鬆動發熱。':
@@ -702,7 +715,13 @@
     '返回章節 1': 'Back to Chapter 1',
     '返回章節 2': 'Back to Chapter 2',
     '返回章節 3': 'Back to Chapter 3',
-    '返回章節 4': 'Back to Chapter 4'
+    '返回章節 4': 'Back to Chapter 4',
+    '返回測驗說明頁': 'Back to Quiz Intro',
+    '回到上一題': 'Previous Question',
+    '完成測驗並查看結果': 'Finish Quiz & View Results',
+    '前往下一題': 'Next Question',
+    '對應至': 'to',
+    '正在前往章節 4：拆解萬用插頭…': 'Opening Chapter 4: Universal Adapter…'
   };
 
   // Build normalized lookup table
@@ -721,7 +740,7 @@
   };
 
   function translateText(raw) {
-    if (!raw || !/[\u4e00-\u9fff]/.test(raw)) return raw;
+    if (!raw || !/[\u4e00-\u9fff、／]/.test(raw)) return raw;
     const norm = normalizeKey(raw);
     if (Object.prototype.hasOwnProperty.call(DICT, norm)) {
       return DICT[norm];
@@ -746,12 +765,28 @@
     if ((m = norm.match(/^第\s*(\d+)\s*題$/))) {
       return `Q ${m[1]}`;
     }
-    // "正確答案 A · Type-G" or "正確答案 A · 韓國"
+    // "正確答案 A · Type-G" or "正確答案 A · 全世界大部分國家的電壓都能用，只要注意插頭形狀"
+    if ((m = norm.match(/^正確答案\s*([A-Z])\s*[·・]\s*(.+)$/))) {
+      const optTranslated = translateText(m[2].trim());
+      return `Correct Answer: ${m[1]} · ${optTranslated}`;
+    }
+    // 結算頁 Yours / Answer 小卡："B · 只能在 100V 的日本使用"、"A · 全世界大部分國家的電壓都能用，只要注意插頭形狀"
+    if ((m = norm.match(/^([A-Z])\s*[·・]\s*(.+)$/))) {
+      const optTranslated = translateText(m[2].trim());
+      if (optTranslated !== m[2].trim()) {
+        return `${m[1]} · ${optTranslated}`;
+      }
+    }
     if ((m = norm.match(/^正確答案\s*(.+)$/))) {
-      let rest = m[1].trim();
-      Object.keys(DICT).forEach((k) => {
-        if (rest.includes(k)) rest = rest.replace(k, DICT[k]);
-      });
+      const restRaw = m[1].trim();
+      const exact = translateText(restRaw);
+      if (exact !== restRaw) return `Correct Answer: ${exact}`;
+      let rest = restRaw;
+      Object.keys(DICT)
+        .sort((a, b) => b.length - a.length)
+        .forEach((k) => {
+          if (rest.includes(k)) rest = rest.replace(k, DICT[k]);
+        });
       return `Correct Answer: ${rest}`;
     }
     // "臺灣 → 中國（三孔）" / "日本 → 英國（二孔）"
@@ -786,12 +821,21 @@
     if ((m = norm.match(/^返回章節\s*(\d+)\s*頂部$/))) {
       return `Back to Chapter ${m[1]} Top`;
     }
-    // Multi-paragraph body with embedded newlines (e.g., Chapter 4 hero body)
+    // Multi-paragraph / multi-line text (e.g., Chapter 4 hero body or guide.js 5-line Pin Specs)
     if (raw.includes('\n')) {
       const joined = normalizeKey(raw);
       if (Object.prototype.hasOwnProperty.call(DICT, joined)) {
         return DICT[joined];
       }
+      const lines = raw.split('\n');
+      let anyChanged = false;
+      const mapped = lines.map((line) => {
+        if (!line.trim()) return line;
+        const translatedLine = translateText(line);
+        if (translatedLine !== line) anyChanged = true;
+        return translatedLine;
+      });
+      if (anyChanged) return mapped.join('\n');
     }
     // "查看 TYPE-A 插頭詳細介紹" / aria-labels
     if ((m = norm.match(/^查看\s*TYPE-([A-O])\s*插頭詳細介紹$/))) {
@@ -871,9 +915,9 @@
 
     const current = node.nodeValue || '';
     if (!origTextMap.has(node)) {
-      if (!/[\u4e00-\u9fff]/.test(current)) return;
+      if (!/[\u4e00-\u9fff、／]/.test(current)) return;
       origTextMap.set(node, current);
-    } else if (/[\u4e00-\u9fff]/.test(current)) {
+    } else if (/[\u4e00-\u9fff、／]/.test(current)) {
       // Dynamic JS updated this node with fresh Chinese text -> refresh original Chinese snapshot
       origTextMap.set(node, current);
     }

@@ -82,18 +82,99 @@ html.lang-en .map-heading {
   letter-spacing: 0.04em;
 }
 
-html.lang-en .region-label,
-html.lang-en .spec-tab-btn,
-html.lang-en .gallery-spec-btn {
+/* 英文版世界地圖底部列：維持與中文版一致的左側起點 (12.38vw)，四組規格均分對齊地圖寬度並於右側預留與 NEXT 圓鈕之淨空 */
+html.lang-en .map-controls {
+  padding-left: 12.38vw;
+  padding-right: var(--nav-pad-x);
+  gap: 5.5vw;
+}
+
+html.lang-en .map-btn-group {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: space-between;
+  gap: 2.2vw;
+}
+
+html.lang-en .region-btn {
+  gap: 1.45vw;
+}
+
+html.lang-en .region-circle {
+  width: min(4.35vw, 6.8vh);
+  height: min(4.35vw, 6.8vh);
+}
+
+html.lang-en .region-label {
+  font-size: calc(var(--stage-w) * 0.0182);
+  line-height: 1.22;
   letter-spacing: 0.04em;
 }
 
-html.lang-en .detail-desc,
-html.lang-en .accordion-title,
-html.lang-en .spec-label,
-html.lang-en .spec-value,
-html.lang-en .safety-label,
-html.lang-en .safety-value {
+html.lang-en .gallery-heading {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  letter-spacing: 0.04em;
+  padding-left: 0.04em;
+}
+
+/* 英文版插頭圖鑑分頁列：寬度對齊下方五欄卡片網格 (75.23%) 並均分五組標籤，徹底消除左右裁切與字距過寬 */
+html.lang-en .spec-tabs-bar {
+  width: var(--card-grid-w);
+  justify-content: space-between;
+  gap: 0;
+}
+
+html.lang-en .spec-tab,
+html.lang-en .spec-tab-btn,
+html.lang-en .gallery-spec-btn {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  letter-spacing: 0.04em;
+}
+
+html.lang-en .spec-tab {
+  font-size: calc(var(--stage-w) * 0.0135);
+  font-weight: 500;
+  padding: 0 calc(var(--stage-w) * 0.016);
+}
+
+html.lang-en .spec-tab.tab-all {
+  min-width: calc(var(--stage-w) * 0.068);
+  font-size: calc(var(--stage-w) * 0.0155);
+  letter-spacing: 0.08em;
+  padding: 0 calc(var(--stage-w) * 0.018);
+}
+
+/* 英文版詳細介紹頁（1-3）：放寬左側欄位寬度並收斂英文字距，防止 Compatible Sockets 與右側數值重疊錯位 */
+html.lang-en .detail-desc {
+  letter-spacing: 0.02em;
+}
+
+html.lang-en .accordion-heading h2 {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: calc(var(--stage-w) * 0.0205);
+  letter-spacing: 0.02em;
+}
+
+html.lang-en .spec-info-row {
+  gap: 1.5vw;
+  font-size: calc(var(--stage-w) * 0.0102);
+  line-height: 1.55;
+}
+
+html.lang-en .spec-info-label {
+  width: 11.4vw;
+  letter-spacing: 0.02em;
+  white-space: normal;
+}
+
+html.lang-en #accordion-specs .spec-info-label {
+  width: 8.6vw;
+}
+
+html.lang-en .spec-info-value,
+html.lang-en .spec-val-mono,
+html.lang-en .spec-val-pins {
+  min-width: 0;
   letter-spacing: 0.02em;
 }
 
@@ -116,7 +197,6 @@ html.lang-en .intro-section-title,
 html.lang-en .intro-desc,
 html.lang-en .rule-steps li,
 html.lang-en .tier-row dt,
-html.lang-en .question-number,
 html.lang-en .question-text,
 html.lang-en .option-label,
 html.lang-en .feedback-verdict,
@@ -126,6 +206,113 @@ html.lang-en .result-subhead,
 html.lang-en .result-score-pill,
 html.lang-en .result-action-btn {
   letter-spacing: 0.03em;
+}
+
+/* 英文版隨堂考題號（Q 1）：讓 Q 與數字維持同等字級與緊湊字距 */
+html.lang-en .question-number {
+  font-size: var(--font-48);
+  line-height: 1;
+  gap: 0.35vw;
+  letter-spacing: 0.06em;
+  align-items: baseline;
+}
+
+html.lang-en .question-number strong {
+  font-size: var(--font-48);
+  line-height: 1;
+}
+
+/* 英文版隨堂考版面垂直微調：維持 68vw 安全寬度避免右上 4/7 切到橘色斜切曲線，同時避開下方 Incorrect 區塊 */
+html.lang-en .question-area {
+  top: 16.5vh;
+  width: 68vw;
+}
+
+html.lang-en .question-meta-row {
+  margin-bottom: 1.8vh;
+}
+
+html.lang-en .question-text {
+  font-size: 1.65vw;
+  line-height: 1.38;
+}
+
+html.lang-en .options-row {
+  top: 41.5vh;
+}
+
+html.lang-en .option-card {
+  min-height: 14.5vh;
+  padding: 1.7vh 1.4vw;
+  gap: 1.1vh;
+  justify-content: flex-start;
+}
+
+html.lang-en .option-text {
+  font-size: 1.14vw;
+  line-height: 1.42;
+  letter-spacing: 0.02em;
+}
+
+html.lang-en .quiz-feedback {
+  left: 48vw;
+  top: 71.5vh;
+  width: 38.5vw;
+}
+
+html.lang-en .feedback-head {
+  gap: 1vw;
+  margin-bottom: 0.9vh;
+}
+
+html.lang-en .feedback-verdict {
+  font-size: 1.02vw;
+  padding: 0.45vh 1.1vw;
+  letter-spacing: 0.06em;
+}
+
+html.lang-en .feedback-answer {
+  font-size: 1.0vw;
+  line-height: 1.4;
+  padding-top: 0.35vh;
+}
+
+html.lang-en .feedback-explain {
+  font-size: 0.85vw;
+  line-height: 1.52;
+}
+
+/* 英文版未作答提醒（NEXT 右側）：微調往下移進橘底較寬處並允許自動換行，避免黑字撞進右側黑色曲面 */
+html.lang-en .quiz-hint {
+  top: calc(78.8vh + var(--circle-btn-size) * 0.72);
+  max-width: 11.5vw;
+  white-space: normal;
+  font-size: 0.94vw;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+}
+
+/* 英文版結算頁解析卡片：加寬右側 Yours / Answer 小卡並維持穩定浮動寬高比例 */
+html.lang-en .detail-card .tip-tile {
+  width: clamp(160px, 14.2vw, 250px);
+  height: 22vh;
+  padding: 3.8vh 1.1vw 1.6vh;
+}
+
+html.lang-en .detail-card .tip-tile-name {
+  font-size: min(0.95vw, 1.55vh);
+  line-height: 1.38;
+  letter-spacing: 0.02em;
+}
+
+html.lang-en .detail-card .dot-tip-q {
+  font-size: min(1.25vw, 2.05vh);
+  line-height: 1.4;
+}
+
+html.lang-en .detail-card .dot-tip-explain {
+  font-size: min(0.98vw, 1.65vh);
+  line-height: 1.55;
 }
 
 /* Article Chapters 1-4 (article.html) */

@@ -950,30 +950,37 @@ body[data-stage="question"] .bar-orange {
    9. STAGE 4: 測驗結算 (固定收斂於 100vh 單屏內，不可捲動)
    ======================================================================== */
 .stage-result {
-  padding: 11vh 8vw 4vh;
+  padding: 10vh 7vw 6vh;
   background-color: var(--bg-black);
 }
 
+.stage-result.is-active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .result-panel {
-  width: 100%;
-  max-width: 84vw;
-  height: 100%;
+  width: min(84vw, 136vh);
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 3vh;
+  gap: 2.6vh;
 }
 
 .result-hero {
   flex: 0 0 auto;
   background-color: var(--brand-orange);
   border-radius: var(--board-radius);
-  padding: 3.2vh 4.5vw;
+  padding: 2.6vh 3.8vw;
   color: var(--bg-black);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 1.8vh;
+  gap: 1.5vh;
 }
 
 .result-score-pill {
@@ -1329,21 +1336,26 @@ body[data-stage="question"] .bar-orange {
   font-size: var(--font-20);
 }
 
-/* ==================== 結算頁：解析卡片（固定高度填滿單屏剩餘空間，切換 1–7 題長寬不跳動） ==================== */
+/* ==================== 結算頁：解析卡片（固定比例高度 31vh，切換 1–7 題長寬不跳動且底部留白充裕） ==================== */
 .result-detail {
-  flex: 1 1 0;
+  flex: 0 0 auto;
+  width: 100%;
+  height: 31vh;
   min-height: 0;
+  overflow: hidden;
   display: flex;
 }
 
 .detail-card {
   width: 100%;
   height: 100%;
+  min-height: 0;
+  max-height: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 3.5vw;
-  padding: 2.8vh 3.5vw;
+  gap: 3vw;
+  padding: 2.4vh 3.2vw;
   border: var(--line-weight) solid var(--brand-orange);
   border-radius: var(--board-radius);
   background-color: #111111;
@@ -1391,17 +1403,16 @@ body[data-stage="question"] .bar-orange {
   align-items: center;
 }
 
-/* 左右答案卡固定長寬，上方標籤固定位置，內部插圖與文字垂直置中，避免不同題型高低不一 */
+/* 左右答案卡固定浮動比例寬高（避免 min(..., 100%) 在 auto 父層下壓扁成細條），切換 1–7 題一致穩定 */
 .detail-card .tip-tile {
   position: relative;
-  width: 11.5vw;
-  min-width: 140px;
-  height: 24vh;
+  width: clamp(140px, 12vw, 220px);
+  height: 22vh;
   flex: none;
-  padding: 4.4vh 1vw 1.8vh;
+  padding: 3.8vh 1.1vw 1.6vh;
   border-radius: 1.2vw;
   justify-content: center;
-  gap: 1.4vh;
+  gap: 1.2vh;
 }
 
 .detail-card .tip-tile-label {

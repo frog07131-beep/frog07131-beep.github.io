@@ -67,10 +67,10 @@
     return s;
   }
 
-  // Type-B 拱頂形截面（下方方正、上方圓拱包覆接地腳）
+  // Type-B 拱頂形截面（自底部正中 (0, -0.58) 逆時針 CCW 起繪，方便與後段收肩握柄做無扭轉放樣）
   function createTypeBShape() {
     const s = new THREE.Shape();
-    s.moveTo(-0.76, -0.58);
+    s.moveTo(0, -0.58);
     s.lineTo(0.76, -0.58);
     s.quadraticCurveTo(0.86, -0.58, 0.86, -0.46);
     s.lineTo(0.86, 0.16);
@@ -81,6 +81,7 @@
     s.quadraticCurveTo(-0.86, 0.36, -0.86, 0.16);
     s.lineTo(-0.86, -0.46);
     s.quadraticCurveTo(-0.86, -0.58, -0.76, -0.58);
+    s.lineTo(0, -0.58);
     return s;
   }
 
@@ -111,6 +112,36 @@
       curveSegments: 16
     });
     // 旋轉使插片沿 +Z 軸往前伸出、厚度沿 X 軸
+    geo.translate(0, 0, -thickness / 2);
+    geo.rotateY(-Math.PI / 2);
+    return geo;
+  }
+
+  // 與 createFlatBladeWithHole 完全貼合的頂緣白邊包覆條（沿用相同前緣圓角與導角半徑，零縫隙不翹邊）
+  function createFlushBladeTopRim(length, height, thickness) {
+    const s = new THREE.Shape();
+    const r = 0.04;
+    const yTop = height / 2;
+    const yBot = yTop - 0.018;
+    // 沿前緣圓角二次貝茲曲線收至 yBot，確保頂邊與前圓角無縫密合
+    const tEnd = Math.sqrt((yTop - yBot) / r);
+    const xEnd = length - r * Math.pow(1 - tEnd, 2);
+    const cx = length - r + (r * tEnd);
+
+    s.moveTo(0, yBot);
+    s.lineTo(xEnd, yBot);
+    s.quadraticCurveTo(cx, yTop, length - r, yTop);
+    s.lineTo(0, yTop);
+    s.closePath();
+
+    const geo = new THREE.ExtrudeGeometry(s, {
+      depth: thickness,
+      bevelEnabled: true,
+      bevelThickness: 0.0126,
+      bevelSize: 0.0106,
+      bevelSegments: 2,
+      curveSegments: 16
+    });
     geo.translate(0, 0, -thickness / 2);
     geo.rotateY(-Math.PI / 2);
     return geo;
@@ -253,11 +284,11 @@
     return g;
   }
 
-  // 直線出線黑色圓尾線套（Family 1：A / B / C / J / L / N）
+  // 直線出線黑色圓尾線套（Family 1：A / B / C / J / L / N；前端粗貼合機身、尾端細接圓帽）
   function buildStraightCordTail(mats, zStart, length = 0.95, radius = 0.24) {
     const g = new THREE.Group();
     const neck = new THREE.Mesh(
-      new THREE.CylinderGeometry(radius * 0.88, radius * 1.04, length, 28),
+      new THREE.CylinderGeometry(radius * 1.04, radius * 0.88, length, 28),
       mats.black
     );
     neck.rotation.x = Math.PI / 2;
@@ -270,27 +301,6 @@
     );
     cap.position.z = zStart - length;
     g.add(cap);
-
-    return g;
-  }
-
-  // 黑色錐形直線握柄尾套（Family 3 & 4：G / I / O）
-  function buildTaperedCordNeck(mats, zStart, length = 1.25, rFront = 0.42, rBack = 0.24) {
-    const g = new THREE.Group();
-    const cone = new THREE.Mesh(
-      new THREE.CylinderGeometry(rBack, rFront, length, 32),
-      mats.black
-    );
-    cone.rotation.x = Math.PI / 2;
-    cone.position.z = zStart - length / 2;
-    g.add(cone);
-
-    const endCap = new THREE.Mesh(
-      new THREE.SphereGeometry(rBack, 24, 16),
-      mats.black
-    );
-    endCap.position.z = zStart - length;
-    g.add(endCap);
 
     return g;
   }
@@ -419,25 +429,92 @@
     return { group: g, frontZ: 0.75, halfH };
   }
 
-  // Family 1 共用：白色扁六角主體＋黑色六角前面板＋黑色直線尾套（C / J / L / N）
-  function buildHexWhiteBody(mats, { halfW = 0.92, halfH = 0.44, chamferX = 0.24, chamferY = 0.18, depth = 1.1 }) {
+  // Family 1 共用：歐規／瑞士／義大利／巴西（C / J / L / N）
+  // 黑色六角前面板 ＋ 前寬中收腰流線六角白身 ＋ 後端圓角長方指握擋板（寬高突緣）＋ 黑色直線收細尾套
+  function buildHexWhiteBody(mats, { halfW = 0.92, halfH = 0.44, chamferX = 0.24, chamferY = 0.18, depth = 1.12 }) {
     const g = new THREE.Group();
-    const shape = createHexPlugShape(halfW, halfH, chamferX, chamferY);
+    const hexShape = createHexPlugShape(halfW, halfH, chamferX, chamferY);
 
-    const bodyGeo = new THREE.ExtrudeGeometry(shape, {
-      depth,
+    // 1. 以 28 層放樣環（Loft BufferGeometry）建構前段六角柱身：
+    //    自前端六角面平順微收腰（上下明顯收束），尾端再以凹弧過渡銜接至後方圓角指握擋板
+    const ringCount = 28;
+    const basePts = hexShape.getSpacedPoints(64);
+    // 去除末尾與起點重複的點，維持純粹 CCW 封閉環
+    if (basePts.length > 1 && basePts[0].distanceTo(basePts[basePts.length - 1]) < 1e-4) {
+      basePts.pop();
+    }
+    const segs = basePts.length;
+    const zFront = depth * 0.86;       // 拉長中段六角柱身（總長提升約 45%，更貼合實物修長比例）
+    const zFlangeJoin = -depth * 0.68;
+
+    const positions = [];
+    const indices = [];
+
+    for (let k = 0; k <= ringCount; k += 1) {
+      const t = k / ringCount; // 0 = 前端接黑面，1 = 後端接擋板
+      const z = zFront + (zFlangeJoin - zFront) * t;
+
+      // 橫向與縱向收腰＋尾端外擴弧線（精準還原參考圖一的修長流線頸部與擋板過渡）
+      let sx;
+      let sy;
+      if (t <= 0.78) {
+        const u = t / 0.78;
+        const ease = u * u * (3 - 2 * u); // smoothstep
+        sx = 1.0 - 0.13 * ease;           // 1.00 → 0.87（微收窄）
+        sy = 1.0 - 0.22 * ease;           // 1.00 → 0.78（上下明顯收腰）
+      } else {
+        const u = (t - 0.78) / 0.22;
+        const flare = u * u;              // 平滑凹弧外展接入擋板
+        sx = 0.87 + 0.17 * flare;         // 0.87 → 1.04
+        sy = 0.78 + 0.56 * flare;         // 0.78 → 1.34
+      }
+
+      for (let i = 0; i < segs; i += 1) {
+        positions.push(basePts[i].x * sx, basePts[i].y * sy, z);
+      }
+    }
+
+    // 確保外法線朝外：basePts 為 XY 平面 CCW、z 遞減 → (a, d, c) & (a, c, b) 法線朝外
+    for (let k = 0; k < ringCount; k += 1) {
+      const rowA = k * segs;
+      const rowB = (k + 1) * segs;
+      for (let i = 0; i < segs; i += 1) {
+        const nextI = (i + 1) % segs;
+        const a = rowA + i;
+        const b = rowA + nextI;
+        const c = rowB + nextI;
+        const d = rowB + i;
+        indices.push(a, d, c, a, c, b);
+      }
+    }
+
+    const loftGeo = new THREE.BufferGeometry();
+    loftGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    loftGeo.setIndex(indices);
+    loftGeo.computeVertexNormals();
+    g.add(new THREE.Mesh(loftGeo, mats.white));
+
+    // 2. 後端圓角長方指握擋板（比六角柱身明顯高聳且略寬，邊緣圓潤飽滿，對應參考圖一）
+    const flangeW = halfW * 2.18;
+    const flangeH = halfH * 3.12;
+    const flangeShape = createRoundedRectShape(flangeW, flangeH, Math.min(0.34, flangeH * 0.26));
+    const flangeDepth = 0.24;
+    const flangeGeo = new THREE.ExtrudeGeometry(flangeShape, {
+      depth: flangeDepth,
       bevelEnabled: true,
-      bevelThickness: 0.08,
-      bevelSize: 0.06,
-      bevelSegments: 5
+      bevelThickness: 0.11,
+      bevelSize: 0.085,
+      bevelSegments: 6,
+      curveSegments: 16
     });
-    bodyGeo.center();
-    const body = new THREE.Mesh(bodyGeo, mats.white);
-    g.add(body);
+    flangeGeo.center();
+    const flange = new THREE.Mesh(flangeGeo, mats.white);
+    flange.position.z = zFlangeJoin - flangeDepth * 0.45;
+    g.add(flange);
 
-    // 前端黑色六角面板
-    const faceGeo = new THREE.ExtrudeGeometry(shape, {
-      depth: 0.09,
+    // 3. 前端黑色六角面板
+    const faceGeo = new THREE.ExtrudeGeometry(hexShape, {
+      depth: 0.08,
       bevelEnabled: true,
       bevelThickness: 0.02,
       bevelSize: 0.02,
@@ -445,29 +522,78 @@
     });
     faceGeo.center();
     const face = new THREE.Mesh(faceGeo, mats.black);
-    face.position.z = depth / 2 + 0.08;
+    face.position.z = zFront + 0.04;
     g.add(face);
 
-    // 後方黑色直線出線尾套
-    g.add(buildStraightCordTail(mats, -depth / 2 - 0.04, 0.95, 0.21));
+    // 4. 後方黑色直線出線尾套（自指握擋板背面中央平順延伸）
+    const flangeBackZ = flange.position.z - flangeDepth / 2 - 0.07;
+    g.add(buildStraightCordTail(mats, flangeBackZ, 0.88, 0.21));
 
-    return { group: g, frontZ: depth / 2 + 0.13 };
+    return { group: g, frontZ: zFront + 0.085 };
   }
 
-  // Family 3 共用：白前圓盤＋黑厚弧形外殼＋黑錐形直線尾套（G / I）
+  // Family 3 共用：白前圓盤＋一體成型流線曲度鐘形黑色外殼（G / I）
+  // 圓潤飽滿前肩 → 明顯內凹收腰曲度 → 飽滿微弧圓尾握柄
   function buildDomeShellBase(mats, radius = 0.98) {
     const g = new THREE.Group();
 
-    // 黑色外弧形機身
-    const backShell = new THREE.Mesh(
-      new THREE.CylinderGeometry(radius, radius * 0.72, 0.56, 48),
-      mats.black
-    );
-    backShell.rotation.x = Math.PI / 2;
-    backShell.position.z = -0.14;
-    g.add(backShell);
+    // 依序自尾端圓弧頂點（y = -2.10）向前端圓肩（y = +0.09）描繪流線輪廓，確保旋轉面法線朝外
+    const tipR = radius * 0.40;
+    const capLen = radius * 0.28;
+    const tipCenterY = -1.82;
+    const lathePts = [];
 
-    // 白色圓形前面板
+    // 1. 飽滿柔和的圓弧封尾（0° → 90°）
+    const capSteps = 14;
+    for (let i = 0; i <= capSteps; i += 1) {
+      const a = (i / capSteps) * (Math.PI / 2);
+      lathePts.push(new THREE.Vector2(
+        Math.sin(a) * tipR,
+        tipCenterY - Math.cos(a) * capLen
+      ));
+    }
+
+    // 2. 較修長的尾段握柄微弧過渡至內凹收腰處（拉長約 26%，保留流線曲度）
+    const tailCurve = new THREE.CubicBezierCurve(
+      new THREE.Vector2(tipR, tipCenterY),
+      new THREE.Vector2(radius * 0.42, -1.48),
+      new THREE.Vector2(radius * 0.36, -1.08),
+      new THREE.Vector2(radius * 0.44, -0.74)
+    );
+    const tailPts = tailCurve.getPoints(24);
+    for (let i = 1; i < tailPts.length; i += 1) {
+      lathePts.push(tailPts[i]);
+    }
+
+    // 3. 收腰凹弧平順外展至飽滿圓拱前肩（避免生硬直線錐面）
+    const shoulderCurve = new THREE.CubicBezierCurve(
+      new THREE.Vector2(radius * 0.44, -0.74),
+      new THREE.Vector2(radius * 0.51, -0.46),
+      new THREE.Vector2(radius * 0.99, -0.34),
+      new THREE.Vector2(radius * 1.00, 0.00)
+    );
+    const shoulderPts = shoulderCurve.getPoints(28);
+    for (let i = 1; i < shoulderPts.length; i += 1) {
+      lathePts.push(shoulderPts[i]);
+    }
+
+    // 4. 前端圓潤倒角收緣與封口
+    const lipCurve = new THREE.QuadraticBezierCurve(
+      new THREE.Vector2(radius * 1.00, 0.00),
+      new THREE.Vector2(radius * 1.00, 0.09),
+      new THREE.Vector2(radius * 0.93, 0.09)
+    );
+    const lipPts = lipCurve.getPoints(8);
+    for (let i = 1; i < lipPts.length; i += 1) {
+      lathePts.push(lipPts[i]);
+    }
+    lathePts.push(new THREE.Vector2(0, 0.09));
+
+    const shellGeo = new THREE.LatheGeometry(lathePts, 60);
+    shellGeo.rotateX(Math.PI / 2);
+    g.add(new THREE.Mesh(shellGeo, mats.black));
+
+    // 白色圓形前面板（鑲嵌於圓拱黑殼前端）
     const frontWhite = new THREE.Mesh(
       new THREE.CylinderGeometry(radius * 0.92, radius * 0.92, 0.14, 48),
       mats.white
@@ -475,9 +601,6 @@
     frontWhite.rotation.x = Math.PI / 2;
     frontWhite.position.z = 0.15;
     g.add(frontWhite);
-
-    // 黑色錐形尾套
-    g.add(buildTaperedCordNeck(mats, -0.36, 1.18, radius * 0.52, 0.25));
 
     return { group: g, frontZ: 0.21 };
   }
@@ -518,59 +641,134 @@
         rightBlade.position.set(0.36, 0, pinZ);
         root.add(rightBlade);
 
-        // 扁腳頂緣白邊點綴（還原原圖橘白黑俐落切面）
+        // 扁腳頂緣服貼白邊（沿用相同前圓角與導角幾何，緊密貼合橘片頂面）
         [-0.36, 0.36].forEach((xPos, idx) => {
           const h = idx === 0 ? 0.36 : 0.30;
-          const rim = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.032, 0.93), mats.whitePin);
-          rim.position.set(xPos, h / 2 + 0.005, pinZ + 0.465);
+          const rim = new THREE.Mesh(createFlushBladeTopRim(0.96, h, 0.085), mats.whitePin);
+          rim.position.set(xPos, 0, pinZ);
           root.add(rim);
         });
         break;
       }
 
       case 'B': {
-        // 白色拱頂機身 ＋ 黑前面板 ＋ 橘色雙扁腳（含孔）＋ 上方白圓柱接地腳（較長）
-        const shape = createTypeBShape();
-        const bodyGeo = new THREE.ExtrudeGeometry(shape, {
-          depth: 1.05,
-          bevelEnabled: true,
-          bevelThickness: 0.08,
-          bevelSize: 0.06,
-          bevelSegments: 5
-        });
-        bodyGeo.center();
+        // 前端保留經典白色拱頂造型，中後段頂部平滑下斜過渡為「正圓形」圓柱握柄，尾端接黑色圓頭線套
+        const frontShape = createTypeBShape();
+
+        // 後段收肩後的正圓形截面（中心 (0, -0.08)、半徑 0.50，自底部正中 (0, -0.58) 逆時針 CCW 起繪確保零扭轉）
+        const rearShape = new THREE.Shape();
+        const rearCenterY = -0.08;
+        const rearR = 0.50;
+        rearShape.absarc(0, rearCenterY, rearR, -Math.PI / 2, Math.PI * 1.5, false);
+
+        const segs = 72;
+        const fPts = frontShape.getSpacedPoints(segs);
+        const rPts = rearShape.getSpacedPoints(segs);
+        fPts.pop();
+        rPts.pop();
+
+        // 沿 Z 軸 42 層平滑放樣：前段拱頂 (+0.56 → +0.16) → S 曲線平滑過渡為圓柱 (+0.16 → -0.40) → 加長後段圓柱握柄 (-0.40 → -1.24) → 圓潤背緣 (-1.24 → -1.42)
+        const rings = 42;
+        const zFront = 0.56;
+        const zRear = -1.42;
+        const positions = [];
+        const indices = [];
+
+        for (let k = 0; k <= rings; k += 1) {
+          const t = k / rings;
+          const z = zFront + (zRear - zFront) * t;
+
+          // 依實際 Z 座標控制拱頂轉圓柱過渡，拉長後段圓柱時不拉伸前段拱頂與斜肩比例
+          let morph = 0;
+          if (z < 0.16 && z > -0.40) {
+            const u = (0.16 - z) / 0.56;
+            morph = u * u * (3 - 2 * u); // 平滑 S 曲線過渡
+          } else if (z <= -0.40) {
+            morph = 1;
+          }
+
+          // 後端圓柱背緣柔順倒角收邊（最後 0.18 區段）
+          let backBevel = 1;
+          if (z < -1.24) {
+            const u = (-1.24 - z) / (-1.24 - zRear);
+            backBevel = 1 - 0.18 * (1 - Math.cos(u * (Math.PI / 2)));
+          }
+
+          for (let i = 0; i < segs; i += 1) {
+            let x = fPts[i].x + (rPts[i].x - fPts[i].x) * morph;
+            let y = fPts[i].y + (rPts[i].y - fPts[i].y) * morph;
+            if (backBevel < 1) {
+              x *= backBevel;
+              y = rearCenterY + (y - rearCenterY) * backBevel;
+            }
+            positions.push(x, y, z);
+          }
+        }
+
+        for (let k = 0; k < rings; k += 1) {
+          const rowA = k * segs;
+          const rowB = (k + 1) * segs;
+          for (let i = 0; i < segs; i += 1) {
+            const nextI = (i + 1) % segs;
+            const a = rowA + i;
+            const b = rowA + nextI;
+            const c = rowB + nextI;
+            const d = rowB + i;
+            indices.push(a, d, c, a, c, b);
+          }
+        }
+
+        // 封閉後端背面圓蓋（法線朝 -Z）
+        const backCenterIdx = positions.length / 3;
+        positions.push(0, rearCenterY, zRear);
+        const lastRow = rings * segs;
+        for (let i = 0; i < segs; i += 1) {
+          const nextI = (i + 1) % segs;
+          indices.push(backCenterIdx, lastRow + nextI, lastRow + i);
+        }
+
+        const bodyGeo = new THREE.BufferGeometry();
+        bodyGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        bodyGeo.setIndex(indices);
+        bodyGeo.computeVertexNormals();
         root.add(new THREE.Mesh(bodyGeo, mats.white));
 
-        const faceGeo = new THREE.ExtrudeGeometry(shape, {
+        // 前端黑色拱頂面板（僅沿 Z 置中，保留與放樣白身一致的 X/Y 座標）
+        const faceGeo = new THREE.ExtrudeGeometry(frontShape, {
           depth: 0.08,
           bevelEnabled: true,
           bevelThickness: 0.02,
           bevelSize: 0.02,
           bevelSegments: 3
         });
-        faceGeo.center();
+        faceGeo.translate(0, 0, -0.04);
         const face = new THREE.Mesh(faceGeo, mats.black);
-        face.position.z = 0.60;
+        face.position.z = zFront + 0.04;
         root.add(face);
 
-        root.add(buildStraightCordTail(mats, -0.56, 0.92, 0.22));
+        // 後端黑色圓頭出線尾套（對齊後段握柄垂直中心 y = -0.08）
+        const cordTail = buildStraightCordTail(mats, zRear + 0.02, 0.96, 0.22);
+        cordTail.position.y = rearCenterY;
+        root.add(cordTail);
 
-        // 下排雙橘色扁腳
+        const pinZ = zFront + 0.08;
+
+        // 下排雙橘色扁腳（對齊 frontShape 下半部中軸 y = +0.02，搭配服貼頂緣白邊）
         [-0.38, 0.38].forEach((xPos) => {
           const blade = new THREE.Mesh(createFlatBladeWithHole(0.94, 0.32, 0.085, true), mats.orangePin);
-          blade.position.set(xPos, -0.18, 0.63);
+          blade.position.set(xPos, 0.02, pinZ);
           root.add(blade);
 
-          const rim = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.03, 0.91), mats.whitePin);
-          rim.position.set(xPos, -0.18 + 0.165, 0.63 + 0.455);
+          const rim = new THREE.Mesh(createFlushBladeTopRim(0.94, 0.32, 0.085), mats.whitePin);
+          rim.position.set(xPos, 0.02, pinZ);
           root.add(rim);
         });
 
-        // 上方較長圓柱接地腳（白柱＋橘色特徵線）
+        // 上方較長圓柱接地腳（對齊上方圓拱中心 y = +0.64）
         root.add(buildRoundPin(mats, {
           x: 0,
-          y: 0.44,
-          zStart: 0.63,
+          y: 0.64,
+          zStart: pinZ,
           length: 1.12,
           radius: 0.092,
           hasOrangeRing: false,
@@ -609,43 +807,152 @@
       }
 
       case 'E': {
-        // 法規：圓形橘筒＋黑前面＋L 型垂柄＋雙粗圓腳＋上方白色接地圓孔
-        const { group, frontZ } = buildCylindricalOrangePlugBase(mats, 0.88, 0.62);
-        root.add(group);
-        [-0.44, 0.44].forEach((xPos) => {
-          root.add(buildRoundPin(mats, { x: xPos, y: -0.08, zStart: frontZ, length: 1.04, radius: 0.105, hasOrangeRing: true }));
-        });
-        // 上方接地插孔（白色外環＋純黑深孔）
-        const holeRing = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.05, 28), mats.whitePin);
-        holeRing.rotation.x = Math.PI / 2;
-        holeRing.position.set(0, 0.46, frontZ + 0.01);
-        root.add(holeRing);
+        // 法規 CEE 7/5：圓形橘筒與黑前面板於上方真實挖空成深凹接地圓孔（內嵌白色金屬孔壁＋深黑孔底）＋L 型垂柄＋雙粗圓腳
+        const r = 0.88;
+        const bodyDepth = 0.62;
+        const holeY = 0.46;
+        const holeR = 0.135;
 
-        const holeCore = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.092, 0.06, 24), mats.deepBlack);
-        holeCore.rotation.x = Math.PI / 2;
-        holeCore.position.set(0, 0.46, frontZ + 0.015);
-        root.add(holeCore);
+        // 建立上方帶真實圓孔的截面（外圓 CCW、內孔 CW）
+        const eShape = new THREE.Shape();
+        eShape.absarc(0, 0, r, 0, Math.PI * 2, false);
+        const holePath = new THREE.Path();
+        holePath.absarc(0, holeY, holeR, 0, Math.PI * 2, true);
+        eShape.holes.push(holePath);
+
+        // 1. 中段橘色圓筒身（上方貫穿開孔，z = -0.31 ～ +0.31）
+        const barrelGeo = new THREE.ExtrudeGeometry(eShape, {
+          depth: bodyDepth,
+          bevelEnabled: false,
+          curveSegments: 48
+        });
+        barrelGeo.translate(0, 0, -bodyDepth / 2);
+        root.add(new THREE.Mesh(barrelGeo, mats.orange));
+
+        // 2. 前方純黑開孔面盤（緊貼 z = +0.31 ～ +0.39，與橘筒零重疊防閃爍）
+        const frontGeo = new THREE.ExtrudeGeometry(eShape, {
+          depth: 0.08,
+          bevelEnabled: false,
+          curveSegments: 48
+        });
+        frontGeo.translate(0, 0, -0.04);
+        const frontDisc = new THREE.Mesh(frontGeo, mats.black);
+        frontDisc.position.z = bodyDepth / 2 + 0.04;
+        root.add(frontDisc);
+
+        const frontFaceZ = bodyDepth / 2 + 0.08; // +0.39
+
+        // 3. 後方黑色直角向下出線握柄（同時自然封閉圓孔後端）
+        root.add(buildRightAngleHandle(mats, r, -bodyDepth / 2));
+
+        // 4. 真實凹進去的白色金屬孔壁（BackSide 空心內管自孔口 z = +0.39 深入機身內部至 z = -0.11）
+        const boreDepth = 0.50;
+        const boreWallMat = mats.whitePin.clone();
+        boreWallMat.side = THREE.BackSide;
+        const boreWall = new THREE.Mesh(
+          new THREE.CylinderGeometry(holeR - 0.004, holeR - 0.004, boreDepth, 36, 1, true),
+          boreWallMat
+        );
+        boreWall.rotation.x = Math.PI / 2;
+        boreWall.position.set(0, holeY, frontFaceZ - boreDepth / 2);
+        root.add(boreWall);
+
+        // 5. 深處純黑孔底圓盤（位於凹孔最深處 z = -0.11）
+        const boreBottom = new THREE.Mesh(
+          new THREE.CircleGeometry(holeR, 32),
+          mats.deepBlack
+        );
+        boreBottom.position.set(0, holeY, frontFaceZ - boreDepth + 0.005);
+        root.add(boreBottom);
+
+        // 6. 孔口外緣貼齊的白色金屬環圈（空心環不遮蔽凹孔，正面與斜角皆保有俐落白環）
+        const rimShape = new THREE.Shape();
+        rimShape.absarc(0, 0, holeR + 0.042, 0, Math.PI * 2, false);
+        const rimCut = new THREE.Path();
+        rimCut.absarc(0, 0, holeR - 0.004, 0, Math.PI * 2, true);
+        rimShape.holes.push(rimCut);
+        const rimGeo = new THREE.ExtrudeGeometry(rimShape, {
+          depth: 0.012,
+          bevelEnabled: false,
+          curveSegments: 36
+        });
+        const holeRim = new THREE.Mesh(rimGeo, mats.whitePin);
+        holeRim.position.set(0, holeY, frontFaceZ);
+        root.add(holeRim);
+
+        // 7. 雙粗白圓柱插腳（橘色底座套環）
+        [-0.44, 0.44].forEach((xPos) => {
+          root.add(buildRoundPin(mats, { x: xPos, y: -0.08, zStart: frontFaceZ - 0.005, length: 1.04, radius: 0.105, hasOrangeRing: true }));
+        });
         break;
       }
 
       case 'F': {
-        // 德規 Schuko：圓形橘筒（上下白色接地彈片槽＋兩側黑卡榫）＋黑前面＋L 型垂柄＋雙粗圓腳
-        const { group, frontZ } = buildCylindricalOrangePlugBase(mats, 0.90, 0.64);
-        root.add(group);
-        [-0.44, 0.44].forEach((xPos) => {
-          root.add(buildRoundPin(mats, { x: xPos, y: 0, zStart: frontZ, length: 1.04, radius: 0.105, hasOrangeRing: true }));
+        // 德規 Schuko：具真實「內凹」上下接地彈片溝槽的圓形橘筒＋同輪廓黑前面板＋凹槽內嵌白色金屬接地片＋兩側黑卡榫＋L 型垂柄
+        const r = 0.90;
+        const bodyDepth = 0.64;
+        const halfSlotW = 0.14;
+        const slotFloorY = 0.70; // 較外圓半徑 0.90 實質內凹 0.20，形成清楚立體凹槽
+        const yEdge = Math.sqrt(r * r - halfSlotW * halfSlotW);
+        const aTopRight = Math.atan2(yEdge, halfSlotW);
+        const aTopLeft = Math.PI - aTopRight;
+        const aBotLeft = Math.PI + aTopRight;
+        const aBotRight = Math.PI * 2 - aTopRight;
+
+        // 建立頂底開槽內凹的 Schuko 圓形截面（CCW）
+        const schukoShape = new THREE.Shape();
+        schukoShape.moveTo(halfSlotW, yEdge);
+        schukoShape.lineTo(halfSlotW, slotFloorY);
+        schukoShape.lineTo(-halfSlotW, slotFloorY);
+        schukoShape.lineTo(-halfSlotW, yEdge);
+        schukoShape.absarc(0, 0, r, aTopLeft, aBotLeft, false);
+        schukoShape.lineTo(-halfSlotW, -slotFloorY);
+        schukoShape.lineTo(halfSlotW, -slotFloorY);
+        schukoShape.lineTo(halfSlotW, -yEdge);
+        schukoShape.absarc(0, 0, r, aBotRight, Math.PI * 2 + aTopRight, false);
+        schukoShape.closePath();
+
+        // 1. 中段橘色開槽圓筒身（上下帶真實內凹接地溝槽）
+        const barrelGeo = new THREE.ExtrudeGeometry(schukoShape, {
+          depth: bodyDepth,
+          bevelEnabled: false,
+          curveSegments: 48
         });
-        // 上下白色接地金屬彈片（沿桶身頂底延伸）
-        [0.88, -0.88].forEach((yPos) => {
-          const clip = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.10, 0.68), mats.whitePin);
-          clip.position.set(0, yPos, 0.02);
+        barrelGeo.translate(0, 0, -bodyDepth / 2);
+        root.add(new THREE.Mesh(barrelGeo, mats.orange));
+
+        // 2. 前方純黑開槽面盤（精準緊貼橘筒前端 z = +0.32 不重疊，徹底消除橘黑交界 Z-fighting 閃爍雜訊）
+        const frontGeo = new THREE.ExtrudeGeometry(schukoShape, {
+          depth: 0.08,
+          bevelEnabled: false,
+          curveSegments: 48
+        });
+        frontGeo.translate(0, 0, -0.04);
+        const frontDisc = new THREE.Mesh(frontGeo, mats.black);
+        frontDisc.position.z = bodyDepth / 2 + 0.04;
+        root.add(frontDisc);
+
+        // 3. 後方黑色直角向下出線握柄
+        root.add(buildRightAngleHandle(mats, r, -bodyDepth / 2));
+
+        // 4. 上下內凹溝槽底部的白色金屬接地片（貼合槽底微距 0.004 防共面閃爍，低於外圓輪廓 0.90）
+        [1, -1].forEach((dir) => {
+          const clip = new THREE.Mesh(new THREE.BoxGeometry(halfSlotW * 1.84, 0.055, bodyDepth + 0.07), mats.whitePin);
+          clip.position.set(0, dir * (slotFloorY + 0.032), 0.04);
           root.add(clip);
         });
-        // 左右兩側導槽凸塊（黑色）
-        [-0.90, 0.90].forEach((xPos) => {
+
+        // 5. 左右兩側導槽凸塊（黑色）
+        [-r, r].forEach((xPos) => {
           const ear = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.56), mats.black);
           ear.position.set(xPos, 0, 0.02);
           root.add(ear);
+        });
+
+        // 6. 雙粗白圓柱插腳（橘色底座套環）
+        const frontZ = bodyDepth / 2 + 0.075;
+        [-0.44, 0.44].forEach((xPos) => {
+          root.add(buildRoundPin(mats, { x: xPos, y: 0, zStart: frontZ, length: 1.04, radius: 0.105, hasOrangeRing: true }));
         });
         break;
       }
@@ -800,11 +1107,11 @@
 
       case 'O':
       default: {
-        // 泰國 TIS 166-2549：黑圓前面＋橘色寬中環＋黑背殼與錐形直線尾套＋等粗三圓腳（三角形排列）
+        // 泰國 TIS 166-2549：黑圓前面＋橘色寬中環＋比照 Type-G/I 的一體流線曲度黑背握柄＋等粗三圓腳（三角形排列）
         const r = 0.90;
         const frontDisc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.20, 48), mats.black);
         frontDisc.rotation.x = Math.PI / 2;
-        frontDisc.position.z = 0.26;
+        frontDisc.position.z = 0.27;
         root.add(frontDisc);
 
         const midOrange = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.01, r * 1.01, 0.34, 48), mats.orange);
@@ -812,14 +1119,38 @@
         midOrange.position.z = 0;
         root.add(midOrange);
 
-        const backBlack = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.96, r * 0.72, 0.28, 48), mats.black);
-        backBlack.rotation.x = Math.PI / 2;
-        backBlack.position.z = -0.30;
-        root.add(backBlack);
+        // 後段黑色機身比照 Type-G 一體成型流線曲度鐘形輪廓（接於橘環背面 z = -0.17）
+        const tipR = r * 0.40;
+        const capLen = r * 0.28;
+        const tipCenterY = -1.96;
+        const lathePts = [];
+        const capSteps = 14;
+        for (let i = 0; i <= capSteps; i += 1) {
+          const a = (i / capSteps) * (Math.PI / 2);
+          lathePts.push(new THREE.Vector2(Math.sin(a) * tipR, tipCenterY - Math.cos(a) * capLen));
+        }
+        const tailCurve = new THREE.CubicBezierCurve(
+          new THREE.Vector2(tipR, tipCenterY),
+          new THREE.Vector2(r * 0.42, -1.62),
+          new THREE.Vector2(r * 0.36, -1.24),
+          new THREE.Vector2(r * 0.44, -0.90)
+        );
+        tailCurve.getPoints(24).slice(1).forEach((p) => lathePts.push(p));
 
-        root.add(buildTaperedCordNeck(mats, -0.42, 1.15, 0.44, 0.24));
+        const shoulderCurve = new THREE.CubicBezierCurve(
+          new THREE.Vector2(r * 0.44, -0.90),
+          new THREE.Vector2(r * 0.51, -0.62),
+          new THREE.Vector2(r * 0.99, -0.50),
+          new THREE.Vector2(r * 1.00, -0.17)
+        );
+        shoulderCurve.getPoints(28).slice(1).forEach((p) => lathePts.push(p));
+        lathePts.push(new THREE.Vector2(0, -0.17));
 
-        const frontZ = 0.35;
+        const backGeo = new THREE.LatheGeometry(lathePts, 60);
+        backGeo.rotateX(Math.PI / 2);
+        root.add(new THREE.Mesh(backGeo, mats.black));
+
+        const frontZ = 0.37;
         root.add(buildRoundPin(mats, { x: 0, y: 0.40, zStart: frontZ, length: 1.06, radius: 0.095, hasOrangeRing: false }));
         root.add(buildRoundPin(mats, { x: -0.40, y: -0.24, zStart: frontZ, length: 1.06, radius: 0.095, hasOrangeRing: false }));
         root.add(buildRoundPin(mats, { x: 0.40, y: -0.24, zStart: frontZ, length: 1.06, radius: 0.095, hasOrangeRing: false }));
