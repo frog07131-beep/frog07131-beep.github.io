@@ -132,16 +132,28 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // =========================================
-  // 4. 區塊二：側視圖 SVG 內三組推桿（EU / AUS / UK）點擊與水平拖曳互動
+  // 4. 區塊二：側視圖 SVG 內三組推桿（EU / AUS / UK）自動輪換＋點擊／水平拖曳互動
   // =========================================
   const sideSvg = document.getElementById('ch4-side-svg');
+  const sideTile = sideSvg ? sideSvg.closest('.ch4-view-tile') : null;
   const sideRailGroups = sideSvg ? Array.from(sideSvg.querySelectorAll('.ch4-side-rail-group')) : [];
   if (sideSvg && sideRailGroups.length) {
     const SLIDE_MIN = -72; // 推至左側啟用態
     const SLIDE_MAX = 0;   // 收回右側待命態
+    const RAIL_ORDER = ['eu', 'aus', 'uk'];
+    const AUTO_CYCLE_MS = 2200;
+    const RESUME_DELAY_MS = 3200;
     const railOffset = { eu: 0, aus: 0, uk: SLIDE_MIN };
 
+    let currentActiveKey = 'uk';
+    let autoCycleTimer = null;
+    let resumeCycleTimer = null;
+    let isHovered = false;
+    let isDraggingAny = false;
+    let isSideVisible = true;
+
     function setRailState(activeKey) {
+      currentActiveKey = activeKey;
       sideRailGroups.forEach((group) => {
         const key = group.dataset.sideRail;
         const isOn = key === activeKey;
@@ -157,6 +169,71 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    function clearRailTimers() {
+      if (autoCycleTimer !== null) {
+        window.clearInterval(autoCycleTimer);
+        autoCycleTimer = null;
+      }
+      if (resumeCycleTimer !== null) {
+        window.clearTimeout(resumeCycleTimer);
+        resumeCycleTimer = null;
+      }
+    }
+
+    function advanceRailCycle() {
+      if (prefersReducedMotion || document.hidden || isHovered || isDraggingAny || !isSideVisible) return;
+      const curIdx = RAIL_ORDER.indexOf(currentActiveKey);
+      const nextKey = RAIL_ORDER[(curIdx + 1) % RAIL_ORDER.length];
+      setRailState(nextKey);
+    }
+
+    function startSideAutoCycle() {
+      if (prefersReducedMotion || document.hidden || isHovered || isDraggingAny || !isSideVisible) return;
+      if (autoCycleTimer !== null) return;
+      autoCycleTimer = window.setInterval(advanceRailCycle, AUTO_CYCLE_MS);
+    }
+
+    function scheduleSideAutoCycle(delayMs = RESUME_DELAY_MS) {
+      clearRailTimers();
+      if (prefersReducedMotion || document.hidden || isHovered || isDraggingAny || !isSideVisible) return;
+      resumeCycleTimer = window.setTimeout(() => {
+        resumeCycleTimer = null;
+        startSideAutoCycle();
+      }, delayMs);
+    }
+
+    const hoverTarget = sideTile || sideSvg;
+    hoverTarget.addEventListener('mouseenter', () => {
+      isHovered = true;
+      clearRailTimers();
+    });
+    hoverTarget.addEventListener('mouseleave', () => {
+      isHovered = false;
+      scheduleSideAutoCycle(1000);
+    });
+
+    if ('IntersectionObserver' in window) {
+      const sideObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          isSideVisible = entry.isIntersecting;
+          if (isSideVisible) {
+            startSideAutoCycle();
+          } else {
+            clearRailTimers();
+          }
+        });
+      }, { threshold: 0.15 });
+      sideObserver.observe(hoverTarget);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        clearRailTimers();
+      } else {
+        startSideAutoCycle();
+      }
+    });
+
     sideRailGroups.forEach((group) => {
       const key = group.dataset.sideRail;
       const knob = group.querySelector('.ch4-side-knob');
@@ -169,6 +246,8 @@ document.addEventListener('DOMContentLoaded', () => {
         e.stopPropagation();
         e.preventDefault();
         dragging = true;
+        isDraggingAny = true;
+        clearRailTimers();
         moved = false;
         startClientX = e.clientX;
         startOffset = railOffset[key] || 0;
@@ -195,6 +274,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!dragging) return;
         e.stopPropagation();
         dragging = false;
+        isDraggingAny = false;
         group.classList.remove('is-dragging');
         if (group.releasePointerCapture) {
           try { group.releasePointerCapture(e.pointerId); } catch (_) {}
@@ -206,11 +286,14 @@ document.addEventListener('DOMContentLoaded', () => {
           const prevActiveKey = prevActiveEl ? prevActiveEl.dataset.sideRail : null;
           setRailState(railOffset[key] < SLIDE_MIN * 0.45 ? key : (prevActiveKey === key ? null : prevActiveKey));
         }
+        scheduleSideAutoCycle();
       }
 
       group.addEventListener('pointerup', finishRailDrag);
       group.addEventListener('pointercancel', finishRailDrag);
     });
+
+    startSideAutoCycle();
   }
 
   // =========================================

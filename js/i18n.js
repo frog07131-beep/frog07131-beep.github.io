@@ -37,6 +37,7 @@
     '旅行查詢器': 'Travel Checker',
     '資訊與文章': 'Info & Articles',
     '用電安全隨堂考': 'Safety Quiz',
+    '音量大小': 'Volume',
     '01 關於插頭的為什麼': '01  Why About Plugs',
     '02 插頭的基本知識': '02  Plug Fundamentals',
     '03 15種插頭你認識幾種？': '03  15 Global Plug Types',
@@ -196,7 +197,9 @@
     '出發地': 'Origin',
     '目的地': 'Destination',
     '你想從哪裡出發': 'Where are you departing from?',
+    '你想從哪裡出發？': 'Where are you departing from?',
     '你想去哪裡': 'Where are you traveling to?',
+    '你想去哪裡？': 'Where are you traveling to?',
     '臺灣 (TW)': 'Taiwan (TW)',
     '台灣 (TW)': 'Taiwan (TW)',
     '日本 (JP)': 'Japan (JP)',
@@ -208,6 +211,36 @@
     '美國': 'United States',
     '中國': 'China',
     '英國': 'United Kingdom',
+    '熱門國家': 'Popular',
+    '歐洲': 'Europe',
+    '亞洲': 'Asia',
+    '非洲': 'Africa',
+    '美洲': 'Americas',
+    '法國': 'France',
+    '德國': 'Germany',
+    '義大利': 'Italy',
+    '瑞士': 'Switzerland',
+    '西班牙': 'Spain',
+    '荷蘭': 'Netherlands',
+    '奧地利': 'Austria',
+    '丹麥': 'Denmark',
+    '瑞典': 'Sweden',
+    '韓國': 'South Korea',
+    '香港': 'Hong Kong',
+    '新加坡': 'Singapore',
+    '泰國': 'Thailand',
+    '越南': 'Vietnam',
+    '馬來西亞': 'Malaysia',
+    '印度': 'India',
+    '埃及': 'Egypt',
+    '南非': 'South Africa',
+    '摩洛哥': 'Morocco',
+    '加拿大': 'Canada',
+    '墨西哥': 'Mexico',
+    '巴西': 'Brazil',
+    '阿根廷': 'Argentina',
+    '智利': 'Chile',
+    '秘魯': 'Peru',
     '查詢': 'Check',
     '使用說明': 'How to Use',
     '01 選擇出發與目的地': '01  Select origin & destination',
@@ -236,6 +269,78 @@
     '插頭': 'Plug',
     '電壓': 'Voltage',
     '頻率': 'Frequency',
+    '檢視模式切換': 'Toggle view mode',
+    '動態': 'Auto',
+    '分解': 'Explode',
+    '組合': 'Lock',
+    '點選切換分解／組合': 'Click to toggle Explode / Fit',
+    '直接插入當地插座': 'Direct fit into local socket',
+    '輸入插頭': 'Input Plug',
+    '轉接模組': 'Adapter Core',
+    '免轉接頭': 'Direct Fit',
+    '當地插座': 'Wall Socket',
+    '轉接頭動態分解圖': 'Interactive exploded adapter blueprint',
+    '構造動畫': 'Structure Animation',
+    '點擊切換分解／組合視角': 'Click to switch between exploded and assembled views',
+    '分解／組合控制桿': 'Explode / lock control slider',
+    '分解／聚攏控制桿': 'Explode / converge slider',
+    '切換分解與聚攏': 'Switch explode and converge',
+    '點擊切換分解／聚攏': 'Click to toggle Explode / Converge',
+    '拖曳控制分解／組合': 'Drag to scrub explode / lock',
+    '拖曳控制分解／聚攏': 'Drag to scrub explode / converge',
+    '聚攏': 'Converge',
+    '轉接頭': 'ADAPTER',
+    '直接對插': 'DIRECT',
+    '萬用／專用轉接頭': 'Universal / Travel Adapter',
+    '直接對插導通': 'Direct Fit Connection',
+    '無變壓功能': 'No Voltage Conversion',
+    '插腳幾何相容': 'Pin Geometry Compatible',
+    '留意電器電壓': 'Check Device Voltage',
+    '電力直接導通': 'Direct Current Pass-Through',
+    '關閉構造介紹': 'Close part description',
+    '點擊卡片或空白處關閉': 'Click card or empty space to close',
+    '拖曳旋轉視角 · 點擊圓點查看構造介紹': 'Drag to orbit 3D · Click pin to inspect part',
+    '點擊部位圓點查看構造介紹，點擊空白處切換分解／聚攏': 'Click pin markers to inspect parts, or click empty space to toggle explode/converge',
+    '平行雙扁腳': '2 Flat Parallel Blades',
+    '雙扁腳＋圓柱接地腳': '2 Flat Blades + Ground Pin',
+    '平行雙細圓腳': '2 Slim Round Pins',
+    '品字形三粗圓腳': '3 Thick Round Triangle Pins',
+    '雙圓腳＋圓柱接地孔': '2 Round Pins + Earth Hole',
+    '雙圓腳＋上下接地彈片': '2 Round Pins + Side Earth Clips',
+    '品字三矩形方腳': '3 Rectangular Tri-Angle Pins',
+    '倒三角三扁／圓腳': '3 Inverted-Triangle Pins',
+    '八字斜扁腳＋接地腳': '2 Angled Blades + Ground',
+    '緊湊六角偏移三圓腳': 'Hex 3 Offset Round Pins',
+    '雙圓腳＋半圓接地腳': '2 Round + Half-Round Earth Pin',
+    '一字直線三圓腳': '3 Inline Round Pins',
+    '大型三粗圓腳（15A）': '3 Large Round Pins (15A)',
+    '扁三角形三圓腳': '3 Flat-Triangle Round Pins',
+    '均勻三圓腳附絕緣套': '3 Insulated-Sleeve Round Pins',
+    '具接地保護': 'Grounded',
+    '具接地＋內建保險絲': 'Grounded + Built-in Fuse',
+    '臺灣、日本與北美常見雙扁腳規格，部分美規採一寬一窄極性防呆設計。': 'Common flat 2-pin plug across Taiwan, Japan, and North America; US plugs often use one wider neutral blade for polarity.',
+    '在雙扁腳上方增設獨立圓柱接地導腳，可於漏電時先行導通地線。': 'Adds a dedicated cylindrical ground pin above the two flat blades for safer earthing.',
+    '歐陸多國通用的扁菱雙圓腳（以 2.5A 雙層絕緣小家電為主）。': 'Slim 2.5A Europlug with two parallel round pins for double-insulated small appliances across Europe.',
+    '舊英式標準（BS 546 小安培），上方接地圓腳較粗，常見於印度等地。': 'Legacy British BS 546 style with three round pins (thicker top ground pin), common in India.',
+    '法規設計將圓柱接地銷設於牆面插座，插入時與插頭接地孔穩固咬合。': 'French design where the socket wall pin mates cleanly with the plug top earthing hole.',
+    '德規深凹槽（Schuko）無極性設計，由上下金屬彈片完成安全接地。': 'Deeply recessed unpolarized Schuko design grounded via top and bottom spring contacts.',
+    '英規高安全規格，較長接地腳負責頂開插座保護門，並內建保險絲。': 'UK safety-shutter plug whose longer top earth pin opens outlet shutters, with an internal fuse.',
+    '以色列專用倒三角三腳結構，現代插座多同步兼容雙細圓腳 Type-C。': 'Israel-specific inverted-triangle pins; modern sockets also accommodate slim 2-pin Type-C.',
+    '中國大陸與紐澳常見斜角八字扁腳，中澳牆面插座安裝方向互為倒置。': 'Angled V-shaped flat blades used in China and Australia/NZ (installed inverted between CN and AU).',
+    '瑞士專用緊湊六角外框，中間接地腳微幅偏移以防誤插其他歐規插頭。': 'Compact hexagonal Swiss plug with a slightly offset middle ground pin preventing non-Swiss plug insertion.',
+    '丹麥特有的笑臉造型三孔設計，下方半圓腳位專司設備接地保護。': 'Denmark’s signature 3-pin layout featuring a half-round bottom earthing contact.',
+    '義大利直線排列三圓腳，依額定電流分為 10A 與較粗 16A 兩版。': 'Inline 3-pin Italian plug available in 10A and thicker-pin 16A variants.',
+    '南非大功率規格，腳徑與腳距皆顯著大於外觀相似的舊英式 Type-D。': 'Heavy-duty 15A South African plug with thicker, wider-spaced pins than Type-D.',
+    '巴西與南非採用的國際標準，三圓腳呈扁平三角形且接地腳略近中心。': 'Compact IEC standard used in Brazil and South Africa with three round pins in a shallow triangle.',
+    '泰國專屬三圓腳結構，下半段包覆黑色絕緣護套降低插拔誤觸風險。': 'Thailand-specific 3-pin plug with insulated black pin sleeves reducing accidental shock.',
+    '拖曳自由轉動視角 · 點擊切換': 'Drag to orbit 3D · Click to toggle',
+    '3D 視角控制列': '3D view controls',
+    '旋轉': 'Orbit',
+    '平移': 'Pan',
+    '重設': 'Reset',
+    '切換旋轉視角模式': 'Switch to orbit mode',
+    '切換平移位置模式': 'Switch to pan mode',
+    '重設預設視角': 'Reset default view',
     '出發地與目的地不能相同！': 'Origin and destination cannot be the same!',
     '臺灣主要使用 110V / 60Hz，常見雙扁腳 Type-A 與三孔接地 Type-B 插座。':
       'Taiwan uses 110V / 60Hz with flat 2-pin Type-A and grounded 3-pin Type-B sockets.',
@@ -257,6 +362,56 @@
       'The UK uses rectangular 3-pin Type-G (230V / 50Hz) with individual wall switches; all other plugs require an adapter.',
     '英國插座多附獨立開關，插上後要打開才會通電。':
       'Most UK outlets have individual switches—flip the switch on after plugging in.',
+    '法國插座為附突出接地柱的 Type-E，也相容雙圓腳 Type-C 插頭。':
+      'France uses grounded Type-E outlets with a protruding earth pin and also accepts 2-pin Type-C plugs.',
+    '德國為深凹型德規 Type-F（Schuko）插座，須選腳位較長的歐規轉接頭。':
+      'Germany uses deep recessed Type-F (Schuko) outlets—choose an EU adapter with long enough pins.',
+    '義大利常見一字三圓孔 Type-L 與複合插座，雙圓腳 Type-C 多數可直接插入。':
+      'Italy uses inline 3-pin Type-L and hybrid outlets; most 2-pin Type-C plugs fit directly.',
+    '瑞士採用六角凹槽 Type-J 插座，粗腳德規 Type-F 插不進去，建議準備細腳 Type-C 或瑞士專用轉接頭。':
+      'Switzerland uses recessed hexagonal Type-J sockets—thick Type-F plugs will not fit, so bring a slim Type-C or Swiss adapter.',
+    '西班牙通行歐規 Type-C／F 插座，電壓為 230V，高功率電器須確認是否支援寬電壓。':
+      'Spain uses European Type-C/F outlets at 230V—verify dual-voltage support on high-wattage appliances.',
+    '荷蘭全境使用歐規 Type-C／F 圓腳插座，帶德規或歐規雙圓腳轉接頭即可通用。':
+      'The Netherlands uses European Type-C/F outlets nationwide—a standard EU round-pin adapter works everywhere.',
+    '奧地利採用與德國相同的 Type-F 深凹插座，兩腳歐規 Type-C 亦可相容。':
+      'Austria uses the same deep recessed Type-F outlets as Germany and is also compatible with 2-pin Type-C.',
+    '丹麥特有的笑臉造型 Type-K 插座相容歐規 Type-C／F，多數飯店亦有獨立開關。':
+      'Denmark’s smiley-shaped Type-K outlets accept European Type-C/F plugs, and many hotel outlets have switches.',
+    '瑞典標準為歐規 Type-C／F 圓腳插座（230V / 50Hz），出發前備妥歐規轉接頭即可。':
+      'Sweden uses standard European Type-C/F outlets (230V / 50Hz)—pack a standard EU adapter.',
+    '韓國使用深凹雙圓孔 Type-C／F（俗稱豬鼻子），建議選用 4.8mm 粗圓腳轉接頭較不易鬆脫。':
+      'South Korea uses deep recessed Type-C/F outlets—a thicker 4.8mm round-pin adapter fits much more securely.',
+    '香港全面採用英規三方腳 Type-G 插座，多附獨立開關，須使用英規轉接頭。':
+      'Hong Kong uses UK-style 3-pin Type-G outlets, usually with individual switches—a UK adapter is required.',
+    '新加坡採用英規三方腳 Type-G（230V），飯店插座通常附開關，插上後記得開啟。':
+      'Singapore uses UK-style Type-G outlets (230V); remember to switch the outlet on after plugging in.',
+    '泰國多為扁圓共用複合插座，支援 Type-A／B／C／O，但電壓高達 230V，須留意非寬電壓電器。':
+      'Thailand uses hybrid flat/round outlets supporting Type-A/B/C/O, but voltage is 230V—watch out for single-voltage devices.',
+    '越南常見可同時插入扁腳 Type-A 與圓腳 Type-C 的萬用牆壁插座，但三孔插頭通常需轉接頭。':
+      'Vietnam commonly features combo outlets accepting both flat Type-A and round Type-C plugs, though 3-pin plugs usually need an adapter.',
+    '馬來西亞使用英規三方腳 Type-G 且電壓達 240V，需準備英規轉接頭並確認電器電壓。':
+      'Malaysia uses UK-style Type-G outlets at 240V—bring a UK adapter and verify device voltage ratings.',
+    '印度以品字形三圓腳 Type-D（及大電流 Type-M）為主，一般歐規轉接頭未必穩固，建議備妥 Type-D 轉接頭。':
+      'India primarily uses 3-round-pin Type-D (and heavy-duty Type-M) outlets—bring a dedicated Type-D adapter for a secure fit.',
+    '埃及通行歐規雙圓孔 Type-C／F 插座（220V / 50Hz），帶歐規轉接頭即可。':
+      'Egypt uses European Type-C/F round-pin outlets (220V / 50Hz)—a standard EU adapter works fine.',
+    '南非特規大型三圓腳 Type-M 與一般萬用轉接頭多不相容，建議出發前專程備妥南非專用轉接頭。':
+      'South Africa’s oversized 3-pin Type-M outlet rarely fits universal adapters—pack a dedicated South Africa Type-M adapter.',
+    '摩洛哥沿用法規 Type-C／E 圓腳插座（220V / 50Hz），使用歐規轉接頭即可。':
+      'Morocco uses French-style Type-C/E outlets (220V / 50Hz)—a standard European adapter works.',
+    '加拿大與美國、臺灣規格相同（Type-A／B、120V / 60Hz），大多數電器免轉接頭可直插。':
+      'Canada uses the same Type-A/B sockets and 120V/60Hz standard as the US and Taiwan—most devices plug straight in.',
+    '墨西哥使用美規 Type-A／B 插座，但部分舊建築僅有兩孔 Type-A，三孔插頭可備 3 轉 2 轉接頭。':
+      'Mexico uses US-style Type-A/B outlets; some older buildings only have 2-pin Type-A, so a 3-to-2 adapter is handy.',
+    '巴西各地電壓不統一（聖保羅、里約多為 127V，巴西利亞等地為 220V），插座為 Type-N／C，插電前務必確認當地電壓。':
+      'Voltage in Brazil varies by region (127V in São Paulo/Rio, 220V in Brasília) with Type-N/C outlets—always verify local voltage first.',
+    '阿根廷採用八字三孔 Type-I（與澳規同型）及舊式雙圓孔 Type-C，電壓為 220V。':
+      'Argentina uses angled 3-pin Type-I (Australian style) and older 2-pin Type-C outlets at 220V.',
+    '智利使用與義大利相同的一字三圓孔 Type-L 及雙圓孔 Type-C，攜帶歐規細圓腳轉接頭最方便。':
+      'Chile uses inline 3-pin Type-L and 2-pin Type-C outlets—a slim European round-pin adapter is the easiest choice.',
+    '秘魯常見美規扁腳與歐規圓腳共用插座，但電壓為 220V，插孔相容仍須注意電器電壓！':
+      'Peru often uses combo US/EU outlets, but supply voltage is 220V—even if your plug fits, check device voltage!',
     '目的地電壓較低：標示 100–240V 的裝置可正常使用；只支援高電壓的電器可能無法啟動或功率變弱。':
       'Lower destination voltage: dual-voltage (100–240V) devices work normally; high-voltage-only appliances may not start or run weakly.',
     '兩地電壓接近，大多數電器可以直接使用。':
@@ -371,6 +526,7 @@
     '累積案例（111–113）': 'Cumulative Cases (2022–2024)',
     '電氣佔比 40.1%': 'Electrical 40.1%',
     '111 年度住宅火災': '2022 Residential Fires',
+    '111–113 年均住宅火災': '2022–2024 Annual Avg. Fires',
     '111–113 累積住宅火災': '2022–2024 Cumulative Fires',
     '111 年度': '2022',
     '112 年累計': '2023 Cumul.',
@@ -736,7 +892,32 @@
     '日本': 'Japan',
     '美國': 'United States',
     '中國': 'China',
-    '英國': 'United Kingdom'
+    '英國': 'United Kingdom',
+    '法國': 'France',
+    '德國': 'Germany',
+    '義大利': 'Italy',
+    '瑞士': 'Switzerland',
+    '西班牙': 'Spain',
+    '荷蘭': 'Netherlands',
+    '奧地利': 'Austria',
+    '丹麥': 'Denmark',
+    '瑞典': 'Sweden',
+    '韓國': 'South Korea',
+    '香港': 'Hong Kong',
+    '新加坡': 'Singapore',
+    '泰國': 'Thailand',
+    '越南': 'Vietnam',
+    '馬來西亞': 'Malaysia',
+    '印度': 'India',
+    '埃及': 'Egypt',
+    '南非': 'South Africa',
+    '摩洛哥': 'Morocco',
+    '加拿大': 'Canada',
+    '墨西哥': 'Mexico',
+    '巴西': 'Brazil',
+    '阿根廷': 'Argentina',
+    '智利': 'Chile',
+    '秘魯': 'Peru'
   };
 
   function translateText(raw) {
@@ -796,6 +977,13 @@
       const pinEn = m[3] === '三孔' ? '3-Pin' : '2-Pin';
       return `${fromEn} → ${toEn} (${pinEn})`;
     }
+    // "Type-F 至 Type-I 轉接頭動態爆炸圖" / "Type-A 與 Type-B 直接對插構造圖"
+    if ((m = norm.match(/^Type-([A-O])\s*至\s*Type-([A-O])\s*轉接頭動態爆炸圖$/))) {
+      return `Exploded isometric blueprint of Type-${m[1]} to Type-${m[2]} adapter`;
+    }
+    if ((m = norm.match(/^Type-([A-O])\s*與\s*Type-([A-O])\s*直接對插構造圖$/))) {
+      return `Direct fit isometric diagram for Type-${m[1]} and Type-${m[2]}`;
+    }
     // "Type-B 插頭插不進 Type-I 插座，記得帶轉接頭。"
     if ((m = norm.match(/^Type-([A-O])\s*插頭插不進\s*Type-([A-O])\s*插座，記得帶轉接頭。$/))) {
       return `Type-${m[1]} plugs do not fit Type-${m[2]} sockets—remember to bring an adapter.`;
@@ -803,6 +991,40 @@
     // "Type-A 插頭可以直接插進 Type-A 插座。"
     if ((m = norm.match(/^Type-([A-O])\s*插頭可以直接插進\s*Type-([A-O])\s*插座。$/))) {
       return `Type-${m[1]} plugs fit directly into Type-${m[2]} sockets.`;
+    }
+    // 3D 構造部位圓點與介紹卡片動態字串
+    if ((m = norm.match(/^(\d{2})\s+(轉接頭|直接對插)$/))) {
+      return `${m[1]} ${m[2] === '轉接頭' ? 'Adapter' : 'Direct Fit'}`;
+    }
+    if ((m = norm.match(/^(\d{2})\s+TYPE-([A-O])\s*(輸入插頭|當地插座)$/))) {
+      return `${m[1]} TYPE-${m[2]} ${m[3] === '輸入插頭' ? 'Input Plug' : 'Wall Socket'}`;
+    }
+    if ((m = norm.match(/^TYPE-([A-O])\s*(輸入插頭|當地插座)$/))) {
+      return `TYPE-${m[1]} ${m[2] === '輸入插頭' ? 'Input Plug' : 'Wall Socket'}`;
+    }
+    if ((m = norm.match(/^(出發端|目的地)\s*[·・]\s*([\u4e00-\u9fff]+)$/))) {
+      const cEn = COUNTRY_EN[m[2]] || m[2];
+      return `${m[1] === '出發端' ? 'Origin' : 'Dest'} · ${cEn}`;
+    }
+    if ((m = norm.match(/^(形狀轉接|插頭轉接|腳位比對)\s*[·・]\s*(.+)$/))) {
+      return `${m[1] === '腳位比對' ? 'Pin Match' : 'Plug Adapter'} · ${m[2]}`;
+    }
+    if ((m = norm.match(/^(承接|轉換為)\s*TYPE-([A-O])$/))) {
+      return `${m[1] === '承接' ? 'Accepts' : 'Outputs'} TYPE-${m[2]}`;
+    }
+    if ((m = norm.match(/^由後方流線收腰握柄導入電源線並連接前端金屬插腳。(.+)$/))) {
+      const restEn = translateText(m[1].trim());
+      return `Streamlined contoured boot feeds internal wiring to front metal prongs. ${restEn}`;
+    }
+    if ((m = norm.match(/^頂面以內部銅片夾持\s*Type-([A-O])\s*插腳，經匯流導線轉換為底端\s*Type-([A-O])\s*接腳插入當地插座；僅改變接腳形狀，不會轉換電壓（(.+)）。$/))) {
+      return `Internal copper contacts grip Type-${m[1]} prongs and reroute to Type-${m[2]} output pins for the socket. Changes pin shape only—does not convert voltage (${m[3]}).`;
+    }
+    if ((m = norm.match(/^出發端\s*Type-([A-O])\s*插腳間距與截面可直接與目的地\s*Type-([A-O])\s*插座孔位吻合咬合，不需額外轉接頭即可穩固導電。$/))) {
+      return `Type-${m[1]} pin geometry aligns directly with Type-${m[2]} socket openings for a secure pass-through connection without an adapter.`;
+    }
+    if ((m = norm.match(/^牆面供電標準為\s*(.+?)。(.+)$/))) {
+      const restEn = translateText(m[2].trim());
+      return `Local wall supply: ${m[1]}. ${restEn}`;
     }
     // "目的地電壓較高：... 只支援 110V 的吹風機..."
     if ((m = norm.match(/^目的地電壓較高：標示\s*100–240V\s*的手機、筆電充電器可直接用；只支援\s*([^\s]+)\s*的吹風機、電棒捲、快煮壺不能直接插，要搭配變壓器。$/))) {

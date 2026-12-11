@@ -936,23 +936,32 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   pointer-events: none;
 }
 
-/* 下方控制面板＋即時規格資訊（距 3D 舞台 90h） */
+/* 下方控制面板＋即時規格資訊（距 3D 舞台 90h；標題置中跨欄，下方改為左 60% 推桿軌＋右 40% 規格卡，整體區塊再增加 +90h 垂直空間） */
 .ch4-3d-panel {
   margin-top: var(--space-90-h);
-  display: flex;
-  flex-direction: column;
-  gap: 2.33vh;
+  padding-bottom: var(--space-45-h);
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 4fr);
+  column-gap: 2.8vw;
+  row-gap: var(--space-90-h); /* 標題底線與下方左右 64 開內容保持 90h (8.06vh) 間距，搭配底部 45h 合計區塊總高再增 +90h */
+  align-items: stretch;
 }
 
 .ch4-slider-header {
-  margin-bottom: 1.7vh; /* 搭配父層 2.33vh gap 合計約 45h (4.03vh) 銜接下方 EU/AUS/UK 滑軌 */
+  grid-column: 1 / -1;
+  margin-bottom: 0;
 }
 
 .ch4-3d-spec-tabs {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 2.3vh;
-  padding: 1.0vh var(--space-90-w) 1.6vh; /* 左右兩側各內縮 90w (5.21vw)，並為立體陰影保留空間 */
+  justify-content: space-between;
+  gap: 3.2vh;
+  padding: 4.5vh 0; /* 與右側 +90h 加高後黑底規格卡上下內距對齊，維持三條推桿勻稱間距 */
 }
 
 .ch4-spec-tab {
@@ -986,25 +995,27 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
 .ch4-spec-knob {
   position: absolute;
   top: 0;
-  left: calc(100% - 21vw - 1.6vw); /* 未啟用：收合停靠於滑軌右側霧面圓潤黑按鈕 */
-  width: 21vw;
+  left: calc(100% - 13.8vw - 1.2vw); /* 未啟用：收合停靠於左欄 60% 滑軌右側之立體防滑紋理黑推鈕 */
+  width: 13.8vw;
   height: 100%;
   border-radius: 999px;
   border: none;
-  background: linear-gradient(180deg, #2D2D33 0%, #1B1B20 56%, #111114 100%);
+  background: linear-gradient(180deg, #3A3B44 0%, #23242B 48%, #141418 88%, #0C0C0F 100%);
   color: var(--pure-white);
-  padding: 0 2.0vw;
+  padding: 0 3.4vw;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   white-space: nowrap;
-  transform: translateY(-0.2vh);
+  transform: translateY(-0.28vh);
   box-shadow:
-    inset 0 0.3vh 0.55vh rgba(255, 255, 255, 0.1),
-    inset 0 -0.45vh 0.7vh rgba(0, 0, 0, 0.52),
-    0 0.36vh 0.42vh rgba(0, 0, 0, 0.34),
-    0 0.95vh 1.5vw rgba(0, 0, 0, 0.2);
+    inset 0 0.18vh 0 rgba(255, 255, 255, 0.24),
+    inset 0 -0.26vh 0.35vh rgba(0, 0, 0, 0.72),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 0.42vh 0 #070709,
+    0 0.62vh 0.45vh rgba(0, 0, 0, 0.38),
+    0 1.15vh 1.65vw rgba(0, 0, 0, 0.26);
   transition:
     left 0.44s cubic-bezier(0.22, 1, 0.36, 1),
     width 0.44s cubic-bezier(0.22, 1, 0.36, 1),
@@ -1013,45 +1024,129 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
     background 0.28s ease;
 }
 
-.ch4-spec-tab:not(.is-active):hover .ch4-spec-knob {
-  left: calc(100% - 21vw - 2.6vw);
-  background: linear-gradient(180deg, #35353C 0%, #212127 56%, #151519 100%);
-  transform: translateY(-0.34vh);
+/* 內層階梯斜角帽體與霧面細微紋理（模擬實體 3D 推鈕之分層底座＋頂蓋） */
+.ch4-spec-knob::before {
+  content: '';
+  position: absolute;
+  inset: 0.48vh 0.38vw 0.66vh;
+  border-radius: 999px;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 44%, rgba(0, 0, 0, 0.28) 100%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, rgba(0, 0, 0, 0.12) 1px 3px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 3px);
   box-shadow:
-    inset 0 0.34vh 0.6vh rgba(255, 255, 255, 0.14),
-    inset 0 -0.45vh 0.7vh rgba(0, 0, 0, 0.56),
-    0 0.48vh 0.52vh rgba(0, 0, 0, 0.38),
-    0 1.2vh 1.7vw rgba(0, 0, 0, 0.24);
+    inset 0 0.12vh 0 rgba(255, 255, 255, 0.18),
+    inset 0 -0.18vh 0.28vh rgba(0, 0, 0, 0.55),
+    0 0.18vh 0.25vh rgba(0, 0, 0, 0.45);
+  transition: background-image 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* 左右兩側 CNC 直條防滑刻紋凹槽 */
+.ch4-spec-knob::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.72) 0 0.13vw,
+      rgba(255, 255, 255, 0.18) 0.13vw 0.22vw,
+      transparent 0.22vw 0.44vw
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.72) 0 0.13vw,
+      rgba(255, 255, 255, 0.18) 0.13vw 0.22vw,
+      transparent 0.22vw 0.44vw
+    );
+  background-size: 1.75vw 54%, 1.75vw 54%;
+  background-position: 1.35vw 46%, calc(100% - 1.35vw) 46%;
+  background-repeat: no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, transparent 16%, #000000 32%, #000000 66%, transparent 82%);
+  mask-image: linear-gradient(180deg, transparent 16%, #000000 32%, #000000 66%, transparent 82%);
+  opacity: 0.92;
+  transition: opacity 0.22s ease;
+}
+
+.ch4-spec-tab:not(.is-active):hover .ch4-spec-knob {
+  left: calc(100% - 13.8vw - 2.0vw);
+  background: linear-gradient(180deg, #43444E 0%, #2A2B33 48%, #18181D 88%, #101014 100%);
+  transform: translateY(-0.42vh);
+  box-shadow:
+    inset 0 0.2vh 0 rgba(255, 255, 255, 0.3),
+    inset 0 -0.26vh 0.35vh rgba(0, 0, 0, 0.76),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 0.54vh 0 #070709,
+    0 0.75vh 0.55vh rgba(0, 0, 0, 0.42),
+    0 1.4vh 1.85vw rgba(0, 0, 0, 0.28);
 }
 
 .ch4-spec-tab:active .ch4-spec-knob {
-  transform: translateY(0.16vh);
+  transform: translateY(0.14vh);
   box-shadow:
-    inset 0 0.3vh 0.6vh rgba(0, 0, 0, 0.38),
-    0 0.16vh 0.4vh rgba(0, 0, 0, 0.28);
+    inset 0 0.24vh 0.45vh rgba(0, 0, 0, 0.48),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 0.14vh 0 #070709,
+    0 0.25vh 0.35vh rgba(0, 0, 0, 0.32);
 }
 
 .ch4-spec-tab.is-active .ch4-spec-knob {
-  left: 6.2vw; /* 啟用中：向左滑出展開為霧面圓潤品牌橘按鈕 */
-  width: 46vw;
+  left: calc(1.8vw + var(--space-45-w)); /* 左緣內縮 +45w (4.40vw) 露出左側滑軌，右緣同步內縮 -45w 使寬度為 29.48vw */
+  width: calc(42.5vw - var(--space-135-w) - var(--space-90-w));
   border: none;
-  background: linear-gradient(180deg, #EE601A 0%, #E5550D 56%, #CE4706 100%);
+  background: linear-gradient(180deg, #F36B24 0%, #E5550D 52%, #CB4606 88%, #B23A04 100%);
   color: var(--bg-black); /* 橘底純黑字 */
   box-shadow:
-    inset 0 0.32vh 0.6vh rgba(255, 255, 255, 0.14),
-    inset 0 -0.45vh 0.75vh rgba(120, 34, 0, 0.32),
-    0 0.36vh 0.45vh rgba(154, 51, 3, 0.3),
-    0 0.95vh 1.6vw rgba(229, 85, 13, 0.22);
+    inset 0 0.2vh 0 rgba(255, 224, 198, 0.36),
+    inset 0 -0.28vh 0.38vh rgba(118, 32, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 190, 145, 0.22),
+    0 0.42vh 0 #8F2E02,
+    0 0.62vh 0.48vh rgba(130, 40, 2, 0.34),
+    0 1.15vh 1.7vw rgba(229, 85, 13, 0.24);
+}
+
+.ch4-spec-tab.is-active .ch4-spec-knob::before {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 44%, rgba(110, 30, 0, 0.18) 100%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 1px, rgba(115, 32, 0, 0.09) 1px 3px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
+  box-shadow:
+    inset 0 0.12vh 0 rgba(255, 232, 210, 0.32),
+    inset 0 -0.18vh 0.26vh rgba(120, 34, 0, 0.28),
+    0 0.16vh 0.22vh rgba(120, 34, 0, 0.25);
+}
+
+.ch4-spec-tab.is-active .ch4-spec-knob::after {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(122, 34, 0, 0.48) 0 0.13vw,
+      rgba(255, 206, 170, 0.38) 0.13vw 0.22vw,
+      transparent 0.22vw 0.44vw
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(122, 34, 0, 0.48) 0 0.13vw,
+      rgba(255, 206, 170, 0.38) 0.13vw 0.22vw,
+      transparent 0.22vw 0.44vw
+    );
 }
 
 .ch4-spec-tab.is-active:active .ch4-spec-knob {
-  transform: translateY(0.16vh);
+  transform: translateY(0.14vh);
   box-shadow:
-    inset 0 0.32vh 0.65vh rgba(120, 34, 0, 0.34),
-    0 0.16vh 0.45vh rgba(154, 51, 3, 0.28);
+    inset 0 0.24vh 0.45vh rgba(118, 32, 0, 0.42),
+    0 0.14vh 0 #8F2E02,
+    0 0.25vh 0.35vh rgba(130, 40, 2, 0.28);
 }
 
 .ch4-spec-tab-code {
+  position: relative;
+  z-index: 2;
   font-size: var(--font-20); /* 20 級 */
   font-weight: 700;
   letter-spacing: 0.2em;     /* 20% 字距 */
@@ -1060,6 +1155,8 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
 }
 
 .ch4-spec-tab-title {
+  position: relative;
+  z-index: 2;
   font-size: var(--font-20); /* 20 級 */
   font-weight: 700;
   letter-spacing: 0.2em;     /* 20% 字距 */
@@ -1078,21 +1175,25 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
 }
 
 .ch4-3d-info-card {
-  margin-top: var(--space-90-h); /* 推桿區與下方黑色規格卡片間距再加 90h (8.06vh) */
-  padding: 2.86vh 2.31vw;
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+  min-height: calc(39vh + var(--space-180-h)); /* 黑底規格卡片再增加 +90h (47.06vh → 55.12vh) */
+  margin-top: 0;
+  padding: 4.5vh 2.1vw;
   border-radius: 1.39vw;
   background-color: var(--bg-black);
   color: var(--pure-white);
-  display: grid;
-  grid-template-columns: minmax(0, 54.3fr) minmax(0, 45.7fr); /* 中央分隔線向右平移 90w（右欄 -90w） */
-  gap: 2.31vw;
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2.4vh;
 }
 
 .ch4-3d-info-main {
   display: flex;
   flex-direction: column;
-  gap: 1.07vh;
+  gap: 1.25vh;
 }
 
 .ch4-3d-info-badge {
@@ -1101,7 +1202,7 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   border-radius: 999px;
   background-color: var(--brand-orange);
   color: var(--bg-black);
-  font-size: 0.75vw;
+  font-size: max(12px, 0.78vw);
   font-weight: 700;
   letter-spacing: 0.18em;
 }
@@ -1123,10 +1224,10 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
 .ch4-3d-info-meta {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 1.25vh;
-  border-left: 0.087vw solid rgba(255, 255, 255, 0.16);
-  padding: var(--space-45-h) 0 var(--space-45-h) 2.08vw; /* 中央垂直分隔線上下各延伸 45h（總長 +90h） */
+  justify-content: flex-start;
+  gap: 1.5vh;
+  border-top: 0.087vw solid rgba(255, 255, 255, 0.16);
+  padding: 2.4vh 0 0 0;
 }
 
 .ch4-3d-meta-row {
@@ -1136,7 +1237,7 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
 }
 
 .ch4-3d-meta-row dt {
-  font-size: 0.75vw;
+  font-size: max(12px, 0.78vw);
   font-weight: 700;
   letter-spacing: 0.18em;
   color: var(--brand-orange);
@@ -1163,7 +1264,7 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
 .ch4-apple-shell {
   position: relative;
   width: 100%;
-  min-height: 80.58vh; /* 原 40.29vh (450h) × 2 = 900h */
+  min-height: calc(80.58vh + var(--space-180-h)); /* 原 40.29vh (450h) × 2 = 900h，於圖示上下各加 90h (+180h = 16.11vh) */
   padding: 4.5vh 3.47vw; /* 左側 6 顆互動按鈕整合進同一純黑圓角舞台內 */
   border-radius: 1.56vw;
   background-color: var(--bg-black);
@@ -1286,7 +1387,7 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
 .ch4-apple-stage {
   position: relative;
   height: 100%;
-  min-height: 71.5vh;
+  min-height: calc(71.5vh + var(--space-180-h));
   border-radius: 0;
   background-color: transparent;
   color: var(--pure-white);
@@ -1308,7 +1409,7 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 2.51vh;
+  gap: calc(2.51vh + var(--space-90-h)); /* 圖示與上方標題、下方標籤各收回 -90h，維持各 +90h (8.06vh) 間距 */
   transition: opacity 0.26s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1667,9 +1768,14 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   font-weight: 300;
   line-height: 0.94;
   letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: proportional-nums; /* 改用比例數字避免窄字元 1 產生過多左側內縮留白 */
+  margin-left: -0.08em; /* 補償大字級左側字腔，使視覺左緣與下方小標精準對齊 */
   color: var(--pure-white);
   white-space: nowrap;
+}
+
+.ch4-strip-metric:nth-child(3) strong {
+  margin-left: -0.11em; /* 150+ 字首 1 左側字腔略寬，額外微調對齊「適用地區」 */
 }
 
 .ch4-strip-metric span {

@@ -8,10 +8,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/search.css">
-  <link rel="stylesheet" href="./css/i18n.css">
+  <link rel="stylesheet" href="./css/search.css?v=20261211o">
+  <link rel="stylesheet" href="./css/country-picker.css?v=20261210e">
+  <link rel="stylesheet" href="./css/i18n.css?v=20261210h">
   <!-- 音效開關按鈕樣式 -->
-  <link rel="stylesheet" href="./css/sound.css">
+  <link rel="stylesheet" href="./css/sound.css?v=20261210m">
 </head>
 <body>
 
@@ -90,36 +91,9 @@
 
           <!-- 出發地選單框 -->
           <div class="input-pill" id="origin-pill">
-            <div class="pill-trigger" id="origin-trigger" role="button" tabindex="0" aria-label="選擇出發地">
-              <span class="pill-country" id="origin-text">臺灣</span>
+            <div class="pill-trigger" id="origin-trigger" role="button" tabindex="0" aria-label="選擇出發地" aria-haspopup="dialog" aria-controls="country-picker">
               <span class="pill-sublabel">出發地</span>
-            </div>
-
-            <div class="dropdown-panel" id="origin-dropdown">
-              <div class="dropdown-cap">你想從哪裡出發</div>
-              <ul class="option-list" id="origin-list">
-                <li class="option-item" data-value="TW" data-label="臺灣">
-                  <img src="./img/location.svg" alt="" class="option-icon">
-                  <span>台灣 (TW)</span>
-                </li>
-                <li class="option-item" data-value="JP" data-label="日本">
-                  <img src="./img/location.svg" alt="" class="option-icon">
-                  <span>日本 (JP)</span>
-                </li>
-                <li class="option-item" data-value="US" data-label="美國">
-                  <img src="./img/location.svg" alt="" class="option-icon">
-                  <span>美國 (US)</span>
-                </li>
-                <li class="option-item" data-value="CN" data-label="中國">
-                  <img src="./img/location.svg" alt="" class="option-icon">
-                  <span>中國 (CN)</span>
-                </li>
-                <li class="option-item" data-value="UK" data-label="英國">
-                  <img src="./img/location.svg" alt="" class="option-icon">
-                  <span>英國 (UK)</span>
-                </li>
-              </ul>
-              <div class="dropdown-cap dropdown-cap-bottom"></div>
+              <span class="pill-country" id="origin-text">臺灣</span>
             </div>
           </div>
 
@@ -130,36 +104,9 @@
 
           <!-- 目的地選單框 -->
           <div class="input-pill" id="dest-pill">
-            <div class="pill-trigger" id="dest-trigger" role="button" tabindex="0" aria-label="選擇目的地">
-              <span class="pill-country" id="dest-text">中國</span>
+            <div class="pill-trigger" id="dest-trigger" role="button" tabindex="0" aria-label="選擇目的地" aria-haspopup="dialog" aria-controls="country-picker">
               <span class="pill-sublabel">目的地</span>
-            </div>
-
-            <div class="dropdown-panel" id="dest-dropdown">
-              <div class="dropdown-cap">你想去哪裡</div>
-              <ul class="option-list" id="dest-list">
-                <li class="option-item" data-value="TW" data-label="臺灣">
-                  <img src="./img/location.svg" alt="" class="option-icon">
-                  <span>台灣 (TW)</span>
-                </li>
-                <li class="option-item" data-value="JP" data-label="日本">
-                  <img src="./img/location.svg" alt="" class="option-icon">
-                  <span>日本 (JP)</span>
-                </li>
-                <li class="option-item" data-value="US" data-label="美國">
-                  <img src="./img/location.svg" alt="" class="option-icon">
-                  <span>美國 (US)</span>
-                </li>
-                <li class="option-item" data-value="CN" data-label="中國">
-                  <img src="./img/location.svg" alt="" class="option-icon">
-                  <span>中國 (CN)</span>
-                </li>
-                <li class="option-item" data-value="UK" data-label="英國">
-                  <img src="./img/location.svg" alt="" class="option-icon">
-                  <span>英國 (UK)</span>
-                </li>
-              </ul>
-              <div class="dropdown-cap dropdown-cap-bottom"></div>
+              <span class="pill-country" id="dest-text">中國</span>
             </div>
           </div>
 
@@ -177,35 +124,53 @@
 
   </main>
 
-  <!-- ==================== 了解更多詳細彈窗 ==================== -->
+  <!-- ==================== 了解更多詳細彈窗（左側規格指引 ＋ 右側 +270w 轉接頭動態爆炸構造圖） ==================== -->
   <div class="detail-modal" id="detail-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="detail-modal-backdrop" id="modal-backdrop"></div>
     <div class="detail-modal-box">
-      <button type="button" class="modal-close-btn" id="modal-close-btn" aria-label="關閉詳細資訊">✕</button>
-      <div class="modal-header">
-        <span class="modal-badge" id="modal-badge">需要轉接頭</span>
-        <span class="modal-pin" id="modal-pin">三孔</span>
-        <!-- 標題給螢幕報讀器用，畫面上由下方插座圖呈現 -->
-        <h2 class="modal-title" id="modal-title">臺灣 → 中國（三孔）</h2>
+      <div class="modal-main-col">
+        <div class="modal-header">
+          <span class="modal-badge" id="modal-badge">需要轉接頭</span>
+          <span class="modal-pin" id="modal-pin">三孔</span>
+          <!-- 標題給螢幕報讀器用，畫面上由下方插座圖呈現 -->
+          <h2 class="modal-title" id="modal-title">臺灣 → 中國（三孔）</h2>
+        </div>
+
+        <!-- 插座對照：出發地 → 目的地 -->
+        <div class="modal-plugs" id="modal-plugs"></div>
+
+        <!-- 插頭／電壓／頻率 三欄數字 -->
+        <div class="modal-stats" id="modal-stats"></div>
+
+        <div class="modal-tips">
+          <h3>用電指引</h3>
+          <ol id="modal-tips-list"></ol>
+        </div>
       </div>
 
-      <!-- 插座對照：出發地 → 目的地 -->
-      <div class="modal-plugs" id="modal-plugs"></div>
-
-      <!-- 插頭／電壓／頻率 三欄數字 -->
-      <div class="modal-stats" id="modal-stats"></div>
-
-      <div class="modal-tips">
-        <h3>用電指引</h3>
-        <ol id="modal-tips-list"></ol>
-      </div>
+      <!-- 右側 +270w 轉接頭動態爆炸構造圖（參考圖 1–3 CAD 爆炸分解風格） -->
+      <aside class="modal-blueprint" id="modal-blueprint" aria-label="轉接頭動態分解圖"></aside>
     </div>
   </div>
 
-  <script src="./js/i18n.js"></script>
-  <script src="./js/search.js"></script>
+  <!-- ==================== 底部滑出分區國家選擇器（點擊旁邊即關閉） ==================== -->
+  <aside class="country-picker" id="country-picker" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="country-picker-title">
+    <div class="country-picker-backdrop" id="country-picker-backdrop"></div>
+    <div class="country-picker-panel">
+      <div class="country-picker-header">
+        <h2 class="country-picker-title" id="country-picker-title">你想從哪裡出發？</h2>
+        <span class="country-picker-badge" id="country-picker-badge">出發地</span>
+      </div>
+      <div class="country-picker-body" id="country-picker-body"></div>
+    </div>
+  </aside>
+
+  <script src="./js/countries-data.js?v=20261210c"></script>
+  <script src="./js/adapter-blueprint.js?v=20261211z"></script>
+  <script src="./js/i18n.js?v=20261211i"></script>
+  <script src="./js/search.js?v=20261211"></script>
   <!-- 全站音效 -->
-  <script src="./js/sound.js"></script>
+  <script src="./js/sound.js?v=20261210m"></script>
   <script src="./js/idle-redirect.js"></script>
 </body>
 </html>

@@ -23,6 +23,7 @@
   --row-bar-h: 16.11vh;       /* 上下排框高 (180 / 1117) */
   --row-mid-h: 12.09vh;       /* 中排高 (135 / 1117) */
   --space-45-h: 4.03vh;       /* 上下內距 / 國家選項高 (45 / 1117) */
+  --space-90-h: 8.06vh;       /* 底部跑馬燈高度與底距 (90 / 1117) */
 
   /* 下拉選單比例 (與 search.css 統一) */
   --dropdown-gap: 1.34vh;     /* 15 / 1117 */
@@ -155,6 +156,7 @@ body {
 4. 主視覺畫布與雙排架構（垂直視覺置中於螢幕，並保留原本兩排間距 8.1vh）
    ========================================= */
 .canvas {
+  position: relative;
   width: 100%;
   min-height: calc(100vh - var(--nav-h));
   padding-top: 2.09vh;
@@ -165,6 +167,7 @@ body {
 }
 
 .query-grid {
+  position: relative;
   width: 100%;
   height: auto;
   padding-top: 0;
@@ -236,22 +239,34 @@ body {
   text-overflow: ellipsis;
 }
 
+.input-pill.has-value .pill-trigger {
+  padding-left: 3.13vw; /* 原 99w 往左移 45w -> 54w (54 / 1728 = 3.13vw) */
+  padding-right: 3.13vw;
+}
+
 .input-pill.has-value .pill-text {
+  font-size: var(--font-32);
+  letter-spacing: 0.6em;
   color: var(--bg-black);
 }
 
+/* 選取國家後，「出發地／目的地」標籤顯示於膠囊上方黑區並對齊國名左側 (3.13vw) */
 .pill-sublabel {
+  display: none;
+  position: absolute;
+  left: 3.13vw;
+  bottom: calc(100% + var(--line-weight) + var(--dropdown-gap));
+  line-height: 1.15;
   font-size: var(--font-20);
   font-weight: 500;
   letter-spacing: 0.15em;
   color: var(--hover-gray); /* #BEBBBA */
   white-space: nowrap;
-  opacity: 0;
-  transition: opacity 0.2s ease;
+  pointer-events: none;
 }
 
 .input-pill.has-value .pill-sublabel {
-  opacity: 1;
+  display: block;
 }
 
 /* 中間交換按鈕：置中重疊於兩顆膠囊之間 */
@@ -401,10 +416,11 @@ body {
   height: 100%;
   border: var(--line-weight) solid var(--brand-orange);
   border-left: none;
+  border-radius: 0 999px 999px 0;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding-right: var(--space-45-w);
+  padding-right: 4vw;
 }
 
 .box-guide-steps {
@@ -412,9 +428,10 @@ body {
   height: 100%;
   border: var(--line-weight) solid var(--brand-orange);
   border-right: none;
+  border-radius: 999px 0 0 999px;
   display: flex;
   align-items: center;
-  padding-left: var(--space-45-w);
+  padding-left: 4vw;
 }
 
 .step-list {
@@ -426,6 +443,75 @@ body {
 
 .step-list li {
   white-space: nowrap;
+}
+
+/* =========================================
+7-2. 底部 TYPE-A～TYPE-O 無縫跑馬燈（高度 45h、距使用說明橘框底緣 90h = 原 45h 再加 45h）
+   ========================================= */
+.travel-marquee {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 2.24vh + var(--space-90-h));
+  height: var(--space-45-h);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.travel-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+}
+
+.travel-marquee-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.travel-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: min(0.83vw, 1.28vh);
+  padding-right: var(--space-90-w);
+  flex-shrink: 0;
+}
+
+.travel-marquee-word {
+  display: inline-flex;
+  align-items: center;
+  gap: min(0.25vw, 0.39vh);
+}
+
+.travel-marquee-letter {
+  height: min(1.05vw, 1.63vh);
+  width: auto;
+  display: block;
+  object-fit: contain;
+  filter: url(#travel-orange-tint);
+}
+
+.travel-marquee-dash {
+  display: block;
+  width: min(0.42vw, 0.65vh);
+  height: min(0.14vw, 0.22vh);
+  background-color: var(--brand-orange);
+  flex-shrink: 0;
+}
+
+.travel-marquee-icon {
+  width: min(2.6vw, 4.03vh);
+  height: min(2.6vw, 4.03vh);
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: url(#travel-orange-tint);
 }
 
 /* =========================================
@@ -599,17 +685,17 @@ body {
 .m3-dialog-scrim {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.32);
+  background: rgba(190, 187, 186, 0.5);
   cursor: pointer;
 }
 
-/* 淺色底提示框：寬度、最小高度與圓角放大 1.5 倍，上下內距對齊 45h 並將標題與標籤推向兩端 */
+/* 淺色底提示框：框內維持原本實色 #BEBBBA，上下保留 --nav-h 對稱淨空、左右對齊 80w 邊界 */
 .m3-dialog-box {
   position: relative;
-  width: min(468px, calc(100vw - 48px)); /* 312 × 1.5 */
-  min-height: 276px;                     /* 原高約 184 × 1.5 */
-  padding: var(--space-45-h) 36px;       /* 上下內距 45h (4.03vh)，左右維持 36px */
-  border-radius: 42px;                   /* 28 × 1.5 */
+  width: calc(100vw - var(--nav-pad-x) * 2);
+  height: calc(100vh - var(--nav-h) * 2);
+  padding: 6.8vh var(--space-90-w);
+  border-radius: var(--space-45-w);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -618,7 +704,9 @@ body {
   color: var(--brand-orange);
   /* 全站字體：英數優先 Inter，中文自動銜接 Noto Sans TC */
   font-family: 'Inter', 'Noto Sans TC', sans-serif;
-  transform: scale(0.9);
+  cursor: pointer;
+  outline: none;
+  transform: scale(0.96);
   transition: transform 0.2s cubic-bezier(0.3, 0, 0.8, 0.15);
 }
 
@@ -629,47 +717,32 @@ body {
 
 .m3-dialog-top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
 }
 
 .m3-dialog-title {
   margin: 0;
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 400;
+  font-size: clamp(28px, 3vw, 56px);
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: 0.08em;
 }
 
-.m3-dialog-close {
-  width: 48px;
-  height: 48px;
-  margin: -12px -12px 0 0;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--hover-gray);
-  font-size: 20px;
-  cursor: pointer;
-}
-
-.m3-dialog-close:hover {
-  background: rgba(216, 194, 186, 0.08);
-}
-
-/* 提示框內文：改為品牌橘色與標題及標籤一致，移除上外距讓 flex space-between 對稱置中 */
+/* 提示框內文：隨擴展畫面等比放大，維持品牌橘色並由 flex space-between 垂直置中 */
 .m3-dialog-text {
   margin: 0;
-  font-size: 14px;
-  line-height: 20px;
-  letter-spacing: 0.25px;
+  font-size: clamp(18px, var(--font-24), 28px);
+  line-height: 1.6;
+  letter-spacing: 0.06em;
   color: var(--brand-orange);
 }
 
-/* 出發地與目的地標籤列：貼齊底距 45h，中間間隔至少 15h (15 / 1117 ≈ 1.34vh) */
+/* 出發地與目的地標籤列：貼齊底部內距並隨畫面比例等比放大 */
 .m3-dialog-chips {
   display: flex;
-  gap: max(16px, 1.43vh);
+  flex-wrap: wrap;
+  gap: 1.39vw;
   margin: 0;
 }
 
@@ -677,23 +750,24 @@ body {
 .m3-dialog-chip {
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px 0 8px;
-  border: 1px solid var(--brand-orange);
-  border-radius: 8px;
+  gap: 0.65vw;
+  height: clamp(42px, 5.2vh, 62px);
+  padding: 0 1.45vw 0 1.05vw;
+  border: max(1.5px, 0.11vw) solid var(--brand-orange);
+  border-radius: 0.7vw;
   color: var(--brand-orange);
-  font-size: 14px;
+  font-size: clamp(16px, var(--font-20), 24px);
   font-weight: 500;
-  letter-spacing: 0.1px;
+  letter-spacing: 0.08em;
 }
 
 .m3-dialog-chip::before {
   content: '';
-  width: 12px;
-  height: 12px;
-  border: 1.5px dashed currentColor;
+  width: clamp(14px, 1.05vw, 20px);
+  height: clamp(14px, 1.05vw, 20px);
+  border: max(1.5px, 0.11vw) dashed currentColor;
   border-radius: 50%;
+  flex-shrink: 0;
 }
 
 /* ==================== 提示框關掉後：標出沒選的欄位 ==================== */

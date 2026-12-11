@@ -1,7 +1,7 @@
 /* =========================================
    PLUG IN 全站音效控制樣式 (sound.css)
    1. 首頁左下角圓形按鈕（兩階開／關切換）
-   2. 側邊選單 Menu 底部音量控制（距底部 90h = 8.06vh，喇叭靜音＋三條可點選聲波）
+   2. 側邊選單 Menu 底部 10 格刻度尺音量控制器（每格 10%，0%～100%，距底緣 90h）
    ========================================= */
 
 /* -----------------------------------------
@@ -44,7 +44,7 @@
 }
 
 /* -----------------------------------------
-   2. 全站側邊選單 Menu 底部音量控制（距選單最底部 90h = 8.06vh）
+   2. 全站側邊選單 Menu 底部 10 格刻度尺音量控制器（0%～100%，每格 10%）
    ----------------------------------------- */
 .menu-drawer-panel {
   display: flex;
@@ -53,19 +53,35 @@
 }
 
 .menu-sound-control {
+  position: relative;
   margin-top: auto;
-  width: min(7.81vw, 12.09vh);  /* 135 / 1728 = 7.81vw，等比鎖定 135w × 90h (3:2) */
-  height: min(5.21vw, 8.06vh);  /* 90 / 1117 = 8.06vh，高度精準對齊 90h */
+  width: 100%;
+  height: auto;
   flex-shrink: 0;
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  align-self: flex-start;
-  gap: 0;
-  color: #E5550D;
+  justify-content: flex-end;
+  gap: 12px;
+  user-select: none;
+  touch-action: none;
   opacity: 0;
   transform: translateX(-28px);
   transition: opacity 0.08s ease, transform 0.08s ease;
   transition-delay: 0s;
+}
+
+.menu-sound-label {
+  display: block;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.25em;
+  padding-left: 0.25em;
+  color: #BEBBBA;
+  text-align: center;
+  white-space: nowrap;
 }
 
 /* 隨選單開啟最後一項之後滑入進場 */
@@ -77,133 +93,177 @@
     transform 0.325s cubic-bezier(0.22, 1, 0.36, 1) 0.72s;
 }
 
-/* 喇叭本體（佔 135w 中左側 48w = 35.56%，點擊切換關閉／恢復開啟） */
-.menu-sound-mute-btn {
+/* 刻度尺外層互動區：左右柔和漸淡，支援拖曳／點擊／滾輪／鍵盤 */
+.sound-dial-viewport {
   position: relative;
-  width: 35.56%;
-  height: 100%;
-  padding: 0;
-  background: transparent;
-  border: none;
-  color: #E5550D;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: transform 0.18s ease, opacity 0.2s ease, color 0.2s ease;
+  width: 100%;
+  height: 112px;
+  overflow: hidden;
+  cursor: grab;
+  outline: none;
 }
 
-.menu-sound-mute-btn svg {
+.sound-dial-viewport:active,
+.sound-dial-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.sound-dial-viewport:focus-visible {
+  outline: 2px solid #E5550D;
+  outline-offset: 6px;
+  border-radius: 14px;
+}
+
+/* 左右淡出遮罩只作用於刻度軌道層，不影響中央橘色指針 */
+.sound-dial-ruler-mask {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: 54px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
+}
+
+/* 滑動軌道：以容器正中央 (50%) 為原點，依目前刻度水平位移 */
+.sound-dial-track {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  will-change: transform;
+}
+
+/* 單一刻度線（0%～100% 共 11 條刻度，形成 10 格、每格 10%） */
+.sound-dial-tick {
+  position: absolute;
+  bottom: 0;
+  width: 24px; /* 擴大點擊命中熱區，視覺線條置中 */
+  height: 54px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 4px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.sound-dial-tick-bar {
+  display: block;
+  width: 4px;
+  height: 18px;
+  border-radius: 999px;
+  background-color: rgba(190, 187, 186, 0.55);
+  transition: background-color 0.16s ease;
+  will-change: height, opacity;
+}
+
+/* 已達音量區段刻度呈現明亮灰白，未達區段柔和降噪 */
+.sound-dial-tick.is-filled .sound-dial-tick-bar {
+  background-color: rgba(255, 255, 255, 0.78);
+}
+
+.sound-dial-tick:hover .sound-dial-tick-bar {
+  background-color: #E5550D;
+}
+
+/* 固定於正中央的指針＋膠囊數值標籤（模仿參考影片圓弧漸細造型） */
+.sound-dial-needle {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 88px;
+  height: 108px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.sound-dial-needle-svg {
   width: 100%;
   height: 100%;
   display: block;
   overflow: visible;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
 }
 
-/* 喇叭本體線條風格（依 135×90 座標等比粗度 stroke-width: 5） */
-.menu-sound-body-stroke {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 5;
-  stroke-linejoin: round;
-  stroke-linecap: round;
+.sound-dial-needle-shape {
+  fill: #E5550D;
+  transition: fill 0.2s ease;
 }
 
-/* 靜音斜線（僅關閉時顯示） */
-.menu-sound-mute-slash {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 5;
-  stroke-linecap: round;
-  opacity: 0;
-  transition: opacity 0.2s ease;
+/* 靜音（0%）時指針膠囊轉為中性灰，一眼辨識靜音狀態 */
+.menu-sound-control[data-sound-level="0"] .sound-dial-needle-shape {
+  fill: #5C5958;
 }
 
-.menu-sound-control[data-sound-level="0"] .menu-sound-mute-btn {
-  opacity: 0.75;
-}
-
-.menu-sound-control[data-sound-level="0"] .menu-sound-mute-slash {
-  opacity: 1;
-}
-
-.menu-sound-mute-btn:hover {
-  color: #FFFFFF;
-  transform: scale(1.06);
-}
-
-.menu-sound-mute-btn:focus-visible {
-  outline: 2px solid #FFFFFF;
-  outline-offset: 4px;
-  border-radius: 6px;
-}
-
-/* 右側三條獨立可點擊的弧形聲波按鈕群組（佔 135w 中右側 87w = 64.44%，各 29w） */
-.menu-sound-waves {
-  display: inline-flex;
-  align-items: center;
-  width: 64.44%;
-  height: 100%;
-  margin-left: 0;
-}
-
-.menu-sound-wave-btn {
-  position: relative;
-  width: 33.3333%;
-  height: 100%;
+/* 膠囊內點擊切換靜音按鈕＋滾輪跳動百分比數字 */
+.sound-dial-badge-btn {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 68px;
+  height: 38px;
+  transform: translateX(-50%);
   padding: 0;
-  background: transparent;
   border: none;
-  color: rgba(229, 85, 13, 0.26); /* 未啟用段數：低飽和暗橘 */
+  border-radius: 999px;
+  background: transparent;
   cursor: pointer;
-  display: inline-flex;
+  pointer-events: auto;
+  display: flex;
   align-items: center;
   justify-content: center;
-  transition: color 0.18s ease, transform 0.18s ease;
 }
 
-.menu-sound-wave-btn svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-  overflow: visible;
-}
-
-.menu-sound-wave-btn path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-
-/* 啟用中的音量段數：純品牌橘 */
-.menu-sound-wave-btn.is-active {
-  color: #E5550D;
-}
-
-/* 滑鼠預覽高亮段數（hover 到第 k 條時，1..k 條同步亮白提示） */
-.menu-sound-wave-btn.is-preview,
-.menu-sound-wave-btn:hover {
-  color: #FFFFFF;
-}
-
-.menu-sound-wave-btn:hover {
-  transform: scale(1.08);
-}
-
-.menu-sound-wave-btn:focus-visible {
+.sound-dial-badge-btn:focus-visible {
   outline: 2px solid #FFFFFF;
-  outline-offset: 2px;
-  border-radius: 6px;
+  outline-offset: 3px;
+}
+
+/* 滾輪式數字視窗：高度精準鎖定單行 22px，切換格數時平滑上下捲動 */
+.sound-dial-odometer {
+  position: relative;
+  height: 22px;
+  overflow: hidden;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: 0.02em;
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+}
+
+.sound-dial-odometer-reel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.sound-dial-odometer-val {
+  height: 22px;
+  line-height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
 }
 
 /* 尊重使用者「減少動態效果」偏好 */
 @media (prefers-reduced-motion: reduce) {
   .menu-sound-control,
   .menu-drawer.open .menu-sound-control,
-  .menu-sound-mute-btn,
-  .menu-sound-wave-btn,
+  .sound-dial-odometer-reel,
+  .sound-dial-needle-shape,
+  .sound-dial-tick-bar,
   .hero-sound-wave,
   .hero-sound-cross {
     transition-duration: 0.01ms !important;

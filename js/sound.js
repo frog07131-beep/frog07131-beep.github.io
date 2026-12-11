@@ -2,9 +2,9 @@
    PLUG IN 全站音效 (sound.js)
    - 每頁在原本的 js 後面多引用這一支即可，不需要改動原本的程式
    - 音檔放在 /audio 資料夾
-   - 音量控制分成 4 段（0: 關閉、1: 小、2: 中、3: 大），設定記在瀏覽器 localStorage 跨頁同步：
-     1. 首頁左下角圓形按鈕（#hero-sound-btn）：兩階開／關切換（開啟時恢復 Menu 所選音量段數）
-     2. 全站側邊選單（.menu-drawer-panel）底部距底 90h：自動插入「喇叭靜音＋三段聲波」控制器
+   - 音量控制分成 10 格（0%～100%，每格 10%，對應段數 0～10），設定記在瀏覽器 localStorage 跨頁同步：
+     1. 首頁左下角圓形按鈕（#hero-sound-btn）：兩階開／關切換（開啟時恢復 Menu 所選音量百分比）
+     2. 全站側邊選單（.menu-drawer-panel）底部距底 90h：自動插入「10 格滑動刻度尺＋中央滾輪數字指針」控制器
    音效來源：
    - 開關聲：button-sounds（Josh Comeau 實錄，MIT 授權）
    - 查詢、提醒、翻頁：uisfx studio 音色包（CC0 授權）
@@ -48,32 +48,41 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* -----------------------------------------
-     3. 音量段數狀態（0: 關閉、1: 小、2: 中、3: 大）
+     3. 音量段數狀態（0～10，共 10 格、每格 10%，0% 為靜音、100% 為最大）
      記在瀏覽器 localStorage，全站換頁即時同步
      ----------------------------------------- */
-  const STORAGE_LEVEL_KEY = 'plugin-sound-level';
+  const STORAGE_LEVEL_KEY = 'plugin-sound-percent-step';
+  const STORAGE_LEGACY_LEVEL_KEY = 'plugin-sound-level';
   const STORAGE_LEGACY_MUTED_KEY = 'plugin-sound-muted';
-  const LEVEL_GAINS = [0, 0.45, 0.75, 1];
-  const LEVEL_LABELS = ['靜音', '第 1 段（小聲）', '第 2 段（中聲）', '第 3 段（大聲）'];
+  const MAX_LEVEL = 10;
 
-  let level = 3;
-  let lastNonZeroLevel = 3;
+  let level = MAX_LEVEL;
+  let lastNonZeroLevel = MAX_LEVEL;
 
   try {
-    const savedLevel = localStorage.getItem(STORAGE_LEVEL_KEY);
-    if (savedLevel !== null && /^[0-3]$/.test(savedLevel)) {
-      level = Number(savedLevel);
-    } else if (localStorage.getItem(STORAGE_LEGACY_MUTED_KEY) === '1') {
-      // 相容舊版靜音鍵值
-      level = 0;
+    const savedStep = localStorage.getItem(STORAGE_LEVEL_KEY);
+    if (savedStep !== null && /^(10|[0-9])$/.test(savedStep)) {
+      level = Number(savedStep);
+    } else {
+      // 相容舊版 0～3 段或靜音鍵值，自動換算為對應 10% 格數
+      const legacyLv = localStorage.getItem(STORAGE_LEGACY_LEVEL_KEY);
+      if (legacyLv === '0' || localStorage.getItem(STORAGE_LEGACY_MUTED_KEY) === '1') {
+        level = 0;
+      } else if (legacyLv === '1') {
+        level = 4;
+      } else if (legacyLv === '2') {
+        level = 7;
+      } else {
+        level = MAX_LEVEL;
+      }
     }
   } catch (err) {
-    level = 3;
+    level = MAX_LEVEL;
   }
   if (level > 0) lastNonZeroLevel = level;
 
   function getVolumeGain() {
-    return LEVEL_GAINS[level] ?? 1;
+    return level / MAX_LEVEL;
   }
 
   function saveLevel() {
@@ -348,17 +357,22 @@ document.addEventListener('DOMContentLoaded', () => {
     audio.play().catch(() => {});
   }
 
-  // 切換音量段數並同步更新所有介面（首頁按鈕 + 側邊選單控制器）
+  // 切換音量段數並同步更新所有介面（首頁按鈕 + 側邊選單刻度尺）
   const uiSyncHandlers = [];
-  function setLevel(nextLevel, withFeedback = false) {
-    const clamped = Math.max(0, Math.min(3, Math.round(Number(nextLevel) || 0)));
+  function setLevel(nextLevel, feedbackSound = false) {
+    const clamped = Math.max(0, Math.min(MAX_LEVEL, Math.round(Number(nextLevel) || 0)));
+    const changed = clamped !== level;
     level = clamped;
     if (level > 0) lastNonZeroLevel = level;
     saveLevel();
     syncSynthGain();
     uiSyncHandlers.forEach((fn) => fn());
-    if (withFeedback && level > 0) {
-      play('switchOn');
+    if (feedbackSound && level > 0 && (changed || feedbackSound === 'force')) {
+      if (feedbackSound === 'tick') {
+        play('counterTick', level / MAX_LEVEL);
+      } else {
+        play('switchOn');
+      }
     }
   }
 
@@ -628,9 +642,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     heroSoundBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        // 兩階開關：開啟時靜音；靜音時恢復上次設定的音量段數（預設第 3 段）
+        // 兩階開關：開啟時靜音；靜音時恢復上次設定的音量格數（預設 100%）
         if (level === 0) {
-          setLevel(lastNonZeroLevel || 3, true);
+          setLevel(lastNonZeroLevel || MAX_LEVEL, 'force');
         } else {
           setLevel(0, false);
         }
@@ -639,86 +653,233 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* -----------------------------------------
-     10-2. 側邊選單 Menu 底部音量控制（距底部 90h，喇叭靜音＋三段聲波）
+     10-2. 側邊選單 Menu 底部 10 格刻度尺音量控制器（0%～100%，每格 10%）
+     - 中央固定橘色膠囊指針＋滾輪跳動百分比數字（點擊膠囊可靜音 ↔ 恢復）
+     - 下方 11 條刻度（10 格）隨拖曳／點擊／滾輪平滑滑動，接近指針呈鐘形曲線拔高
      ----------------------------------------- */
   const drawerPanel = document.querySelector('.menu-drawer-panel');
   if (drawerPanel) {
+    const STEP_PX = 24; // 每格（10%）間距 24px
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     const control = document.createElement('div');
     control.className = 'menu-sound-control';
-    control.setAttribute('role', 'group');
-    control.setAttribute('aria-label', '全站音量控制');
-    control.setAttribute('data-no-i18n', '');
+
+    // 建立 0%～100% 滾輪數字清單與 11 條垂直刻度（共 10 格，每格 10%）
+    const odometerItems = Array.from(
+      { length: MAX_LEVEL + 1 },
+      (_, i) => `<span class="sound-dial-odometer-val">${i * 10}%</span>`
+    ).join('');
+
+    const tickItems = Array.from(
+      { length: MAX_LEVEL + 1 },
+      (_, i) => `
+        <button type="button" class="sound-dial-tick" data-tick-step="${i}" tabindex="-1" aria-label="音量 ${i * 10}%">
+          <span class="sound-dial-tick-bar"></span>
+        </button>
+      `
+    ).join('');
+
     control.innerHTML = `
-      <button type="button" class="menu-sound-mute-btn" aria-label="切換靜音">
-        <svg viewBox="0 0 48 90" aria-hidden="true">
-          <path class="menu-sound-body-stroke" d="M3 32h15l22-20v66L18 58H3z"/>
-          <path class="menu-sound-mute-slash" d="M3 78L42 12"/>
-        </svg>
-      </button>
-      <div class="menu-sound-waves" role="radiogroup" aria-label="音量大小三段選擇">
-        <button type="button" class="menu-sound-wave-btn" data-wave-level="1" role="radio" aria-label="音量第 1 段（小聲）">
-          <svg viewBox="0 0 29 90" aria-hidden="true">
-            <path d="M14.6 26a28 28 0 0 1 0 38"/>
+      <span class="menu-sound-label">音量大小</span>
+      <div class="sound-dial-viewport" data-no-i18n role="slider" tabindex="0" aria-label="全站音量控制" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${level * 10}" aria-valuetext="${level * 10}%">
+        <div class="sound-dial-ruler-mask">
+          <div class="sound-dial-track">
+            ${tickItems}
+          </div>
+        </div>
+        <div class="sound-dial-needle">
+          <svg class="sound-dial-needle-svg" viewBox="0 0 88 108" aria-hidden="true">
+            <path class="sound-dial-needle-shape" d="M29 2 H59 A19 19 0 0 1 59 40 H54 C48 40, 46 44, 46 52 V104 A2 2 0 0 1 42 104 V52 C42 44, 40 40, 34 40 H29 A19 19 0 0 1 29 2 Z"/>
           </svg>
-        </button>
-        <button type="button" class="menu-sound-wave-btn" data-wave-level="2" role="radio" aria-label="音量第 2 段（中聲）">
-          <svg viewBox="0 0 29 90" aria-hidden="true">
-            <path d="M12.4 14.5a46 46 0 0 1 0 61"/>
-          </svg>
-        </button>
-        <button type="button" class="menu-sound-wave-btn" data-wave-level="3" role="radio" aria-label="音量第 3 段（大聲）">
-          <svg viewBox="0 0 29 90" aria-hidden="true">
-            <path d="M10.8 3a64 64 0 0 1 0 84"/>
-          </svg>
-        </button>
+          <button type="button" class="sound-dial-badge-btn" aria-label="切換靜音">
+            <span class="sound-dial-odometer" aria-hidden="true">
+              <span class="sound-dial-odometer-reel">${odometerItems}</span>
+            </span>
+          </button>
+        </div>
       </div>
     `;
     drawerPanel.appendChild(control);
 
-    const muteBtn = control.querySelector('.menu-sound-mute-btn');
-    const waveWrap = control.querySelector('.menu-sound-waves');
-    const waveBtns = Array.from(control.querySelectorAll('.menu-sound-wave-btn'));
+    const viewport = control.querySelector('.sound-dial-viewport');
+    const track = control.querySelector('.sound-dial-track');
+    const badgeBtn = control.querySelector('.sound-dial-badge-btn');
+    const odometerReel = control.querySelector('.sound-dial-odometer-reel');
+    const ticks = Array.from(control.querySelectorAll('.sound-dial-tick'));
+    const tickBars = ticks.map((t) => t.querySelector('.sound-dial-tick-bar'));
 
-    function syncMenuControl() {
-      control.setAttribute('data-sound-level', String(level));
-      muteBtn.setAttribute('aria-pressed', String(level === 0));
-      muteBtn.setAttribute(
-        'aria-label',
-        level === 0 ? `目前靜音，點擊開啟音量（${LEVEL_LABELS[lastNonZeroLevel]}）` : '點擊關閉音效（靜音）'
-      );
-      waveBtns.forEach((btn) => {
-        const lv = Number(btn.dataset.waveLevel);
-        btn.classList.toggle('is-active', level >= lv);
-        btn.setAttribute('aria-checked', String(level === lv));
+    // 依每格間距定位 11 條刻度線
+    ticks.forEach((tick, idx) => {
+      tick.style.left = `${idx * STEP_PX}px`;
+    });
+
+    // 連續平滑顯示位置（0.0～10.0），驅動軌道水平位移與鐘形動態刻度高度
+    let displayPos = level;
+    let targetPos = level;
+    let dialRafId = null;
+    let isDragging = false;
+
+    function renderDialAt(pos) {
+      track.style.transform = `translate3d(${(-pos * STEP_PX).toFixed(2)}px, 0, 0)`;
+      const activeStep = Math.round(pos);
+      tickBars.forEach((bar, idx) => {
+        const dist = Math.abs(idx - pos);
+        // 高斯鐘形曲線：靠近中央指針拔高至 42px，向兩側自然漸矮至 15px
+        const bell = Math.exp(-(dist * dist) / (2 * 2.15 * 2.15));
+        const heightPx = 15 + 27 * bell;
+        // 正對中央指針的刻度略為隱藏，讓橘色指針本體乾淨取代
+        const centerFade = dist < 0.28 ? dist / 0.28 : 1;
+        const opacity = (0.5 + 0.5 * bell) * centerFade;
+        bar.style.height = `${heightPx.toFixed(2)}px`;
+        bar.style.opacity = opacity.toFixed(3);
+        ticks[idx].classList.toggle('is-filled', idx <= activeStep && activeStep > 0);
       });
     }
+
+    function animateDialToTarget() {
+      if (prefersReducedMotion) {
+        displayPos = targetPos;
+        renderDialAt(displayPos);
+        dialRafId = null;
+        return;
+      }
+      const diff = targetPos - displayPos;
+      if (Math.abs(diff) < 0.004) {
+        displayPos = targetPos;
+        renderDialAt(displayPos);
+        dialRafId = null;
+        return;
+      }
+      displayPos += diff * 0.22;
+      renderDialAt(displayPos);
+      dialRafId = requestAnimationFrame(animateDialToTarget);
+    }
+
+    function scheduleDialAnimation(nextTarget) {
+      targetPos = nextTarget;
+      if (dialRafId === null && !isDragging) {
+        dialRafId = requestAnimationFrame(animateDialToTarget);
+      }
+    }
+
+    function syncMenuControl() {
+      const pct = level * 10;
+      control.setAttribute('data-sound-level', String(level));
+      viewport.setAttribute('aria-valuenow', String(pct));
+      viewport.setAttribute('aria-valuetext', `${pct}%`);
+      badgeBtn.setAttribute('aria-pressed', String(level === 0));
+      badgeBtn.setAttribute(
+        'aria-label',
+        level === 0 ? `目前靜音（0%），點擊恢復音量 ${lastNonZeroLevel * 10}%` : `目前音量 ${pct}%，點擊靜音`
+      );
+      odometerReel.style.transform = `translate3d(0, ${-level * 22}px, 0)`;
+      if (!isDragging) {
+        scheduleDialAnimation(level);
+      }
+    }
+
     uiSyncHandlers.push(syncMenuControl);
+    renderDialAt(displayPos);
     syncMenuControl();
 
-    // 點擊喇叭本體：關閉（0）↔ 恢復上次音量段數
-    muteBtn.addEventListener('click', () => {
+    // 點擊頂部膠囊數字：靜音（0%）↔ 恢復上次非零音量
+    badgeBtn.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+    });
+    badgeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       if (level === 0) {
-        setLevel(lastNonZeroLevel || 3, true);
+        setLevel(lastNonZeroLevel || MAX_LEVEL, 'force');
       } else {
         setLevel(0, false);
       }
     });
 
-    // 點擊第 1 / 2 / 3 條弧線：直接設為對應段數並播放回饋音；hover 預覽 1..k 條亮起
-    waveBtns.forEach((btn) => {
-      const targetLv = Number(btn.dataset.waveLevel);
-      btn.addEventListener('click', () => {
-        setLevel(targetLv, true);
-      });
-      btn.addEventListener('pointerenter', () => {
-        waveBtns.forEach((b) => {
-          b.classList.toggle('is-preview', Number(b.dataset.waveLevel) <= targetLv);
-        });
-      });
+    // 水平拖曳刻度尺：往左拖增大音量、往右拖減小音量，每跨越一格 10% 觸發輕脆刻度音
+    let dragPointerId = null;
+    let dragStartX = 0;
+    let dragStartPos = 0;
+    let dragMoved = false;
+
+    viewport.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.sound-dial-badge-btn')) return;
+      dragPointerId = e.pointerId;
+      dragStartX = e.clientX;
+      dragStartPos = displayPos;
+      dragMoved = false;
+      isDragging = true;
+      viewport.classList.add('is-dragging');
+      if (dialRafId !== null) {
+        cancelAnimationFrame(dialRafId);
+        dialRafId = null;
+      }
+      viewport.setPointerCapture(e.pointerId);
     });
 
-    waveWrap.addEventListener('pointerleave', () => {
-      waveBtns.forEach((b) => b.classList.remove('is-preview'));
+    viewport.addEventListener('pointermove', (e) => {
+      if (!isDragging || e.pointerId !== dragPointerId) return;
+      const dx = e.clientX - dragStartX;
+      if (Math.abs(dx) > 4) dragMoved = true;
+      const nextPos = Math.max(0, Math.min(MAX_LEVEL, dragStartPos - dx / STEP_PX));
+      displayPos = nextPos;
+      renderDialAt(displayPos);
+
+      const snapped = Math.round(nextPos);
+      if (snapped !== level) {
+        setLevel(snapped, 'tick');
+      }
+    });
+
+    function finishDrag(e) {
+      if (!isDragging || (e && e.pointerId !== dragPointerId)) return;
+      isDragging = false;
+      viewport.classList.remove('is-dragging');
+      if (dragPointerId !== null && viewport.hasPointerCapture(dragPointerId)) {
+        viewport.releasePointerCapture(dragPointerId);
+      }
+      dragPointerId = null;
+
+      // 若幾乎未拖曳，直接依點擊水平位置對應跳至最近的 10% 刻度
+      if (!dragMoved && e) {
+        const rect = viewport.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const clickedStep = Math.max(0, Math.min(MAX_LEVEL, Math.round(displayPos + (e.clientX - centerX) / STEP_PX)));
+        if (clickedStep !== level) {
+          setLevel(clickedStep, clickedStep > 0 ? 'tick' : false);
+        }
+      }
+      scheduleDialAnimation(level);
+    }
+
+    viewport.addEventListener('pointerup', finishDrag);
+    viewport.addEventListener('pointercancel', finishDrag);
+
+    // 滑鼠滾輪逐格調整（每格 ±10%）
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const dir = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : -e.deltaY) > 0 ? 1 : -1;
+      const next = Math.max(0, Math.min(MAX_LEVEL, level + dir));
+      if (next !== level) {
+        setLevel(next, 'tick');
+      }
+    }, { passive: false });
+
+    // 鍵盤左右方向鍵 / Home / End 調整音量
+    viewport.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        setLevel(Math.min(MAX_LEVEL, level + 1), 'tick');
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        setLevel(Math.max(0, level - 1), 'tick');
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        setLevel(0, false);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        setLevel(MAX_LEVEL, 'tick');
+      }
     });
   }
 });

@@ -228,6 +228,153 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // =========================================
+  // 3-00. 章節 2（02）導線說明卡片：捲動進入視窗時逐字如打字機般一行行呈現
+  // =========================================
+  const wireCardsSection = document.querySelector('.chapter-wire-cards');
+  if (wireCardsSection && !prefersReducedMotion) {
+    const leftCards = Array.from(wireCardsSection.querySelectorAll('.wire-card-col--left .wire-card'));
+    const rightCards = Array.from(wireCardsSection.querySelectorAll('.wire-card-col--right .wire-card'));
+    const orderedWireCards = [];
+    const maxRows = Math.max(leftCards.length, rightCards.length);
+    for (let r = 0; r < maxRows; r += 1) {
+      if (leftCards[r]) orderedWireCards.push(leftCards[r]);
+      if (rightCards[r]) orderedWireCards.push(rightCards[r]);
+    }
+
+    const wireStates = [];
+    orderedWireCards.forEach((card, orderIdx) => {
+      const wireBody = card.querySelector('.wire-card-body');
+      if (!wireBody) return;
+
+      // 將原先 i18n 追蹤中的文字節點移入隱藏佔位層，兼顧完整高度預留與語系切換同步
+      const ghostEl = document.createElement('span');
+      ghostEl.className = 'wire-type-ghost';
+      ghostEl.setAttribute('aria-hidden', 'true');
+      while (wireBody.firstChild) {
+        ghostEl.appendChild(wireBody.firstChild);
+      }
+
+      const liveEl = document.createElement('span');
+      liveEl.className = 'wire-type-live';
+      liveEl.setAttribute('data-no-i18n', '');
+      const textSpan = document.createElement('span');
+      textSpan.className = 'wire-type-text';
+      const caretEl = document.createElement('span');
+      caretEl.className = 'wire-type-caret';
+      caretEl.setAttribute('aria-hidden', 'true');
+      liveEl.appendChild(textSpan);
+      liveEl.appendChild(caretEl);
+
+      wireBody.appendChild(ghostEl);
+      wireBody.appendChild(liveEl);
+
+      wireStates.push({
+        card,
+        orderIdx,
+        ghostEl,
+        textSpan,
+        caretEl,
+        started: false,
+        completed: false,
+        timerId: null
+      });
+    });
+
+    function runWireTypewriter(state, startDelayMs = 0) {
+      if (state.started) return;
+      state.started = true;
+
+      const fullText = state.ghostEl.textContent || '';
+      const chars = Array.from(fullText);
+      if (!chars.length) {
+        state.completed = true;
+        return;
+      }
+
+      const isEnglish = document.documentElement.classList.contains('lang-en');
+      const baseDelayMs = isEnglish ? 21 : 36; // 整體打字機節奏調整為原本 1.5 倍時長
+      const CARET_HOLD_MS = 3000;              // 每張圖卡文字跑完後，橘色游標短線停留 3 秒才消失
+      let cursor = 0;
+
+      const typeNext = () => {
+        if (state.completed) return;
+        if (cursor === 0) {
+          state.caretEl.classList.add('is-typing');
+        }
+        cursor += 1;
+        state.textSpan.textContent = chars.slice(0, cursor).join('');
+
+        if (cursor >= chars.length) {
+          state.completed = true;
+          state.timerId = window.setTimeout(() => {
+            state.caretEl.classList.remove('is-typing');
+            state.timerId = null;
+          }, CARET_HOLD_MS);
+          return;
+        }
+
+        const ch = chars[cursor - 1];
+        let stepMs = baseDelayMs;
+        if (ch === '。' || ch === '.' || ch === '！' || ch === '？') {
+          stepMs += 195;
+        } else if (ch === '，' || ch === '、' || ch === ',') {
+          stepMs += 105;
+        }
+        state.timerId = window.setTimeout(typeNext, stepMs);
+      };
+
+      if (startDelayMs > 0) {
+        state.timerId = window.setTimeout(typeNext, startDelayMs);
+      } else {
+        typeNext();
+      }
+    }
+
+    if ('IntersectionObserver' in window) {
+      const wireObserver = new IntersectionObserver((entries) => {
+        const newlyVisible = entries
+          .filter((entry) => entry.isIntersecting)
+          .map((entry) => wireStates.find((st) => st.card === entry.target))
+          .filter((st) => st && !st.started)
+          .sort((a, b) => a.orderIdx - b.orderIdx);
+
+        newlyVisible.forEach((st, batchIdx) => {
+          wireObserver.unobserve(st.card);
+          runWireTypewriter(st, batchIdx * 330);
+        });
+      }, {
+        rootMargin: '0px 0px -12% 0px',
+        threshold: 0.16
+      });
+
+      wireStates.forEach((st) => wireObserver.observe(st.card));
+    } else {
+      wireStates.forEach((st) => {
+        st.textSpan.textContent = st.ghostEl.textContent || '';
+        st.started = true;
+        st.completed = true;
+      });
+    }
+
+    window.addEventListener('plugin:langchange', () => {
+      wireStates.forEach((st) => {
+        if (st.timerId !== null) {
+          window.clearTimeout(st.timerId);
+          st.timerId = null;
+        }
+        st.caretEl.classList.remove('is-typing');
+        const nextFullText = st.ghostEl.textContent || '';
+        if (st.completed) {
+          st.textSpan.textContent = nextFullText;
+        } else if (st.started) {
+          st.started = false;
+          runWireTypewriter(st, 0);
+        }
+      });
+    });
+  }
+
+  // =========================================
   // 3-0. 章節 1（01）滾動驅動標籤雲（原生 sticky 舞台＋rAF 絲滑插值，離線亦 100% 穩定）
   //      先置中聚攏成扇形標籤堆 → 往下滑動時 360° 綻放歸位為整齊 4×3 陣列；往上滑反向聚攏
   // =========================================
@@ -617,26 +764,84 @@ document.addEventListener('DOMContentLoaded', () => {
     const elecSection = document.getElementById('elec-breakdown-section');
     const elecTrigger = document.getElementById('elec-dropdown-trigger');
     const elecPanel = document.getElementById('elec-dropdown-panel');
-    const elecPieSlice = document.getElementById('elec-pie-slice');
+    const elecPieDotsWrap = document.getElementById('elec-pie-dots');
     const elecPieCaption = document.getElementById('elec-pie-caption');
     const elecBarItems = elecSection
       ? Array.from(elecSection.querySelectorAll('.elec-bar-item'))
       : [];
 
     if (elecSection && elecTrigger && elecPanel) {
-      const PIE_CIRCUMFERENCE = 2 * Math.PI * 50; // r = 50 -> 314.159
+      // 生成 10×10 方形圓點矩陣（與上方點陣圖同款，每點代表 1% 佔比，由底列往上、每列由右至左依序點亮）
+      const elecPieDots = [];
+      if (elecPieDotsWrap) {
+        const gridDots = [];
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < 100; i += 1) {
+          const dot = document.createElement('span');
+          dot.className = 'elec-pie-dot';
+          gridDots.push(dot);
+          frag.appendChild(dot);
+        }
+        elecPieDotsWrap.replaceChildren(frag);
 
-      function setPiePercentage(pct, name) {
-        if (elecPieSlice) {
-          const dash = (Math.max(0, Math.min(100, pct)) / 100) * PIE_CIRCUMFERENCE;
-          elecPieSlice.setAttribute('stroke-dasharray', `${dash.toFixed(2)} ${PIE_CIRCUMFERENCE.toFixed(2)}`);
+        for (let row = 9; row >= 0; row -= 1) {
+          for (let col = 9; col >= 0; col -= 1) {
+            const idx = row * 10 + col;
+            const dot = gridDots[idx];
+            dot.style.setProperty('--dot-delay', `${(-elecPieDots.length * 0.028).toFixed(3)}s`);
+            elecPieDots.push(dot);
+          }
+        }
+      }
+
+      let currentPiePct = 0;
+      let pieAnimRaf = null;
+
+      function applyPieState(pct, name) {
+        const clamped = Math.max(0, Math.min(100, pct));
+        currentPiePct = clamped;
+        const litCount = Math.round(clamped);
+        for (let i = 0; i < elecPieDots.length; i += 1) {
+          elecPieDots[i].classList.toggle('is-lit', i < litCount);
         }
         if (elecPieCaption && name) {
           const nameEl = elecPieCaption.querySelector('.elec-pie-caption-name');
           const pctEl = elecPieCaption.querySelector('.elec-pie-caption-pct');
           if (nameEl) nameEl.textContent = name;
-          if (pctEl) pctEl.textContent = `${pct.toFixed(1)}%`;
+          if (pctEl) pctEl.textContent = `${clamped.toFixed(1)}%`;
         }
+      }
+
+      function animatePiePercentage(targetPct, name, durationMs = 560) {
+        if (pieAnimRaf !== null) {
+          window.cancelAnimationFrame(pieAnimRaf);
+          pieAnimRaf = null;
+        }
+        const safeTarget = Math.max(0, Math.min(100, targetPct));
+        if (prefersReducedMotion || durationMs <= 0) {
+          applyPieState(safeTarget, name);
+          return;
+        }
+        const startPct = currentPiePct;
+        const startTime = performance.now();
+        const step = (now) => {
+          const t = Math.min(1, (now - startTime) / durationMs);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const nextPct = startPct + (safeTarget - startPct) * eased;
+          applyPieState(nextPct, name);
+          if (t < 1) {
+            pieAnimRaf = window.requestAnimationFrame(step);
+          } else {
+            pieAnimRaf = null;
+            applyPieState(safeTarget, name);
+          }
+        };
+        pieAnimRaf = window.requestAnimationFrame(step);
+      }
+
+      function getItemDisplayName(item) {
+        const labelEl = item.querySelector('.elec-bar-label');
+        return (labelEl && labelEl.textContent.trim()) || item.dataset.elecName || '';
       }
 
       function selectElecItem(targetItem) {
@@ -647,8 +852,24 @@ document.addEventListener('DOMContentLoaded', () => {
           if (btn) btn.setAttribute('aria-expanded', String(active));
         });
         const pct = parseFloat(targetItem.dataset.elecPct) || 0;
-        const name = targetItem.dataset.elecName || '';
-        setPiePercentage(pct, name);
+        const name = getItemDisplayName(targetItem);
+        animatePiePercentage(pct, name, 560);
+      }
+
+      const elecPieStage = document.getElementById('elec-pie-stage');
+      if (elecPieStage && elecBarItems.length) {
+        const cycleElecPie = () => {
+          const curIdx = elecBarItems.findIndex((item) => item.classList.contains('is-active'));
+          const nextIdx = (curIdx + 1) % elecBarItems.length;
+          selectElecItem(elecBarItems[nextIdx]);
+        };
+        elecPieStage.addEventListener('click', cycleElecPie);
+        elecPieStage.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            cycleElecPie();
+          }
+        });
       }
 
       elecTrigger.addEventListener('click', () => {
@@ -661,17 +882,17 @@ document.addEventListener('DOMContentLoaded', () => {
           const activeItem = elecBarItems.find((el) => el.classList.contains('is-active')) || elecBarItems[0];
           if (activeItem) {
             const pct = parseFloat(activeItem.dataset.elecPct) || 59.0;
-            const name = activeItem.dataset.elecName || '電器產品本體';
-            // 展開時從 0% 動畫滑出至目標佔比，並讓三條進度條同步伸縮進場
+            const name = getItemDisplayName(activeItem) || '電器產品本體';
+            // 展開時從 0% 順時針點亮 100 顆圓點至目標佔比，並讓三條進度條同步伸縮進場
             if (!prefersReducedMotion) {
-              setPiePercentage(0, name);
+              applyPieState(0, name);
               elecBarItems.forEach((item) => {
                 const fill = item.querySelector('.elec-bar-fill');
                 if (fill) fill.style.width = '0%';
               });
               window.requestAnimationFrame(() => {
                 window.requestAnimationFrame(() => {
-                  setPiePercentage(pct, name);
+                  animatePiePercentage(pct, name, 1050);
                   elecBarItems.forEach((item) => {
                     const fill = item.querySelector('.elec-bar-fill');
                     if (fill) {
@@ -682,11 +903,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
               });
             } else {
-              setPiePercentage(pct, name);
+              applyPieState(pct, name);
             }
           }
         } else {
-          setPiePercentage(0);
+          animatePiePercentage(0, '', 0);
         }
 
         if (typeof ScrollTrigger !== 'undefined') {

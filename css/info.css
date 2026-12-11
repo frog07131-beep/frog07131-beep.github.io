@@ -16,10 +16,10 @@
   --font-64: 3.70vw;        /* 64 / 1728 */
   --font-36: 2.08vw;        /* 36 / 1728 */
 
-  /* 主標題停駐位置：距頂 180h (180 / 1117 = 16.11vh)、45h 間距與 360h 白圈直徑 */
+  /* 主標題停駐位置：距頂 180h (180 / 1117 = 16.11vh)、45h 間距與 540h 白圈直徑（原本 360h 的 1.5 倍） */
   --title-stop-top: 16.11vh;
   --space-45-h: 4.03vh;     /* 45 / 1117 */
-  --orb-size: 32.23vh;      /* 360 / 1117 */
+  --orb-size: 48.34vh;      /* 540 / 1117 */
 
   /* 文章架構頁左右淨空區與精準間距變數 (1728 × 1117 基準) */
   --space-90-w: 5.21vw;         /* 90 / 1728 */
@@ -509,17 +509,30 @@ body {
   will-change: transform, opacity;
 }
 
-/* 白圈內緣 20 級、字距 20% 品牌標準字 PLUG IN 旋轉動畫（2.2s ease-in-out 循環轉速） */
+/* 白圈內緣 20 級、字距 20% 三組 PLUG IN 動態殘影旋轉：依速度自然伸縮間距（快段散開、慢段靠緊） */
 .orb-brand-ring {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
-  transform-origin: 50% 50%;
-  animation: orbBrandSpin 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
   transition: opacity 0.22s ease;
-  will-change: transform, opacity;
+  will-change: opacity;
+}
+
+.orb-brand-runner {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: orbBrandSpin 2.2s cubic-bezier(0.73, 0, 0.27, 1) infinite;
+  will-change: transform;
+}
+
+.orb-brand-runner--1 {
+  animation-delay: -2.055s; /* 滯後 0.145s：高速區拉開間距、低速區貼合收攏於主字後方 */
+}
+
+.orb-brand-runner--2 {
+  animation-delay: -1.91s;  /* 滯後 0.290s：等差時間差呈現完整收合與散開動態 */
 }
 
 .info-white-orb.is-wiping .orb-brand-ring {
@@ -536,8 +549,12 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .orb-brand-ring {
+  .orb-brand-runner {
     animation: none;
+  }
+
+  .orb-brand-trail {
+    display: none;
   }
 }
 

@@ -13,12 +13,14 @@
   /* 框線粗度 (3 / 1728 = 0.1736vw) */
   --line-weight: 0.174vw;
 
-  /* 頂部與查詢區塊比例 (標題移至頂部導覽列後，查詢區總高收斂為 180h，上下各留 45h) */
+  /* 頂部與查詢區塊比例 (查詢欄上方黑帶擴增為 90h 以容納「出發地／目的地」，下方維持 45h，總高 225h) */
   --nav-pad-x: 4.63vw;        /* 80 / 1728 */
   --logo-size: 4.05vw;        /* 70 / 1728 */
   --search-top: 15.67vh;      /* 175 / 1117 */
-  --search-h: 16.11vh;        /* 180 / 1117 (45h + 90h + 45h，對齊 travel.css 單排高度) */
+  --search-pad-top: 8.06vh;   /* 90 / 1117 (原 45h 再加 45h) */
+  --search-pad-bot: 4.03vh;   /* 45 / 1117 */
   --search-bar-h: 8.06vh;     /* 90 / 1117 */
+  --search-h: 20.14vh;        /* 225 / 1117 (90h + 90h + 45h) */
 
   /* 查詢結果卡片比例 */
   --results-top: 8.06vh;      /* 536 - (175 + 271) = 90 -> 90 / 1117 */
@@ -149,17 +151,18 @@ body {
 }
 
 /* =========================================
-4. 查詢器區塊 (標題移至頂部後，查詢列上移並於 180h 區內垂直置中)
+4. 查詢器區塊 (上方 90h 放置「出發地／目的地」標籤、中間 90h 查詢列、下方 45h 留白)
    ========================================= */
 .search-section {
   width: 100%;
-  height: var(--search-h);
+  min-height: var(--search-h);
+  padding: var(--search-pad-top) 0 var(--search-pad-bot);
   border-top: var(--line-weight) solid var(--brand-orange);
   border-bottom: var(--line-weight) solid var(--brand-orange);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center; /* 垂直置中 90h 查詢列，上下各留 45h */
+  justify-content: flex-start;
   position: relative;
   z-index: 30;
 }
@@ -201,29 +204,36 @@ body {
 .pill-trigger {
   width: 100%;
   height: 100%;
-  padding-left: 5.73vw;  /* 99 / 1728 */
-  padding-right: 3.5vw;
+  padding-left: 3.13vw;  /* 原 99w 往左移 45w -> 54w (54 / 1728 = 3.13vw) */
+  padding-right: 3.13vw;
   display: flex;
   align-items: center;
-  gap: 2.2vw;            /* 視覺對齊 Figma 99 -> 221 間距 */
   cursor: pointer;
   user-select: none;
 }
 
 .pill-country {
-  font-size: var(--font-32);
+  font-size: var(--font-32); /* 國名維持 32 級，佔據膠囊左側主位置 */
   font-weight: 500;
   letter-spacing: 0.6em;
   color: var(--bg-black);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
+/* 「出發地／目的地」標籤固定距離膠囊上緣 15h (1.34vh)，切齊左側國名起點 (3.13vw) */
 .pill-sublabel {
+  position: absolute;
+  left: 3.13vw;
+  bottom: calc(100% + var(--line-weight) + var(--dropdown-gap));
+  line-height: 1.15;
   font-size: var(--font-20);
   font-weight: 500;
   letter-spacing: 0.15em;
   color: var(--hover-gray); /* #BEBBBA */
   white-space: nowrap;
+  pointer-events: none;
 }
 
 /* 中間交換按鈕：固定置中於兩顆膠囊 52px 縫隙上方 */
@@ -374,14 +384,14 @@ body {
   gap: var(--card-gap);
 }
 
-/* 左側狀態卡 (TRUE 需要：實心橘底黑字 / FAILE 不需要：透明橘框橘字) */
+/* 左側狀態卡 (TRUE 需要：實心橘底黑字 / FAILE 不需要：透明橘框橘字，上下留白高度對稱) */
 .result-badge {
   width: var(--badge-w);
   height: 100%;
   background-color: var(--brand-orange);
   border: var(--line-weight) solid var(--brand-orange);
   border-radius: var(--card-radius);
-  padding: 4.03vh 0 0; /* 45 / 1117 */
+  padding: 3.25vh 0; /* 上下留白完全相等 (高度相同) */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -418,22 +428,23 @@ body {
 }
 
 .result-label {
-  height: 4.66vh; /* 52 / 1117 底部區 */
+  height: auto;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: var(--font-20);
   font-weight: 400;
+  line-height: 1.15;
   letter-spacing: 0.6em;
   padding-left: 0.6em;
   color: var(--bg-black);
   white-space: nowrap;
 }
 
-/* 右側純白詳細資訊卡 (1076 × 179) */
+/* 右側純白詳細資訊卡 (1076 × 180，與左側狀態卡完全等高) */
 .result-content {
   width: var(--detail-w);
-  height: 16.03vh; /* 179 / 1117 */
+  height: 100%;
   background-color: var(--pure-white);
   border-radius: var(--card-radius);
   padding-left: 2.60vw;  /* 45 / 1728 */
@@ -444,12 +455,25 @@ body {
   flex-shrink: 0;
 }
 
-/* body1：插頭比對 + 電壓頻率組 */
+/* body1：插頭比對區（上方附孔數標籤） + 電壓頻率組 */
 .card-body-left {
   display: flex;
-  align-items: flex-end;
-  gap: 1.35vw; /* 將右側規格組往左拉近，與分隔黑線保留充裕留白 */
-  height: 10.74vh; /* 120 / 1117 */
+  align-items: center;
+  gap: 1.5vw;
+  height: 100%;
+}
+
+.plug-col {
+  height: auto;
+  display: grid;
+  grid-template-rows: auto 8.06vh;
+  align-items: center;
+}
+
+.plug-col-tags {
+  display: flex;
+  align-items: center;
+  padding-left: 0; /* 切齊左側圓形插頭圖示左緣 */
 }
 
 /* 插頭比對區 */
@@ -521,25 +545,31 @@ body {
   object-fit: contain;
 }
 
-/* 規格與標籤區 (info-group: 標籤上移拉開間距，兩欄標籤與數值皆齊左並向內收緊避開黑線) */
+/* 規格與標籤區 (info-group: 標籤僅於移入白卡時展開，兩列規格與左側插頭區同高置中對齊) */
 .spec-group {
   min-width: 0;
-  height: 11.65vh; /* 較先前下移 5h (0.45vh) */
+  height: auto;
   /* 整組共用同一個三欄網格：依內容寬度收斂，標籤、電壓、頻率上下齊左對齊 */
   display: grid;
   grid-template-columns: max-content auto max-content;
-  grid-template-rows: auto 1fr 1fr;
+  grid-template-rows: auto 4.03vh 4.03vh;
   align-items: center;
   column-gap: 0.7vw;
 }
 
 .spec-tags {
-  display: contents; /* 讓兩顆膠囊直接落入第 1 欄與第 3 欄，與下方數值精準置左對齊 */
+  display: contents; /* 讓膠囊直接落入第 1 列，與下方數值精準置左對齊 */
 }
 
+/* 孔數與電壓警示標籤：平時徹底隱藏，僅滑鼠移入該白色卡片區塊 (.result-content:hover) 才平滑展開 */
 .tag-pill {
   height: max(2.15vh, 1.35vw); /* 減低膠囊高度，視覺更精巧俐落 */
-  margin-bottom: 0.75vh;       /* 配合下移 5h，維持乾淨間距 */
+  min-height: 0;
+  max-height: 0;
+  margin-bottom: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(-4px);
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
@@ -548,24 +578,50 @@ body {
   font-weight: 500;
   line-height: 1; /* 文字高度不超出外框 */
   white-space: nowrap;
+  pointer-events: none;
+  transition:
+    max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease,
+    margin-bottom 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.result-content:hover .tag-pill,
+.result-content:focus-within .tag-pill {
+  max-height: max(2.8vh, 1.8vw);
+  margin-bottom: 0.75vh;
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .tag-outline {
-  grid-column: 1;
   min-width: 5.15vw; /* 89 / 1728 */
   padding-right: 0.46vw;
   padding-left: calc(0.46vw + 0.1em);
-  border: 1.5px solid var(--brand-orange); /* 框線改細為 1.5px */
+  border: 0 solid transparent; /* 平時不佔高度，移入後才顯示 1.5px 橘色框線 */
   color: var(--brand-orange);
   font-size: var(--font-14); /* 與右側標籤同字級，完美收在減低後的膠囊內 */
   letter-spacing: 0.1em;
+  transition:
+    max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease,
+    margin-bottom 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    border-width 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease;
+}
+
+.result-content:hover .tag-outline,
+.result-content:focus-within .tag-outline {
+  border-width: 1.5px;
+  border-color: var(--brand-orange);
 }
 
 .tag-filled {
-  grid-column: 3;
+  grid-column: 1 / -1; /* 左移至電壓頻率欄位最左側（對齊上方 110V 起點） */
   min-width: 5.21vw; /* 90 / 1728 */
-  padding-right: 0.46vw;
-  padding-left: calc(0.46vw + 0.1em);
+  padding-right: 0.65vw;
+  padding-left: calc(0.65vw + 0.1em);
   background-color: var(--brand-orange);
   color: var(--bg-black);
   font-size: var(--font-14);
@@ -637,9 +693,14 @@ body {
   color: var(--bg-black);
 }
 
+/* 副標提醒（如「插頭與電壓皆相容」）：平時徹底隱藏，僅滑鼠移入該白色卡片區塊 (.result-content:hover) 才平滑展開 */
 .action-subtitle {
-  margin-top: 0.7vh;
-  margin-bottom: 1.5vh; /* 與下方「了解更多」按鈕拉開清楚間距 */
+  max-height: 0;
+  opacity: 0;
+  margin-top: 0;
+  margin-bottom: 1.2vh;
+  overflow: hidden;
+  transform: translateY(-4px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -649,6 +710,21 @@ body {
   letter-spacing: 0.1em;
   color: var(--text-muted);
   white-space: nowrap;
+  pointer-events: none;
+  transition:
+    max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease,
+    margin 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.result-content:hover .action-subtitle,
+.result-content:focus-within .action-subtitle {
+  max-height: 2.8vh;
+  opacity: 1;
+  margin-top: 0.65vh;
+  margin-bottom: 1.35vh;
+  transform: translateY(0);
 }
 
 .btn-more {
@@ -845,25 +921,518 @@ body {
 
 .detail-modal-box {
   position: relative;
-  width: min(640px, 92vw);
+  width: min(calc(640px + 26.042vw), 94vw); /* +270w 基礎上左右兩欄再各擴展 +90w（共 +450w） */
   background-color: var(--bg-black);
   border: 3px solid var(--brand-orange);
   border-radius: 32px;
   padding: 36px 40px;
   color: var(--pure-white);
   z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 24.71vw, 435px);
+  gap: 28px;
+  align-items: stretch;
 }
 
-.modal-close-btn {
-  position: absolute;
-  top: 20px;
-  right: 24px;
+.modal-main-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* =========================================
+   6-2. 右側 +270w 轉接頭動態爆炸構造圖（圖 1–3 CAD 藍圖與等角分解風格）
+   ========================================= */
+.modal-blueprint {
+  position: relative;
+  border-left: 1px solid #3A2A22;
+  padding-left: 24px;
+  padding-top: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.bp-panel {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* 工程圖型號與構造動畫標題列（齊左 20 級） */
+.bp-toolbar {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #3A2A22;
+}
+
+.bp-fig-tag {
+  font-family: 'Inter', sans-serif;
+  font-size: var(--font-20);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  color: var(--pure-white);
+  white-space: nowrap;
+}
+
+.bp-fig-title {
+  font-size: var(--font-20);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  color: var(--card-gray);
+  white-space: nowrap;
+}
+
+/* 中央斜向透視舞台（全寬 3D 自由拖曳區域） */
+.bp-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 0;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 50%, rgba(229, 85, 13, 0.06), transparent 72%);
+  overflow: hidden;
+}
+
+.bp-stage-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.bp-stage-canvas.is-dragging {
+  cursor: grabbing;
+}
+
+.bp-svg-host {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bp-svg {
+  width: 100%;
+  height: auto;
+  max-height: 386px;
+  display: block;
+}
+
+/* 底部水平分解／組合控制桿（上提 90h 以平衡右側視覺底部留白） */
+.bp-control-bar {
+  border-top: 1px solid #3A2A22;
+  padding-top: 12px;
+  margin-bottom: 8.06vh; /* 90 / 1117 */
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bp-end-label {
+  appearance: none;
   background: transparent;
   border: none;
+  padding: 0;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: var(--font-20);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  color: #8A8580;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.18s ease;
+}
+
+.bp-end-label:hover,
+.bp-end-label.is-active {
   color: var(--brand-orange);
-  font-size: 24px;
+}
+
+.bp-slider-wrap {
+  flex: 1 1 auto;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+
+.bp-slider-wrap:active {
   cursor: pointer;
 }
+
+.bp-slider-track {
+  position: relative;
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1.5px solid rgba(229, 85, 13, 0.55);
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.72);
+  transition: border-color 0.2s ease;
+}
+
+.bp-slider-wrap:hover .bp-slider-track,
+.bp-slider-wrap:focus-visible .bp-slider-track,
+.bp-panel.is-scrubbing .bp-slider-track {
+  border-color: var(--brand-orange);
+}
+
+.bp-slider-fill {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  bottom: 2px;
+  width: calc((100% - 4px) * var(--bp-t, 0));
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(229, 85, 13, 0.22), rgba(229, 85, 13, 0.85));
+  pointer-events: none;
+}
+
+.bp-slider-thumb {
+  position: absolute;
+  top: 50%;
+  left: calc(18px + (100% - 36px) * var(--bp-t, 0));
+  transform: translate(-50%, -50%);
+  width: 36px;
+  height: 22px;
+  border-radius: 999px;
+  background: #141210;
+  border: 2px solid var(--brand-orange);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color 0.18s ease,
+    box-shadow 0.18s ease;
+  pointer-events: none;
+}
+
+.bp-slider-wrap:hover .bp-slider-thumb,
+.bp-slider-wrap:focus-visible .bp-slider-thumb,
+.bp-panel.is-scrubbing .bp-slider-thumb {
+  background: #24160E;
+  box-shadow: 0 0 12px rgba(229, 85, 13, 0.45);
+}
+
+.bp-slider-grip {
+  width: 6px;
+  height: 10px;
+  border-left: 1.5px solid var(--brand-orange);
+  border-right: 1.5px solid var(--brand-orange);
+  opacity: 0.9;
+}
+
+/* 由 JS 即時計算真實 3D 深度投影與組裝進度 --bp-t */
+.bp-panel {
+  --bp-t: 0;
+}
+
+.bp-guide-ray {
+  stroke: rgba(229, 85, 13, 0.65);
+  stroke-width: 1.05;
+  stroke-dasharray: 3 3.5;
+}
+
+.bp-part-group {
+  cursor: pointer;
+  transition: opacity 0.28s ease;
+}
+
+.bp-part-group.is-dimmed {
+  opacity: 0.3;
+}
+
+.bp-pin-node {
+  cursor: pointer;
+  outline: none;
+}
+
+.bp-pin-halo {
+  stroke: rgba(229, 85, 13, 0.55);
+  stroke-width: 1.1;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bpPinPulse 2.4s ease-out infinite;
+}
+
+.bp-panel.is-intro .bp-pin-halo {
+  animation: none;
+  opacity: 0;
+}
+
+.bp-pin-node.is-active .bp-pin-halo {
+  stroke: rgba(229, 85, 13, 0.9);
+  stroke-width: 1.4;
+}
+
+.bp-pin-circle {
+  fill: #0B0B0D;
+  stroke: var(--brand-orange);
+  stroke-width: 1.45;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), fill 0.2s ease, stroke-width 0.2s ease;
+}
+
+.bp-pin-node:hover .bp-pin-circle,
+.bp-pin-node:focus-visible .bp-pin-circle {
+  fill: #24150D;
+  transform: scale(1.12);
+}
+
+.bp-pin-node.is-active .bp-pin-circle {
+  fill: var(--brand-orange);
+  transform: scale(1.08);
+}
+
+.bp-pin-num {
+  font-family: 'Inter', sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: var(--brand-orange);
+  pointer-events: none;
+  transition: fill 0.2s ease;
+}
+
+.bp-pin-node.is-active .bp-pin-num {
+  fill: #0B0B0D;
+}
+
+@keyframes bpPinPulse {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.9);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.42);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.42);
+  }
+}
+
+.bp-active-leader-line {
+  stroke: var(--brand-orange);
+  stroke-width: 1.35;
+  stroke-dasharray: 4 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: bpCurrentFlow 1.2s linear infinite;
+}
+
+.bp-active-leader-dot {
+  fill: var(--brand-orange);
+}
+
+/* 點擊模型部位圓點後於側邊跳出之構造介紹卡片（左上凹入弧形槽包覆獨立圓點） */
+.bp-part-card {
+  position: absolute;
+  z-index: 6;
+  width: clamp(174px, 45%, 202px);
+  max-height: calc(100% - 28px);
+  padding: 13px 15px 15px;
+  background: transparent;
+  border: none;
+  color: var(--pure-white);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  opacity: 0;
+  cursor: pointer;
+  pointer-events: none;
+  transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: visible;
+}
+
+.bp-card-shell {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: visible;
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.82));
+}
+
+.bp-card-shell-path {
+  fill: rgba(14, 14, 16, 0.96);
+  stroke: var(--brand-orange);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.bp-part-card[hidden] {
+  display: none;
+}
+
+.bp-part-card[data-side="right"] {
+  right: 8px;
+  top: 14px;
+  transform: translateX(10px) scale(0.95);
+}
+
+.bp-part-card[data-side="left"] {
+  left: 10px;
+  top: 50%;
+  transform: translate(-10px, -50%) scale(0.95);
+}
+
+.bp-part-card[data-side="left"][data-part="socket"] {
+  top: auto;
+  bottom: 12px;
+  transform: translateX(-10px) scale(0.95);
+}
+
+.bp-part-card.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.bp-part-card.is-open[data-side="right"] {
+  transform: translateX(0) scale(1);
+}
+
+.bp-part-card.is-open[data-side="left"] {
+  transform: translate(0, -50%) scale(1);
+}
+
+.bp-part-card.is-open[data-side="left"][data-part="socket"] {
+  transform: translateX(0) scale(1);
+}
+
+.bp-card-port {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand-orange);
+  border: 2px solid #0B0B0D;
+  box-shadow: 0 0 0 2px rgba(229, 85, 13, 0.32);
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.bp-part-card[data-side="right"] .bp-card-port {
+  left: -4px;
+}
+
+.bp-part-card[data-side="left"] .bp-card-port {
+  right: -4px;
+}
+
+.bp-part-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  padding-left: 28px;
+  min-height: 20px;
+}
+
+.bp-part-num {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--brand-orange);
+  color: #0B0B0D;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+}
+
+.bp-part-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--brand-orange);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bp-part-title {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.05em;
+  color: var(--pure-white);
+}
+
+.bp-part-chips {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 8px;
+}
+
+.bp-part-chip {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #EAE6E1;
+}
+
+.bp-trace-pulse {
+  stroke-dasharray: 4 10;
+  stroke-dashoffset: 0;
+  opacity: 0.35;
+}
+
+.bp-panel.is-conductive .bp-trace-pulse {
+  opacity: 1;
+  animation: bpCurrentFlow 0.9s linear infinite;
+}
+
+@keyframes bpCurrentFlow {
+  from { stroke-dashoffset: 28; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* 由 JS 即時計算真實 3D 深度投影與組裝進度 --bp-t */
 
 .modal-header {
   display: flex;
@@ -1025,6 +1594,33 @@ body {
   color: var(--brand-orange);
 }
 
+/* 中窄螢幕：改為上下單欄排列避免擠壓左側規格 */
+@media (max-width: 860px) {
+  .detail-modal-box {
+    width: min(640px, 94vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .modal-blueprint {
+    border-left: none;
+    border-top: 1px solid #3A2A22;
+    padding-left: 0;
+    padding-top: 20px;
+  }
+
+  .bp-svg {
+    max-width: 390px;
+    margin: 0 auto;
+  }
+
+  .bp-control-bar {
+    margin-bottom: 0;
+  }
+}
+
 /* 手機：彈窗內距與插座圖縮小，讓三欄數字有空間 */
 @media (max-width: 600px) {
   .detail-modal {
@@ -1053,5 +1649,19 @@ body {
   .modal-stat-label,
   .modal-stat-note {
     letter-spacing: 0.1em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tag-pill,
+  .tag-outline,
+  .action-subtitle,
+  .bp-trace-pulse,
+  .bp-pin-halo,
+  .bp-active-leader-line,
+  .bp-part-card,
+  .bp-slider-thumb {
+    transition: none;
+    animation: none;
   }
 }

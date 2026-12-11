@@ -68,8 +68,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const ORB_CENTER_HOLD_VH = 0.20;
   const ORB_TOPRIGHT_HOLD_VH = 0.20;
   const ORB_WIPE_HOLD_VH = 0.20;
-  // 白圈直徑 360h（半徑 180h）與置中下移 90h 之設計稿比例
-  const ORB_RADIUS_RATIO = 180 / 1117;
+  // 白圈直徑 540h（半徑 270h，原本 360h 的 1.5 倍）與置中下移 90h 之設計稿比例
+  const ORB_RADIUS_RATIO = 270 / 1117;
   const ORB_CENTER_OFFSET_RATIO = 90 / 1117;
   // 前一個關鍵字移出與下一個關鍵字移入之間的間隔時間（1 秒）
   const KEYWORD_GAP_MS = 1000;
@@ -522,6 +522,7 @@ document.addEventListener('DOMContentLoaded', () => {
     applyOrbStage(0, true);
     updateScrollScene();
   }
+
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(requestSceneUpdate);
   }

@@ -1,87 +1,8 @@
 document.addEventListener('DOMContentLoaded', () => {
   // =========================================
-  // 1. 國家與插頭資料庫 (對應 index.html 的 5 個國家)
+  // 1. 讀取共享國家與插頭資料庫（30 個國家，含 15 種插頭圖示）
   // =========================================
-  const PLUG_ASSETS = {
-    A: './img/plug-type-A.png',
-    B: './img/plug-type-B.png',
-    C: './img/plug-type-C.png',
-    G: './img/plug-type-G.png',
-    I: './img/plug-type-I.png'
-  };
-
-  const COUNTRIES = {
-    TW: {
-      code: 'TW',
-      name: '臺灣',
-      voltage: '110V',
-      voltageNum: 110,
-      freq: '60Hz',
-      plugs: {
-        threePin: 'B',
-        twoPin: 'A'
-      },
-      socketTypes: ['A', 'B'],
-      notes: '臺灣主要使用 110V / 60Hz，常見雙扁腳 Type-A 與三孔接地 Type-B 插座。',
-      tip: '臺灣常見雙扁腳 Type-A 與三孔接地 Type-B 插座。'
-    },
-    JP: {
-      code: 'JP',
-      name: '日本',
-      voltage: '100V',
-      voltageNum: 100,
-      freq: '50/60Hz',
-      plugs: {
-        threePin: 'A',
-        twoPin: 'A'
-      },
-      socketTypes: ['A'],
-      notes: '日本電壓為 100V（東日本 50Hz、西日本 60Hz），牆面插座多為無接地的兩孔 Type-A，三孔插頭通常需 3 轉 2 轉接頭。',
-      tip: '日本東部 50Hz、西部 60Hz；牆面多為兩孔插座，三孔插頭要準備 3 轉 2 轉接頭。'
-    },
-    US: {
-      code: 'US',
-      name: '美國',
-      voltage: '120V',
-      voltageNum: 120,
-      freq: '60Hz',
-      plugs: {
-        threePin: 'B',
-        twoPin: 'A'
-      },
-      socketTypes: ['A', 'B'],
-      notes: '美國電壓為 120V / 60Hz，與臺灣同為美規 Type-A / Type-B 插座，一般電器皆可直接插入使用。',
-      tip: '美國與臺灣同為 Type-A／B 插座，一般電器可以直接插。'
-    },
-    CN: {
-      code: 'CN',
-      name: '中國',
-      voltage: '220V',
-      voltageNum: 220,
-      freq: '50Hz',
-      plugs: {
-        threePin: 'I',
-        twoPin: 'A'
-      },
-      socketTypes: ['A', 'C', 'I'],
-      notes: '中國為 220V / 50Hz，牆面常見「兩孔扁腳 Type-A」與「八字三孔 Type-I」複合插座；美規三孔 Type-B 無法插入 Type-I 插座。',
-      tip: '中國常見兩孔 Type-A 與八字三孔 Type-I 複合插座，美規三孔插頭插不進去。'
-    },
-    UK: {
-      code: 'UK',
-      name: '英國',
-      voltage: '230V',
-      voltageNum: 230,
-      freq: '50Hz',
-      plugs: {
-        threePin: 'G',
-        twoPin: 'G'
-      },
-      socketTypes: ['G'],
-      notes: '英國全面使用品字形三方腳 Type-G（230V / 50Hz），且插座通常附有獨立實體開關；所有其他規格插頭皆須轉接頭。',
-      tip: '英國插座多附獨立開關，插上後要打開才會通電。'
-    }
-  };
+  const { PLUG_ASSETS, COUNTRIES } = window.PLUG_COUNTRIES_DATA;
 
   // =========================================
   // 2. DOM 元素參照
@@ -90,8 +11,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const destPill = document.getElementById('dest-pill');
   const originTrigger = document.getElementById('origin-trigger');
   const destTrigger = document.getElementById('dest-trigger');
-  const originDropdown = document.getElementById('origin-dropdown');
-  const destDropdown = document.getElementById('dest-dropdown');
   const originText = document.getElementById('origin-text');
   const destText = document.getElementById('dest-text');
   const btnSwap = document.getElementById('btn-swap');
@@ -106,13 +25,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const detailModal = document.getElementById('detail-modal');
   const modalBackdrop = document.getElementById('modal-backdrop');
-  const modalCloseBtn = document.getElementById('modal-close-btn');
   const modalBadge = document.getElementById('modal-badge');
   const modalTitle = document.getElementById('modal-title');
   const modalPin = document.getElementById('modal-pin');
   const modalPlugs = document.getElementById('modal-plugs');
   const modalStats = document.getElementById('modal-stats');
   const modalTipsList = document.getElementById('modal-tips-list');
+  const modalBlueprint = document.getElementById('modal-blueprint');
 
   // =========================================
   // 3. 讀取 URL 參數並初始化狀態（預設 TW -> CN 以對應 2-2-1 設計稿）
@@ -151,6 +70,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (destSockets.includes(plugType)) return true;
     // Type-A 二孔扁腳可相容插入 Type-B 三孔美規插座
     if (plugType === 'A' && destSockets.includes('B')) return true;
+    // 歐規細圓腳 Type-C (Europlug) 可插入 E / F / J / K / L / N / O 圓孔插座
+    if (plugType === 'C' && destSockets.some((s) => ['E', 'F', 'J', 'K', 'L', 'N', 'O'].includes(s))) return true;
+    // 法規 Type-E 與德規 Type-F（CEE 7/7 複合圓頭）彼此相容
+    if ((plugType === 'E' || plugType === 'F') && (destSockets.includes('E') || destSockets.includes('F'))) return true;
     return false;
   }
 
@@ -266,33 +189,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
           <div class="result-content">
             <div class="card-body-left">
-              <div class="plug-compare">
-                <div class="plug-item">
-                  <div class="plug-icon-wrap">
-                    <img src="${PLUG_ASSETS[card.fromPlug]}" alt="TYPE - ${card.fromPlug} 插頭" class="plug-icon">
-                  </div>
-                  <div class="plug-meta">
-                    <span class="plug-country">${card.fromName}</span>
-                    <span class="plug-type">TYPE - ${card.fromPlug}</span>
-                  </div>
+              <div class="plug-col">
+                <div class="plug-col-tags">
+                  <span class="tag-pill tag-outline">${card.pinTag}</span>
                 </div>
-
-                <img src="./img/arrow-right.svg" alt="對應至" class="arrow-right-icon">
-
-                <div class="plug-item">
-                  <div class="plug-icon-wrap">
-                    <img src="${PLUG_ASSETS[card.toPlug]}" alt="TYPE - ${card.toPlug} 插頭" class="plug-icon">
+                <div class="plug-compare">
+                  <div class="plug-item">
+                    <div class="plug-icon-wrap">
+                      <img src="${PLUG_ASSETS[card.fromPlug]}" alt="TYPE - ${card.fromPlug} 插頭" class="plug-icon">
+                    </div>
+                    <div class="plug-meta">
+                      <span class="plug-country">${card.fromName}</span>
+                      <span class="plug-type">TYPE - ${card.fromPlug}</span>
+                    </div>
                   </div>
-                  <div class="plug-meta">
-                    <span class="plug-country">${card.toName}</span>
-                    <span class="plug-type">TYPE - ${card.toPlug}</span>
+
+                  <img src="./img/arrow-right.svg" alt="對應至" class="arrow-right-icon">
+
+                  <div class="plug-item">
+                    <div class="plug-icon-wrap">
+                      <img src="${PLUG_ASSETS[card.toPlug]}" alt="TYPE - ${card.toPlug} 插頭" class="plug-icon">
+                    </div>
+                    <div class="plug-meta">
+                      <span class="plug-country">${card.toName}</span>
+                      <span class="plug-type">TYPE - ${card.toPlug}</span>
+                    </div>
                   </div>
                 </div>
               </div>
 
               <div class="spec-group">
                 <div class="spec-tags">
-                  <span class="tag-pill tag-outline">${card.pinTag}</span>
                   <span class="tag-pill tag-filled ${card.voltageTag.isWarning ? '' : 'tag-safe'}">${card.voltageTag.text}</span>
                 </div>
 
@@ -325,39 +252,49 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // =========================================
-  // 6. 同步下拉選單與互斥狀態
+  // 6. 同步左側分區國家選擇器與互斥狀態
   // =========================================
   function syncUI() {
     originText.textContent = COUNTRIES[state.origin].name;
     destText.textContent = COUNTRIES[state.dest].name;
-
-    document.querySelectorAll('#dest-list .option-item').forEach((item) => {
-      item.classList.toggle('disabled', item.dataset.value === state.origin);
-    });
-
-    document.querySelectorAll('#origin-list .option-item').forEach((item) => {
-      item.classList.toggle('disabled', item.dataset.value === state.dest);
-    });
   }
 
+  const countryPicker = window.PLUG_COUNTRIES_DATA.createCountryPicker({
+    getAnchorEl: (field) => (field === 'origin' ? originPill : destPill),
+    getSelectedCode: (field) => (field === 'origin' ? state.origin : state.dest),
+    getDisabledCode: (field) => (field === 'origin' ? state.dest : state.origin),
+    onSelect: (field, country) => {
+      if (field === 'origin') {
+        state.origin = country.code;
+      } else {
+        state.dest = country.code;
+      }
+      syncUI();
+    },
+    onClose: () => {
+      originPill.classList.remove('active');
+      destPill.classList.remove('active');
+    }
+  });
+
   function closeAllMenus() {
-    originDropdown.classList.remove('open');
-    destDropdown.classList.remove('open');
+    countryPicker.close();
     originPill.classList.remove('active');
     destPill.classList.remove('active');
   }
 
-  function toggleMenu(targetDropdown, targetPill) {
-    const isAlreadyOpen = targetDropdown.classList.contains('open');
+  function openCountryPicker(field, targetPill) {
+    const isSameOpen = countryPicker.isOpen() && countryPicker.getActiveField() === field;
     closeAllMenus();
-    if (!isAlreadyOpen) {
-      targetDropdown.classList.add('open');
+    if (!isSameOpen) {
       targetPill.classList.add('active');
+      countryPicker.open(field);
     }
   }
 
   function updateUrlParams() {
-    const nextUrl = `${window.location.pathname}?from=${encodeURIComponent(state.origin)}&to=${encodeURIComponent(state.dest)}`;
+    const langSuffix = (window.PluginI18n && window.PluginI18n.getLang() === 'en') ? '&lang=en' : '';
+    const nextUrl = `${window.location.pathname}?from=${encodeURIComponent(state.origin)}&to=${encodeURIComponent(state.dest)}${langSuffix}`;
     try {
       window.history.replaceState(null, '', nextUrl);
     } catch (_) {
@@ -370,40 +307,24 @@ document.addEventListener('DOMContentLoaded', () => {
   // =========================================
   originTrigger.addEventListener('click', (e) => {
     e.stopPropagation();
-    toggleMenu(originDropdown, originPill);
+    openCountryPicker('origin', originPill);
   });
 
   destTrigger.addEventListener('click', (e) => {
     e.stopPropagation();
-    toggleMenu(destDropdown, destPill);
+    openCountryPicker('dest', destPill);
   });
 
   [
-    [originTrigger, originDropdown, originPill],
-    [destTrigger, destDropdown, destPill]
-  ].forEach(([trigger, dropdown, pill]) => {
+    [originTrigger, 'origin', originPill],
+    [destTrigger, 'dest', destPill]
+  ].forEach(([trigger, field, pill]) => {
     trigger.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        toggleMenu(dropdown, pill);
+        openCountryPicker(field, pill);
       }
     });
-  });
-
-  document.getElementById('origin-list').addEventListener('click', (e) => {
-    const item = e.target.closest('.option-item');
-    if (!item || item.classList.contains('disabled')) return;
-    state.origin = item.dataset.value;
-    syncUI();
-    closeAllMenus();
-  });
-
-  document.getElementById('dest-list').addEventListener('click', (e) => {
-    const item = e.target.closest('.option-item');
-    if (!item || item.classList.contains('disabled')) return;
-    state.dest = item.dataset.value;
-    syncUI();
-    closeAllMenus();
   });
 
   btnSwap.addEventListener('click', () => {
@@ -474,17 +395,22 @@ document.addEventListener('DOMContentLoaded', () => {
     modalTipsList.innerHTML = card.tips
       .map((tip, i) => `<li><span class="modal-tip-num">${String(i + 1).padStart(2, '0')}</span><span>${tip}</span></li>`)
       .join('');
+    if (window.PlugAdapterBlueprint && modalBlueprint) {
+      window.PlugAdapterBlueprint.render(modalBlueprint, card);
+    }
     detailModal.classList.add('open');
     detailModal.setAttribute('aria-hidden', 'false');
   });
 
   function closeModal() {
+    if (window.PlugAdapterBlueprint) {
+      window.PlugAdapterBlueprint.stop();
+    }
     detailModal.classList.remove('open');
     detailModal.setAttribute('aria-hidden', 'true');
   }
 
   modalBackdrop.addEventListener('click', closeModal);
-  modalCloseBtn.addEventListener('click', closeModal);
 
   // 側邊選單開關
   function setDrawerOpen(open) {
@@ -497,13 +423,7 @@ document.addEventListener('DOMContentLoaded', () => {
   menuBackdrop.addEventListener('click', () => setDrawerOpen(false));
   menuCloseBtn.addEventListener('click', () => setDrawerOpen(false));
 
-  // 點擊外部與 ESC 鍵關閉下拉選單 / 彈窗 / 側邊欄
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.input-pill')) {
-      closeAllMenus();
-    }
-  });
-
+  // ESC 鍵關閉國家選擇器 / 彈窗 / 側邊欄
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closeAllMenus();

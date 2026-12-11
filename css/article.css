@@ -658,21 +658,14 @@ html.is-chapter-booting .article-main {
   justify-items: center;
 }
 
-/* 外框線圓環：直徑 345w (19.97vw) */
+/* 外框線圓環：直徑 345w (19.97vw)，兩側統一為品牌橘 #E5550D */
 .pin-orbit {
   position: relative;
   width: var(--orbit-outer-size);
   height: var(--orbit-outer-size);
   border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.pin-orbit--two {
-  border: var(--line-weight) solid var(--bg-black);
-}
-
-.pin-orbit--three {
   border: var(--line-weight) solid var(--brand-orange);
+  flex-shrink: 0;
 }
 
 /* 中央兩個橘色實心黑框圓：直徑 180w (10.42vw) */
@@ -825,16 +818,16 @@ html.is-chapter-booting .article-main {
   white-space: nowrap;
 }
 
-/* 中央「前往插頭圖鑑 →」橘底黑字膠囊按鈕 */
+/* 中央「前往插頭圖鑑 →」橘底黑字膠囊按鈕（寬度 +90w、高度 +45h） */
 .pin-compare-cta {
   align-self: start;
   justify-self: center;
-  margin-top: -1.6vh; /* 微微上提，呼應設計稿位於兩圓下方與標題之間的階梯層次 */
+  margin: -1.6vh calc(-1 * var(--space-45-w)) 0; /* 抵消橫向加寬佔位，避免推擠左右兩側圓環 */
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.9vw;
-  padding: 0.9vh 2.1vw 0.9vh 2.3vw;
+  padding: calc(0.9vh + var(--space-22-5-h)) calc(2.1vw + var(--space-45-w)) calc(0.9vh + var(--space-22-5-h)) calc(2.3vw + var(--space-45-w));
   border-radius: 999px;
   background-color: var(--brand-orange);
   color: var(--bg-black);
@@ -914,6 +907,7 @@ html.is-chapter-booting .article-main {
 
 /* 導線說明內文：20 級、字距 20%、左右對齊 */
 .wire-card-body {
+  position: relative;
   margin-top: 1.16vh;
   font-size: var(--font-20);
   font-weight: 400;
@@ -921,6 +915,45 @@ html.is-chapter-booting .article-main {
   letter-spacing: 0.2em; /* 20% 字距 */
   color: var(--bg-black);
   text-align: justify;
+}
+
+/* 打字機佔位隱藏層＋前景逐字打字層（完整保留原始換行與高度，捲動不跳動） */
+.wire-type-ghost {
+  display: block;
+  visibility: hidden;
+  user-select: none;
+}
+
+.wire-type-live {
+  position: absolute;
+  inset: 0;
+  display: block;
+  text-align: inherit;
+}
+
+.wire-type-caret {
+  display: inline-block;
+  width: max(1.5px, 0.11vw);
+  height: 1.05em;
+  margin-left: 0.06em;
+  vertical-align: -0.14em;
+  background-color: var(--brand-orange);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.wire-type-caret.is-typing {
+  opacity: 1;
+  animation: wireCaretBlink 0.7s steps(2, start) infinite;
+}
+
+@keyframes wireCaretBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
 }
 
 /* =========================================
@@ -2728,7 +2761,7 @@ body.is-deck-mode .chapter-sheet--02 {
   overflow: hidden;
 }
 
-/* 面板內容：比照範本黑底＋左圓餅圖＋右三組粗膠囊橫條 */
+/* 面板內容：比照範本黑底＋左圓餅圖＋右三組粗膠囊橫條（雙排 grid 對齊左右底部基線） */
 .elec-breakdown-grid {
   margin-top: 1.79vh; /* 20 / 1117 */
   padding: 4.92vh 3.47vw 4.48vh; /* 55h / 60w / 50h */
@@ -2737,29 +2770,91 @@ body.is-deck-mode .chapter-sheet--02 {
   border-radius: 2.08vw; /* 36 / 1728 */
   display: grid;
   grid-template-columns: 23.15vw 1fr; /* 400w 圓餅欄 + 右側彈性條圖欄 */
+  grid-template-rows: 1fr auto;
+  row-gap: 2.69vh;                    /* 30 / 1117 */
   column-gap: 4.63vw;                 /* 80 / 1728 */
   align-items: center;
 }
 
-/* 左欄：雙色互動圓餅圖（淺灰底＋品牌橘扇形） */
+/* 左欄展開為雙排 Grid 子項：第 1 排置中圓餅舞台、第 2 排圖例與右側頁尾同一文字基線對齊 */
 .elec-pie-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  row-gap: 2.24vh; /* 25 / 1117 */
+  display: contents;
 }
 
-.elec-pie-svg {
+.elec-pie-stage {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: center;
+  align-self: center;
+  position: relative;
   width: 21.99vw;  /* 380 / 1728 */
-  height: 21.99vw; /* 維持正圓比例 */
-  display: block;
+  aspect-ratio: 1 / 1;
+  padding: 1.56vw;
+  background-color: #101010;
+  border: 0.06vw solid rgba(229, 85, 13, 0.45);
+  border-radius: 1.39vw; /* 24 / 1728，對齊上方 10×10 點陣圖卡 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
 }
 
-.elec-pie-slice {
-  transition: stroke-dasharray 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+.elec-pie-dots {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 0.52vw; /* 9 / 1728，對齊上方 .fire-dot-matrix 圓點比例 */
+}
+
+.elec-pie-dot {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.12);
+  transition: background-color 0.28s ease, box-shadow 0.28s ease, opacity 0.28s ease;
+}
+
+.elec-pie-dot.is-lit {
+  background-color: var(--brand-orange);
+  box-shadow: 0 0 0.45vw rgba(229, 85, 13, 0.4);
+  animation: elecDotPulse 3.2s ease-in-out infinite;
+  animation-delay: var(--dot-delay, 0s);
+  animation-play-state: paused;
+}
+
+.elec-breakdown-section.is-open .elec-pie-dot.is-lit {
+  animation-play-state: running;
+}
+
+.elec-pie-stage:hover,
+.elec-pie-stage:focus-visible {
+  border-color: var(--brand-orange);
+  background-color: #141414;
+  transform: translateY(-0.36vh);
+  box-shadow: 0 0.90vh 1.85vw rgba(229, 85, 13, 0.16);
+  outline: none;
+}
+
+.elec-pie-stage:active {
+  transform: translateY(0);
+}
+
+@keyframes elecDotPulse {
+  0%, 100% {
+    opacity: 0.86;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 .elec-pie-caption {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: center;
+  align-self: baseline;
   display: flex;
   align-items: baseline;
   column-gap: 0.93vw; /* 16 / 1728 */
@@ -2779,16 +2874,19 @@ body.is-deck-mode .chapter-sheet--02 {
   letter-spacing: 0.2em;
   color: var(--brand-orange);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-/* 右欄：三組粗膠囊進度條＋點擊展開詳解 */
+/* 右欄：展開為雙排 Grid 子項，進度條居第 1 排、頁尾統計列居第 2 排與圓餅下方基線對齊 */
 .elec-bars-col {
-  display: flex;
-  flex-direction: column;
-  row-gap: 2.69vh; /* 30 / 1117 */
+  display: contents;
 }
 
 .elec-bar-list {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  width: 100%;
   display: flex;
   flex-direction: column;
   row-gap: 2.86vh; /* 32 / 1117 */
@@ -2915,12 +3013,16 @@ body.is-deck-mode .chapter-sheet--02 {
   text-align: justify;
 }
 
-/* 底部統計資訊列（呼應範本 +MORE element 位置） */
+/* 底部統計資訊列（呼應範本 +MORE element 位置，與左側圓餅說明同一文字基線） */
 .elec-bars-foot {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: baseline;
+  width: 100%;
   padding-top: 1.43vh; /* 16 / 1117 */
   border-top: 0.06vw solid rgba(255, 255, 255, 0.09);
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   column-gap: 1.16vw;
   font-size: var(--font-16); /* 16 / 1728 = 0.93vw */
@@ -3684,7 +3786,8 @@ html.is-chapter-booting .chapter-top-btn {
   .why-accordion-panel,
   .why-acc-title,
   .elec-dropdown-panel,
-  .elec-pie-slice,
+  .elec-pie-stage,
+  .elec-pie-dot,
   .elec-bar-fill,
   .elec-bar-desc-wrap,
   .chapter-top-btn,
@@ -3699,6 +3802,8 @@ html.is-chapter-booting .chapter-top-btn {
   .pin-orbit-track,
   .pin-orbit-letter,
   .plug-stamp-ring,
+  .elec-pie-dot.is-lit,
+  .wire-type-caret.is-typing,
   .showcase-ring-svg,
   .showcase-up-arrow,
   .why-scroll-cue,

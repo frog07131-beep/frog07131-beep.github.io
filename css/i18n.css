@@ -35,6 +35,11 @@ html.lang-en .menu-chapter-sublist a {
   font-size: 15px;
 }
 
+html.lang-en .menu-sound-label {
+  letter-spacing: 0.1em;
+  padding-left: 0.1em;
+}
+
 /* Info page (info.html) */
 html.lang-en .info-main-title {
   font-size: 1.85vw;
@@ -188,8 +193,32 @@ html.lang-en .guide-title,
 html.lang-en .guide-step,
 html.lang-en .result-label,
 html.lang-en .btn-more,
-html.lang-en .modal-stat-label {
+html.lang-en .modal-stat-label,
+html.lang-en .bp-mode-btn,
+html.lang-en .bp-stage-hint,
+html.lang-en .bp-legend-name,
+html.lang-en .m3-dialog-title,
+html.lang-en .m3-dialog-text,
+html.lang-en .m3-dialog-chip {
+  letter-spacing: 0.03em;
+}
+
+/* 英文版旅行查詢器與結果頁膠囊內國名（如 United Kingdom / Switzerland）：微調字級防止與右側 20 級副標重疊 */
+html.lang-en .pill-text,
+html.lang-en .pill-country {
+  font-size: var(--font-24);
   letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+html.lang-en .pill-sublabel {
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+html.lang-en .btn-submit {
+  letter-spacing: 0.12em;
+  padding-left: 0.12em;
 }
 
 /* Quiz (quiz.html) */
@@ -206,6 +235,10 @@ html.lang-en .result-subhead,
 html.lang-en .result-score-pill,
 html.lang-en .result-action-btn {
   letter-spacing: 0.03em;
+}
+
+html.lang-en .tier-row {
+  grid-template-columns: 6.5em 4.5em;
 }
 
 /* 英文版隨堂考題號（Q 1）：讓 Q 與數字維持同等字級與緊湊字距 */

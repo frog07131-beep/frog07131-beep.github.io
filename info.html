@@ -12,14 +12,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
   <!-- 背景預先載入文章頁核心資源，縮短點擊卡片進入章節的載入時間 -->
   <link rel="prefetch" href="./article.html" as="document">
-  <link rel="prefetch" href="./css/article.css" as="style">
-  <link rel="prefetch" href="./css/article4.css" as="style">
-  <link rel="prefetch" href="./js/article.js" as="script">
+  <link rel="prefetch" href="./css/article.css?v=20261211k" as="style">
+  <link rel="prefetch" href="./css/article4.css?v=20261211k" as="style">
+  <link rel="prefetch" href="./js/article.js?v=20261211e" as="script">
   <link rel="prefetch" href="./js/article4.js" as="script">
-  <link rel="stylesheet" href="./css/info.css">
+  <link rel="stylesheet" href="./css/info.css?v=20261211l">
   <link rel="stylesheet" href="./css/i18n.css">
   <!-- 音效開關按鈕樣式 -->
-  <link rel="stylesheet" href="./css/sound.css">
+  <link rel="stylesheet" href="./css/sound.css?v=20261210m">
 </head>
 <body>
 
@@ -104,33 +104,47 @@
           了解
         </p>
 
-        <!-- 直徑 360h 白圈：左下角 → 下弧線置中下移 90h → 右上角 1/4 圓 → 擴散全螢幕刷屏 -->
+        <!-- 直徑 540h 白圈（原本 360h 的 1.5 倍）：左下角 → 下弧線置中下移 90h → 右上角 1/4 圓 → 擴散全螢幕刷屏 -->
         <div class="info-white-orb" id="info-white-orb" aria-hidden="true">
-          <!-- 圈內 20 級、字距 20% 品牌標準字 PLUG IN 沿內緣旋轉 -->
+          <!-- 圈內 20 級、字距 20% 品牌標準字：三個獨立 PLUG IN 採微幅時間差順時針旋轉，快段自然散開、慢段靠緊而不互撞 -->
           <svg class="orb-brand-ring" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <defs>
               <filter id="info-orb-orange-tint" filterUnits="userSpaceOnUse" x="0" y="0" width="360" height="360" color-interpolation-filters="sRGB">
                 <feColorMatrix type="matrix" values="0 0 0 0 0.898039  0 0 0 0 0.333333  0 0 0 0 0.050980  0 0 0 1 0"/>
               </filter>
+              <g id="orb-brand-wordmark">
+                <g transform="translate(180 180) rotate(-6.47) translate(0 140)">
+                  <image href="./img/letter-P.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
+                </g>
+                <g transform="translate(180 180) rotate(-15.06) translate(0 140)">
+                  <image href="./img/letter-L.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
+                </g>
+                <g transform="translate(180 180) rotate(-23.66) translate(0 140)">
+                  <image href="./img/letter-U.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
+                </g>
+                <g transform="translate(180 180) rotate(-32.25) translate(0 140)">
+                  <image href="./img/letter-G.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
+                </g>
+                <g transform="translate(180 180) rotate(-44.94) translate(0 140)">
+                  <image href="./img/letter-I.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
+                </g>
+                <g transform="translate(180 180) rotate(-53.53) translate(0 140)">
+                  <image href="./img/letter-N.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
+                </g>
+              </g>
             </defs>
             <g class="orb-brand-letters" filter="url(#info-orb-orange-tint)">
-              <g transform="translate(180 180) rotate(-6.47) translate(0 140)">
-                <image href="./img/letter-P.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
+              <g class="orb-brand-runner orb-brand-trail orb-brand-runner--2" opacity="0.3">
+                <rect x="0" y="0" width="360" height="360" fill="none" pointer-events="none"/>
+                <use href="#orb-brand-wordmark"/>
               </g>
-              <g transform="translate(180 180) rotate(-15.06) translate(0 140)">
-                <image href="./img/letter-L.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
+              <g class="orb-brand-runner orb-brand-trail orb-brand-runner--1" opacity="0.65">
+                <rect x="0" y="0" width="360" height="360" fill="none" pointer-events="none"/>
+                <use href="#orb-brand-wordmark"/>
               </g>
-              <g transform="translate(180 180) rotate(-23.66) translate(0 140)">
-                <image href="./img/letter-U.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
-              </g>
-              <g transform="translate(180 180) rotate(-32.25) translate(0 140)">
-                <image href="./img/letter-G.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
-              </g>
-              <g transform="translate(180 180) rotate(-44.94) translate(0 140)">
-                <image href="./img/letter-I.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
-              </g>
-              <g transform="translate(180 180) rotate(-53.53) translate(0 140)">
-                <image href="./img/letter-N.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
+              <g class="orb-brand-runner orb-brand-runner--0">
+                <rect x="0" y="0" width="360" height="360" fill="none" pointer-events="none"/>
+                <use href="#orb-brand-wordmark"/>
               </g>
             </g>
           </svg>
@@ -293,9 +307,9 @@
   </main>
 
   <script src="./js/i18n.js"></script>
-  <script src="./js/info.js"></script>
+  <script src="./js/info.js?v=20261211d"></script>
   <!-- 全站音效 -->
-  <script src="./js/sound.js"></script>
+  <script src="./js/sound.js?v=20261210m"></script>
   <script src="./js/idle-redirect.js"></script>
 </body>
 </html>
