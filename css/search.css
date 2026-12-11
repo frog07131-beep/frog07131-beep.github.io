@@ -63,6 +63,7 @@ body {
   color: var(--brand-orange);
   /* 全站字體：英數優先 Inter，中文自動銜接 Noto Sans TC */
   font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  line-break: strict; /* 避頭點禁則處理：行首禁止出現標點符號 */
   overflow-x: hidden;
 }
 
@@ -1395,6 +1396,7 @@ body {
   line-height: 1.35;
   letter-spacing: 0.05em;
   color: var(--pure-white);
+  text-wrap: pretty; /* 避免結構標題換行殘留一兩字孤行 */
 }
 
 .bp-part-chips {
@@ -1586,6 +1588,7 @@ body {
   line-height: 1.75;
   letter-spacing: 0.04em;
   color: var(--card-gray);
+  text-wrap: pretty; /* 避免用電指引末行僅剩一兩字 */
 }
 
 .modal-tip-num {

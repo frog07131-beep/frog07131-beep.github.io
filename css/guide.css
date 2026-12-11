@@ -73,6 +73,7 @@ body {
   width: 100%;
   min-height: 100vh;
   background-color: var(--bg-black);
+  line-break: strict; /* 避頭點禁則處理：行首禁止出現標點符號 */
   color: var(--brand-orange);
   /* 全站字體：英數優先 Inter，中文自動銜接 Noto Sans TC */
   font-family: 'Inter', 'Noto Sans TC', sans-serif;
@@ -385,14 +386,31 @@ body[data-view="detail"] .menu-nav-list a[data-nav-view="gallery"] {
   height: 100vh;
   overflow: hidden;
   padding-top: var(--map-top);
+  transition: padding-top 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 地圖等比容器：鎖定白色底圖 1385×755 原始比例，讓橘色點與白點正中對齊 */
+.view-map.has-active-region {
+  padding-top: 9.0vh; /* 選取規格時微幅上移地圖，騰出下方跑馬燈空間 */
+}
+
+/* 地圖等比容器：鎖定白色底圖 1385×755 原始比例，點擊國家時裁切放大特寫不溢出 */
 .map-stage {
   position: relative;
   width: calc(var(--stage-w) * 0.8015); /* 1385 / 1728 */
   aspect-ratio: 1385 / 755;
   margin: 0 auto;
+  overflow: hidden;
+  border-radius: min(1.04vw, 18px);
+}
+
+.map-zoom-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform 0.64s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 .map-base-img {
@@ -404,6 +422,98 @@ body[data-view="detail"] .menu-nav-list a[data-nav-view="gallery"] {
   display: block;
   pointer-events: none;
   z-index: 1;
+  transition: opacity 0.38s ease;
+}
+
+.map-stage.is-country-focused .map-base-img,
+.map-stage.is-country-focused .map-overlay-group {
+  opacity: 0.34;
+}
+
+.map-stage.is-country-focused {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.map-connector-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 11;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease 0.22s;
+}
+
+.map-stage.is-country-focused .map-connector-svg.is-visible {
+  opacity: 1;
+}
+
+.map-connector-line {
+  fill: none;
+  stroke: var(--brand-orange);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 6 6;
+  animation: mapConnectorDash 1.4s linear infinite;
+}
+
+.map-connector-node {
+  fill: var(--brand-orange);
+  stroke: var(--card-gray);
+  stroke-width: 2;
+}
+
+.map-connector-target {
+  fill: var(--brand-orange);
+}
+
+@keyframes mapConnectorDash {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.map-country-dots-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.country-dot-pulse {
+  fill: none;
+  stroke: #E5550D;
+  stroke-width: 6;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: countryBeaconPulse 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.country-dot-core {
+  fill: #E5550D;
+  stroke: var(--card-gray);
+  stroke-width: 4;
+}
+
+@keyframes countryBeaconPulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.92;
+  }
+  70% {
+    transform: scale(2.05);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.05);
+    opacity: 0;
+  }
 }
 
 /* 37 橫排獨立黑幕遮罩：逐排（1→2→3→4...）各自從右往左（←）逐點打字般揭開白點 */
@@ -450,8 +560,9 @@ body[data-view="detail"] .menu-nav-list a[data-nav-view="gallery"] {
   height: 100%;
   pointer-events: none;
   z-index: 3;
-  will-change: transform;
+  will-change: transform, opacity;
   transform: translate3d(0, 0, 0);
+  transition: opacity 0.38s ease;
 }
 
 /* 維持 GPU 合成層常駐（不切換 visibility），避免大尺寸地圖 PNG 切換時重新上傳紋理造成抽幀 */
@@ -523,15 +634,22 @@ body[data-view="detail"] .menu-nav-list a[data-nav-view="gallery"] {
   object-fit: fill;
 }
 
-/* 左下角「插座 世界地圖」標題區 (原 3.66% 左移 45w -> 0.41%，原 4.5% 上移 45h -> 10.46%) */
+/* 左下角「插座 世界地圖」標題區 (原 3.66% 左移 45w -> 0.41%，原 4.5% 上移 45h -> 10.46%；國家放大時平滑淡出避免遮擋) */
 .map-title-block {
   position: absolute;
   left: 0.41%;
   bottom: 10.46%;
-  z-index: 4;
+  z-index: 5;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  transition: opacity 0.28s ease, transform 0.32s ease;
+}
+
+.map-stage.is-country-focused .map-title-block {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
 }
 
 .map-heading {
@@ -549,7 +667,7 @@ body[data-view="detail"] .menu-nav-list a[data-nav-view="gallery"] {
   background-color: var(--brand-orange);
 }
 
-/* 下方四組規格按鈕與右下箭頭 (top: 942 / 1117 = 84.33vh) */
+/* 下方四組規格按鈕與右下箭頭 (top: 942 / 1117 = 84.33vh；顯示國家資訊列時平滑下移至 88.2vh) */
 .map-controls {
   position: absolute;
   top: var(--map-controls-top);
@@ -560,6 +678,339 @@ body[data-view="detail"] .menu-nav-list a[data-nav-view="gallery"] {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  transition: top 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.view-map.has-active-region .map-controls {
+  top: 86.8vh;
+}
+
+/* 點擊規格後展開之無框國家跑馬燈列（20 級字・20% 字距，無外框純黑融合呈現） */
+.map-spec-countries {
+  position: absolute;
+  left: 4.63vw;
+  right: 4.63vw;
+  top: 78.6vh;
+  height: 5.8vh;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.view-map.has-active-region .map-spec-countries.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.map-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+}
+
+.map-marquee-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.spec-country-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.52vw;
+  padding: 0.45vh 2.4vw 0.45vh 0.2vw;
+  border: none;
+  background: transparent;
+  color: var(--pure-white);
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.spec-country-chip:hover,
+.spec-country-chip:focus-visible {
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.spec-country-pin {
+  width: max(11px, calc(var(--stage-w) * 0.0085));
+  height: max(14px, calc(var(--stage-w) * 0.0106));
+  color: var(--brand-orange);
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.spec-country-chip:hover .spec-country-pin,
+.spec-country-chip:focus-visible .spec-country-pin {
+  transform: scale(1.12);
+}
+
+.spec-country-name {
+  font-size: var(--font-20); /* 20 級 */
+  font-weight: 400;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  color: var(--pure-white);
+  transition: color 0.2s ease;
+}
+
+.spec-country-code {
+  font-size: max(11px, calc(var(--stage-w) * 0.0072));
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--card-gray);
+  transition: color 0.2s ease;
+}
+
+.spec-country-chip.is-focused .spec-country-name,
+.spec-country-chip:hover .spec-country-name,
+.spec-country-chip:focus-visible .spec-country-name {
+  color: var(--brand-orange);
+}
+
+.spec-country-chip.is-focused .spec-country-code,
+.spec-country-chip:hover .spec-country-code,
+.spec-country-chip:focus-visible .spec-country-code {
+  color: var(--pure-white);
+}
+
+/* ==================== 地圖放大特寫對側資訊小卡（不遮擋該國點位） ==================== */
+.map-focus-hud {
+  position: absolute;
+  top: 50%;
+  left: 1.8%;
+  right: auto;
+  z-index: 12;
+  width: min(440px, 37%);
+  max-height: 92%;
+  overflow-y: auto;
+  padding: 2.1vh 1.45vw;
+  border-radius: min(1.25vw, 20px);
+  background: rgba(12, 12, 15, 0.92);
+  border: 1px solid rgba(229, 85, 13, 0.56);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 1.45vh;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%) scale(0.95);
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.map-focus-hud.is-right {
+  left: auto;
+  right: 1.8%;
+}
+
+.map-focus-hud.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%) scale(1);
+}
+
+.focus-hud-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.8vw;
+  padding-bottom: 1.0vh;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.focus-hud-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55vw;
+  min-width: 0;
+}
+
+.focus-hud-name {
+  font-size: var(--font-20);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--pure-white);
+  white-space: nowrap;
+}
+
+.focus-hud-code {
+  font-size: max(11px, calc(var(--stage-w) * 0.0072));
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--brand-orange);
+}
+
+.focus-hud-plugs {
+  display: flex;
+  flex-direction: column;
+  gap: 5.03vh; /* 原 1.0vh + 45h (45 / 1117) */
+}
+
+.focus-hud-plug-row {
+  display: flex;
+  align-items: center;
+  gap: 0.95vw;
+}
+
+.focus-hud-orb {
+  position: relative;
+  width: min(74px, 5.4vw);
+  height: min(74px, 5.4vw);
+  border-radius: 50%;
+  border: none;
+  background-color: var(--brand-orange);
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.focus-hud-orb:hover,
+.focus-hud-orb:focus-visible {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 3px rgba(229, 85, 13, 0.42);
+  outline: none;
+}
+
+.focus-hud-orb img {
+  width: 74%;
+  height: 74%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.focus-hud-plug-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42vh;
+  min-width: 0;
+}
+
+.focus-hud-type-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5vw;
+}
+
+.focus-hud-socket-icon {
+  width: calc(var(--font-20) * 1.15);
+  height: calc(var(--font-20) * 1.15);
+  object-fit: contain;
+  filter: invert(1);
+  display: block;
+  flex-shrink: 0;
+}
+
+.focus-hud-type {
+  font-size: var(--font-20);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--brand-orange);
+  white-space: nowrap;
+}
+
+.focus-hud-role {
+  font-size: var(--font-20);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--card-gray);
+  white-space: nowrap;
+}
+
+.focus-hud-tip {
+  font-size: var(--font-20);
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  color: var(--card-gray);
+  line-break: strict;
+  text-wrap: pretty;
+  padding-top: 1.05vh;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.focus-hud-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65vw;
+  padding-top: 0.4vh;
+}
+
+.focus-hud-action-btn,
+.focus-hud-action-link {
+  padding: 0.55vh 0.95vw;
+  border-radius: 999px;
+  border: 1px solid var(--brand-orange);
+  background: transparent;
+  color: var(--brand-orange);
+  font-family: inherit;
+  font-size: max(11px, calc(var(--stage-w) * 0.0068));
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.focus-hud-action-btn:hover,
+.focus-hud-action-btn:focus-visible,
+.focus-hud-action-link:hover,
+.focus-hud-action-link:focus-visible {
+  background-color: var(--brand-orange);
+  border-color: var(--brand-orange);
+  color: var(--bg-black);
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-connector-line {
+    animation: none;
+  }
+  .map-spec-countries {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .map-marquee-group[aria-hidden="true"] {
+    display: none;
+  }
+
+  .map-zoom-canvas,
+  .map-focus-hud,
+  .focus-hud-orb {
+    transition-duration: 0.01ms !important;
+  }
+
+  .country-dot-pulse {
+    animation: none;
+    opacity: 0.65;
+  }
 }
 
 /* 等上方點陣地圖動態完成（~2.55s）後，下方按鈕由右至左逐一滑入（對齊首頁 heroNavSlideIn 手感，採 translate 避開 hover transform 衝突） */
@@ -1256,6 +1707,7 @@ body[data-view="detail"] .menu-nav-list a[data-nav-view="gallery"] {
 .spec-info-value {
   flex: 1;
   letter-spacing: 0.1em;
+  text-wrap: pretty; /* 避免說明文字換行殘留一兩字孤行 */
 }
 
 .spec-val-mono {
@@ -1576,6 +2028,9 @@ body[data-view="detail"] .menu-nav-list a[data-nav-view="gallery"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .view-map,
+  .map-controls,
+  .map-spec-countries,
   .plug-3d-modal,
   .plug-3d-box,
   .detail-photo-circle,

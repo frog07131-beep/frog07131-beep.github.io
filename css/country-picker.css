@@ -195,10 +195,10 @@
   padding-bottom: 1.3vh;
 }
 
-/* 桌機 10 欄對齊（歐洲／亞洲 10 國各成一列，切換展開時列高一致不跳動） */
+/* 桌機 7 欄對齊（非洲 7 國一列、歐亞 14 國各二列，美洲 11 國兩列平衡分布） */
 .country-group-grid {
   display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 0.75vh 0.65vw;
 }
 

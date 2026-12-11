@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/guide.css">
-  <link rel="stylesheet" href="./css/i18n.css">
+  <link rel="stylesheet" href="./css/guide.css?v=20261211i">
+  <link rel="stylesheet" href="./css/i18n.css?v=20261211f">
   <!-- 音效開關按鈕樣式 -->
   <link rel="stylesheet" href="./css/sound.css?v=20261210m">
 </head>
@@ -73,33 +73,38 @@
        ======================================================================== -->
   <main class="view-section view-map is-active" id="view-map" aria-label="插座世界地圖">
 
-    <!-- 世界地圖舞台（等比鎖定 1385×755，確保白色底圖與 1-1-2 橘色群組點對點正中對齊） -->
+    <!-- 世界地圖舞台（等比鎖定 1385×755，點擊國家時於內部平滑放大特寫） -->
     <section class="map-stage" id="map-stage" aria-label="全球插座規格分布地圖">
-      <!-- 1-1-1 白色點陣世界地圖底圖 -->
-      <img src="./img/map-base.png" alt="全球插座規格世界地圖" class="map-base-img">
+      <div class="map-zoom-canvas" id="map-zoom-canvas">
+        <!-- 1-1-1 白色點陣世界地圖底圖 -->
+        <img src="./img/map-base.png" alt="全球插座規格世界地圖" class="map-base-img">
 
-      <!-- 1-1-2 對應四區橘色群組覆蓋層 (image-xxx-guide，正中對齊且支援滑鼠微幅視差) -->
-      <div class="map-overlay-group" id="map-overlay-group" aria-hidden="true">
-        <!-- image-USA guide -->
-        <div class="map-region-layer layer-usa" data-region-layer="usa">
-          <img src="./img/map-usa-guide.png" alt="美式規格分布區域">
+        <!-- 1-1-2 對應四區橘色群組覆蓋層 (image-xxx-guide，正中對齊且支援滑鼠微幅視差) -->
+        <div class="map-overlay-group" id="map-overlay-group" aria-hidden="true">
+          <!-- image-USA guide -->
+          <div class="map-region-layer layer-usa" data-region-layer="usa">
+            <img src="./img/map-usa-guide.png" alt="美式規格分布區域">
+          </div>
+
+          <!-- image-Mainland guide -->
+          <div class="map-region-layer layer-mainland" data-region-layer="mainland">
+            <img src="./img/map-mainland-guide.png" alt="大陸規格分布區域">
+          </div>
+
+          <!-- image-UK guide -->
+          <div class="map-region-layer layer-uk" data-region-layer="uk">
+            <img src="./img/map-uk-guide.png" alt="英式規格分布區域">
+          </div>
+
+          <!-- image-Old UK guide (雙圖層獨立精準對齊) -->
+          <div class="map-region-layer layer-old-uk" data-region-layer="old-uk">
+            <img src="./img/map-old-uk-2.png" alt="舊英規格分布區域" class="old-uk-map2">
+            <img src="./img/map-old-uk-1.png" alt="" class="old-uk-map1">
+          </div>
         </div>
 
-        <!-- image-Mainland guide -->
-        <div class="map-region-layer layer-mainland" data-region-layer="mainland">
-          <img src="./img/map-mainland-guide.png" alt="大陸規格分布區域">
-        </div>
-
-        <!-- image-UK guide -->
-        <div class="map-region-layer layer-uk" data-region-layer="uk">
-          <img src="./img/map-uk-guide.png" alt="英式規格分布區域">
-        </div>
-
-        <!-- image-Old UK guide (雙圖層獨立精準對齊) -->
-        <div class="map-region-layer layer-old-uk" data-region-layer="old-uk">
-          <img src="./img/map-old-uk-2.png" alt="舊英規格分布區域" class="old-uk-map2">
-          <img src="./img/map-old-uk-1.png" alt="" class="old-uk-map1">
-        </div>
+        <!-- 點擊國家後於該國點位上精準高亮至少一點之 SVG 向量圖層（與 3200×1745 底圖圓心對齊） -->
+        <svg class="map-country-dots-svg" id="map-country-dots-svg" viewBox="0 0 3200 1745" preserveAspectRatio="none" aria-hidden="true"></svg>
       </div>
 
       <!-- 左下角「插座 世界地圖」標題與橘色底線 -->
@@ -107,6 +112,30 @@
         <h1 class="map-heading">插座<br>世界地圖</h1>
         <div class="map-subheading-line" aria-hidden="true"></div>
       </div>
+
+      <!-- 高亮國家點位與對側資訊卡之橘色導引連接線 -->
+      <svg class="map-connector-svg" id="map-connector-svg" aria-hidden="true"></svg>
+
+      <!-- 點擊跑馬燈國家放大特寫時，於對側顯示該國插頭特寫資訊小卡（點擊地圖空白處或該國名稱可返回全圖） -->
+      <aside class="map-focus-hud" id="map-focus-hud" aria-live="polite" aria-hidden="true">
+        <div class="focus-hud-head">
+          <div class="focus-hud-title-wrap">
+            <h2 class="focus-hud-name" id="focus-hud-name"></h2>
+            <span class="focus-hud-code" id="focus-hud-code"></span>
+          </div>
+        </div>
+        <div class="focus-hud-plugs" id="focus-hud-plugs"></div>
+        <p class="focus-hud-tip" id="focus-hud-tip"></p>
+        <div class="focus-hud-actions">
+          <button type="button" class="focus-hud-action-btn" id="focus-hud-detail-btn">查看插頭詳情</button>
+          <a class="focus-hud-action-link" id="focus-hud-travel-link" href="./travel.html">前往旅行查詢</a>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 點擊下方規格後顯示：旅行查詢器收錄國家的無框水平跑馬燈（20 級字 20% 字距，點擊國家開啟對應插頭特寫） -->
+    <section class="map-spec-countries" id="map-spec-countries" aria-live="polite" aria-hidden="true">
+      <div class="map-marquee-track" id="spec-country-marquee-track"></div>
     </section>
 
     <!-- 下方規格切換按鈕區 (單選模式：一次僅能選擇一個規格) -->
@@ -374,9 +403,10 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-  <script src="./js/i18n.js"></script>
+  <script src="./js/countries-data.js?v=20261211h"></script>
+  <script src="./js/i18n.js?v=20261211o"></script>
   <script src="./js/plug-3d-viewer.js?v=20261209b"></script>
-  <script src="./js/guide.js"></script>
+  <script src="./js/guide.js?v=20261211g"></script>
   <!-- 全站音效 -->
   <script src="./js/sound.js?v=20261210m"></script>
   <script src="./js/idle-redirect.js"></script>

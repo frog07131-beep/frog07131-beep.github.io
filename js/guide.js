@@ -242,10 +242,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 1-1 地圖控制
   const mapStage = document.getElementById('map-stage');
+  const mapZoomCanvas = document.getElementById('map-zoom-canvas');
   const mapOverlayGroup = document.getElementById('map-overlay-group');
+  const mapCountryDotsSvg = document.getElementById('map-country-dots-svg');
+  const mapConnectorSvg = document.getElementById('map-connector-svg');
+  const mapFocusHud = document.getElementById('map-focus-hud');
+  const focusHudName = document.getElementById('focus-hud-name');
+  const focusHudCode = document.getElementById('focus-hud-code');
+  const focusHudPlugs = document.getElementById('focus-hud-plugs');
+  const focusHudTip = document.getElementById('focus-hud-tip');
+  const focusHudDetailBtn = document.getElementById('focus-hud-detail-btn');
+  const focusHudTravelLink = document.getElementById('focus-hud-travel-link');
   const regionButtons = document.querySelectorAll('.region-btn');
   const regionLayers = document.querySelectorAll('.map-region-layer');
   const mapToGalleryBtn = document.getElementById('map-to-gallery-btn');
+  const mapSpecCountries = document.getElementById('map-spec-countries');
+  const specCountryMarqueeTrack = document.getElementById('spec-country-marquee-track');
 
   // 1-2 圖鑑控制
   const specTabs = document.querySelectorAll('.spec-tab');
@@ -285,6 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const state = {
     view: 'map',          // 'map' | 'gallery' | 'detail'
     activeRegion: null,   // 單選：null | 'usa' | 'mainland' | 'uk' | 'old-uk'
+    focusedCountry: null, // 地圖特寫國家代碼：null | 'TW' | 'JP' | ...
     spec: 'all',          // 'all' | 'mainland' | 'us' | 'uk' | 'old-uk'
     page: 1,              // 1 (A-J) | 2 (K-O)
     plugType: 'F'         // 'A'..'O'
@@ -415,10 +428,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (state.view === 'map') {
       triggerMapRowScan();
-    } else if (state.view === 'gallery') {
-      renderGallery(viewChanged);
-    } else if (state.view === 'detail') {
-      renderDetail(state.plugType);
+      if (state.activeRegion) {
+        requestAnimationFrame(() => {
+          measureMapMarquee(false);
+          startMapMarquee();
+        });
+      }
+    } else {
+      stopMapMarquee();
+      clearCountryFocus();
+      if (state.view === 'gallery') {
+        renderGallery(viewChanged);
+      } else if (state.view === 'detail') {
+        renderDetail(state.plugType);
+      }
     }
     syncDetailPhoto3D();
 
@@ -484,7 +507,537 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // 僅保留旅行查詢器選單 (COUNTRY_GROUPS) 內收錄的國家，依選單群組順序建立不重複名單
+  function getTravelMenuCountries() {
+    const data = window.PLUG_COUNTRIES_DATA;
+    if (!data || !data.COUNTRIES || !Array.isArray(data.COUNTRY_GROUPS)) return [];
+    const seen = new Set();
+    const list = [];
+    data.COUNTRY_GROUPS.forEach((group) => {
+      (group.codes || []).forEach((code) => {
+        if (seen.has(code) || !data.COUNTRIES[code]) return;
+        seen.add(code);
+        list.push(data.COUNTRIES[code]);
+      });
+    });
+    return list;
+  }
+
+  const TRAVEL_MENU_COUNTRIES = getTravelMenuCountries();
+  const PLUG_ICON_ASSETS = (window.PLUG_COUNTRIES_DATA && window.PLUG_COUNTRIES_DATA.PLUG_ASSETS) || {};
+
+  function filterCountriesByPlugs(plugKeys) {
+    const keySet = new Set(plugKeys);
+    const primary = [];
+    const hybrid = [];
+    TRAVEL_MENU_COUNTRIES.forEach((c) => {
+      if (keySet.has(c.plugs.threePin)) {
+        primary.push(c);
+      } else if (c.socketTypes.some((s) => keySet.has(s))) {
+        hybrid.push(c);
+      }
+    });
+    return primary.concat(hybrid);
+  }
+
+  const REGION_META = {
+    usa: {
+      title: '美式規格',
+      types: 'TYPE-A / B',
+      plugIcons: ['A', 'B'],
+      desc: '雙平行扁腳（含美加臺日與部分亞太複合孔）',
+      getCountries: () => filterCountriesByPlugs(['A', 'B'])
+    },
+    mainland: {
+      title: '大陸規格',
+      types: 'TYPE-C / E / F / I',
+      plugIcons: ['C', 'E', 'F', 'I'],
+      desc: '歐規圓腳與八字斜角扁腳（歐陸、中韓、非洲與南美）',
+      getCountries: () =>
+        TRAVEL_MENU_COUNTRIES.filter((c) =>
+          ['C', 'E', 'F', 'H', 'I', 'J', 'K', 'L', 'N', 'O'].includes(c.plugs.threePin)
+        )
+    },
+    uk: {
+      title: '英式規格',
+      types: 'TYPE-G',
+      plugIcons: ['G'],
+      desc: '英式三方腳附獨立防護門與保險絲',
+      getCountries: () => filterCountriesByPlugs(['G'])
+    },
+    'old-uk': {
+      title: '舊英規格',
+      types: 'TYPE-D / M',
+      plugIcons: ['D', 'M'],
+      desc: '早期英式三粗圓腳系統（D／M 型）',
+      getCountries: () => filterCountriesByPlugs(['D', 'M'])
+    }
+  };
+
+  const TRAVEL_COUNTRIES_BY_CODE = (window.PLUG_COUNTRIES_DATA && window.PLUG_COUNTRIES_DATA.COUNTRIES) || {};
+  const mapMarqueeState = {
+    rafId: null,
+    pos: 0,
+    width: 0,
+    lastTime: 0,
+    hovered: false,
+    reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  };
+
+  function createCountryPinSvg() {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'spec-country-pin');
+    svg.setAttribute('viewBox', '0 0 24 30');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute(
+      'd',
+      'M13.8278 13.7454C14.3311 13.2457 14.5828 12.6407 14.5828 11.9306C14.5828 11.2204 14.3311 10.6155 13.8278 10.1157C13.3245 9.61599 12.7152 9.36612 12 9.36612C11.2848 9.36612 10.6755 9.61599 10.1722 10.1157C9.66887 10.6155 9.41722 11.2204 9.41722 11.9306C9.41722 12.6407 9.66887 13.2457 10.1722 13.7454C10.6755 14.2451 11.2848 14.495 12 14.495C12.7152 14.495 13.3245 14.2451 13.8278 13.7454ZM12 30C8 26.5597 5.00133 23.3561 3.00397 20.3893C1.00662 17.4224 0.00529801 14.7028 0 12.2304C0 8.59022 1.18676 5.64177 3.56027 3.38506C5.93378 1.12835 8.74702 0 12 0C15.253 0 18.0662 1.12835 20.4397 3.38506C22.8132 5.64177 24 8.59022 24 12.2304C24 14.708 23.0013 17.4303 21.004 20.3972C19.0066 23.364 16.0053 26.565 12 30Z'
+    );
+    path.setAttribute('fill', 'currentColor');
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function createMarqueeChip(c) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'spec-country-chip';
+    btn.dataset.countryCode = c.code;
+    btn.title = `${c.name} · ${c.voltage} · Type-${c.socketTypes.join('/')}`;
+
+    btn.appendChild(createCountryPinSvg());
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'spec-country-name';
+    nameSpan.textContent = c.name;
+    btn.appendChild(nameSpan);
+
+    const codeSpan = document.createElement('span');
+    codeSpan.className = 'spec-country-code';
+    codeSpan.textContent = c.code;
+    btn.appendChild(codeSpan);
+    return btn;
+  }
+
+  function measureMapMarquee(reset = false) {
+    if (!specCountryMarqueeTrack) return;
+    const firstGroup = specCountryMarqueeTrack.firstElementChild;
+    if (!firstGroup) {
+      mapMarqueeState.width = 0;
+      return;
+    }
+    const w = firstGroup.getBoundingClientRect().width;
+    if (w > 0) {
+      mapMarqueeState.width = w;
+      if (reset) {
+        mapMarqueeState.pos = 0;
+      } else {
+        mapMarqueeState.pos = ((mapMarqueeState.pos % w) - w) % w;
+        if (mapMarqueeState.pos === -w) mapMarqueeState.pos = 0;
+      }
+      specCountryMarqueeTrack.style.transform = `translate3d(${mapMarqueeState.pos.toFixed(2)}px, 0, 0)`;
+    }
+  }
+
+  function stopMapMarquee() {
+    if (mapMarqueeState.rafId) {
+      cancelAnimationFrame(mapMarqueeState.rafId);
+      mapMarqueeState.rafId = null;
+    }
+  }
+
+  function tickMapMarquee(now) {
+    if (!state.activeRegion || state.view !== 'map' || mapMarqueeState.reduced) {
+      mapMarqueeState.rafId = null;
+      return;
+    }
+    const dt = Math.min(0.05, Math.max(0, (now - mapMarqueeState.lastTime) / 1000));
+    mapMarqueeState.lastTime = now;
+
+    if (!mapMarqueeState.hovered && mapMarqueeState.width > 0 && specCountryMarqueeTrack) {
+      const speed = 58 * ((window.innerWidth || 1728) / 1728);
+      mapMarqueeState.pos -= speed * dt;
+      if (mapMarqueeState.pos <= -mapMarqueeState.width) {
+        mapMarqueeState.pos += mapMarqueeState.width;
+      }
+      specCountryMarqueeTrack.style.transform = `translate3d(${mapMarqueeState.pos.toFixed(2)}px, 0, 0)`;
+    }
+    mapMarqueeState.rafId = requestAnimationFrame(tickMapMarquee);
+  }
+
+  function startMapMarquee() {
+    if (mapMarqueeState.reduced) return;
+    stopMapMarquee();
+    mapMarqueeState.lastTime = performance.now();
+    mapMarqueeState.rafId = requestAnimationFrame(tickMapMarquee);
+  }
+
+  function renderSpecCountryPanel() {
+    if (!views.map || !mapSpecCountries || !specCountryMarqueeTrack) return;
+    const meta = state.activeRegion ? REGION_META[state.activeRegion] : null;
+    views.map.classList.toggle('has-active-region', Boolean(meta));
+
+    if (!meta) {
+      stopMapMarquee();
+      clearCountryFocus();
+      mapSpecCountries.classList.remove('is-visible');
+      mapSpecCountries.setAttribute('aria-hidden', 'true');
+      specCountryMarqueeTrack.replaceChildren();
+      return;
+    }
+
+    const countries = meta.getCountries();
+    const repeatCount = Math.max(1, Math.ceil(16 / Math.max(1, countries.length)));
+    const groupA = document.createElement('div');
+    groupA.className = 'map-marquee-group';
+    for (let i = 0; i < repeatCount; i++) {
+      countries.forEach((c) => {
+        groupA.appendChild(createMarqueeChip(c));
+      });
+    }
+
+    const groupB = groupA.cloneNode(true);
+    groupB.setAttribute('aria-hidden', 'true');
+    specCountryMarqueeTrack.replaceChildren(groupA, groupB);
+
+    mapSpecCountries.classList.add('is-visible');
+    mapSpecCountries.setAttribute('aria-hidden', 'false');
+
+    requestAnimationFrame(() => {
+      measureMapMarquee(true);
+      startMapMarquee();
+    });
+  }
+
+  // 3200×1745 世界地圖底圖精準點陣座標轉換（保證每個國家至少有一個明確點位）
+  const MAP_SVG_W = 3200;
+  const MAP_SVG_H = 1745;
+  const MAP_DOT_X0 = 20.5;
+  const MAP_DOT_Y0 = 20.5;
+  const MAP_DOT_STEP_X = 47.127;
+  const MAP_DOT_STEP_Y = 47.306;
+  const MAP_DOT_RADIUS = 21;
+  let activeZoomMeta = null;
+
+  function syncMarqueeFocusState() {
+    if (!specCountryMarqueeTrack) return;
+    specCountryMarqueeTrack.querySelectorAll('.spec-country-chip').forEach((chip) => {
+      chip.classList.toggle('is-focused', Boolean(state.focusedCountry && chip.dataset.countryCode === state.focusedCountry));
+    });
+  }
+
+  function updateMapConnector() {
+    if (!mapConnectorSvg) return;
+    if (!state.focusedCountry || !activeZoomMeta || !mapStage || !mapFocusHud) {
+      mapConnectorSvg.classList.remove('is-visible');
+      mapConnectorSvg.replaceChildren();
+      return;
+    }
+
+    const stageW = mapStage.clientWidth;
+    const stageH = mapStage.clientHeight;
+    if (!stageW || !stageH) return;
+
+    const { dots, tx, ty, zoomScale, isWest } = activeZoomMeta;
+    const hudEdgeX = isWest
+      ? mapFocusHud.offsetLeft
+      : mapFocusHud.offsetLeft + mapFocusHud.offsetWidth;
+    const hudCenterY = mapFocusHud.offsetTop;
+    const hudH = mapFocusHud.offsetHeight;
+    const hudTop = hudCenterY - hudH / 2;
+    const hudBottom = hudCenterY + hudH / 2;
+
+    const dotOuterR = ((MAP_DOT_RADIUS + 2) / MAP_SVG_W) * zoomScale * stageW;
+    const screenDots = dots.map(({ cx, cy }) => ({
+      sx: (tx + (cx / MAP_SVG_W) * zoomScale) * stageW,
+      sy: (ty + (cy / MAP_SVG_H) * zoomScale) * stageH
+    }));
+
+    const clearDots = isWest
+      ? screenDots.filter((d) => d.sx + dotOuterR + 12 < hudEdgeX)
+      : screenDots.filter((d) => d.sx - dotOuterR - 12 > hudEdgeX);
+    const pool = clearDots.length > 0 ? clearDots : screenDots;
+
+    let anchor = pool[0];
+    if (pool.length > 1) {
+      const edgeLimit = isWest
+        ? Math.max(...pool.map((d) => d.sx))
+        : Math.min(...pool.map((d) => d.sx));
+      const frontierDots = pool.filter((d) =>
+        isWest ? d.sx >= edgeLimit - 16 : d.sx <= edgeLimit + 16
+      );
+      frontierDots.forEach((d, i) => {
+        if (i === 0 || Math.abs(d.sy - hudCenterY) < Math.abs(anchor.sy - hudCenterY)) {
+          anchor = d;
+        }
+      });
+    }
+
+    const x1 = isWest ? anchor.sx + dotOuterR + 5 : anchor.sx - dotOuterR - 5;
+    const y1 = anchor.sy;
+    const x2 = hudEdgeX;
+    if ((isWest && x2 - x1 < 8) || (!isWest && x1 - x2 < 8)) {
+      mapConnectorSvg.classList.remove('is-visible');
+      mapConnectorSvg.replaceChildren();
+      return;
+    }
+
+    const safePad = Math.min(28, hudH * 0.25);
+    const y2 = Math.max(hudTop + safePad, Math.min(hudBottom - safePad, y1));
+
+    const svgNs = 'http://www.w3.org/2000/svg';
+    mapConnectorSvg.setAttribute('viewBox', `0 0 ${stageW} ${stageH}`);
+    mapConnectorSvg.setAttribute('preserveAspectRatio', 'none');
+
+    const frag = document.createDocumentFragment();
+    const path = document.createElementNS(svgNs, 'path');
+    path.setAttribute('class', 'map-connector-line');
+    if (Math.abs(y2 - y1) < 2) {
+      path.setAttribute('d', `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+    } else {
+      const midX = (x1 + x2) / 2;
+      path.setAttribute(
+        'd',
+        `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${midX.toFixed(1)} ${y1.toFixed(1)}, ${midX.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`
+      );
+    }
+    frag.appendChild(path);
+
+    const startNode = document.createElementNS(svgNs, 'circle');
+    startNode.setAttribute('class', 'map-connector-node');
+    startNode.setAttribute('cx', x1.toFixed(1));
+    startNode.setAttribute('cy', y1.toFixed(1));
+    startNode.setAttribute('r', '4.5');
+    frag.appendChild(startNode);
+
+    const endNode = document.createElementNS(svgNs, 'circle');
+    endNode.setAttribute('class', 'map-connector-target');
+    endNode.setAttribute('cx', x2.toFixed(1));
+    endNode.setAttribute('cy', y2.toFixed(1));
+    endNode.setAttribute('r', '4');
+    frag.appendChild(endNode);
+
+    mapConnectorSvg.replaceChildren(frag);
+    mapConnectorSvg.classList.add('is-visible');
+  }
+
+  function clearCountryFocus() {
+    state.focusedCountry = null;
+    activeZoomMeta = null;
+    if (mapStage) mapStage.classList.remove('is-country-focused');
+    if (mapZoomCanvas) mapZoomCanvas.style.transform = 'translate3d(0, 0, 0) scale(1)';
+    if (mapCountryDotsSvg) mapCountryDotsSvg.replaceChildren();
+    if (mapConnectorSvg) {
+      mapConnectorSvg.classList.remove('is-visible');
+      mapConnectorSvg.replaceChildren();
+    }
+    if (mapFocusHud) {
+      mapFocusHud.classList.remove('is-visible', 'is-right');
+      mapFocusHud.setAttribute('aria-hidden', 'true');
+    }
+    syncMarqueeFocusState();
+  }
+
+  function focusCountryOnMap(code) {
+    const c = TRAVEL_COUNTRIES_BY_CODE[code];
+    if (!c || !mapStage || !mapZoomCanvas) return;
+    if (state.focusedCountry === code) {
+      clearCountryFocus();
+      return;
+    }
+
+    state.focusedCountry = code;
+    setParallaxTarget(0, 0, true);
+
+    const rawDots = Array.isArray(c.mapDots) && c.mapDots.length > 0 ? c.mapDots : [[34, 15]];
+    const dotPoints = [];
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+
+    const svgNs = 'http://www.w3.org/2000/svg';
+    const dotFrag = mapCountryDotsSvg ? document.createDocumentFragment() : null;
+    rawDots.forEach(([col, row]) => {
+      const cx = MAP_DOT_X0 + col * MAP_DOT_STEP_X;
+      const cy = MAP_DOT_Y0 + row * MAP_DOT_STEP_Y;
+      dotPoints.push({ cx, cy });
+      if (cx < minX) minX = cx;
+      if (cx > maxX) maxX = cx;
+      if (cy < minY) minY = cy;
+      if (cy > maxY) maxY = cy;
+
+      if (dotFrag) {
+        const pulse = document.createElementNS(svgNs, 'circle');
+        pulse.setAttribute('class', 'country-dot-pulse');
+        pulse.setAttribute('cx', cx.toFixed(1));
+        pulse.setAttribute('cy', cy.toFixed(1));
+        pulse.setAttribute('r', '26');
+        dotFrag.appendChild(pulse);
+
+        const core = document.createElementNS(svgNs, 'circle');
+        core.setAttribute('class', 'country-dot-core');
+        core.setAttribute('cx', cx.toFixed(1));
+        core.setAttribute('cy', cy.toFixed(1));
+        core.setAttribute('r', String(MAP_DOT_RADIUS));
+        dotFrag.appendChild(core);
+      }
+    });
+    if (mapCountryDotsSvg && dotFrag) {
+      mapCountryDotsSvg.replaceChildren(dotFrag);
+    }
+
+    const centerPx = ((minX + maxX) / 2) / MAP_SVG_W;
+    const centerPy = ((minY + maxY) / 2) / MAP_SVG_H;
+    const spanX = Math.max(0.035, (maxX - minX + 120) / MAP_SVG_W);
+    const spanY = Math.max(0.06, (maxY - minY + 120) / MAP_SVG_H);
+    const zoomScale = Math.max(1.85, Math.min(3.2, Math.min(0.36 / spanX, 0.56 / spanY)));
+
+    const isWest = centerPx < 0.50;
+    const targetX = isWest ? 0.32 : 0.68;
+    const targetY = 0.48;
+    const tx = Math.max(1 - zoomScale, Math.min(0, targetX - centerPx * zoomScale));
+    const ty = Math.max(1 - zoomScale, Math.min(0, targetY - centerPy * zoomScale));
+
+    activeZoomMeta = { dots: dotPoints, tx, ty, zoomScale, isWest };
+
+    mapStage.classList.add('is-country-focused');
+    mapZoomCanvas.style.transform = `translate3d(${(tx * 100).toFixed(2)}%, ${(ty * 100).toFixed(2)}%, 0) scale(${zoomScale.toFixed(3)})`;
+
+    if (mapConnectorSvg) {
+      mapConnectorSvg.classList.remove('is-visible');
+    }
+
+    if (mapFocusHud) {
+      mapFocusHud.classList.toggle('is-right', isWest);
+      if (focusHudName) focusHudName.textContent = c.name;
+      if (focusHudCode) focusHudCode.textContent = c.code;
+      if (focusHudTip) focusHudTip.textContent = c.tip;
+      if (focusHudDetailBtn) {
+        focusHudDetailBtn.onclick = () => {
+          clearCountryFocus();
+          switchView('detail', { type: c.plugs.threePin });
+        };
+      }
+      if (focusHudTravelLink) {
+        focusHudTravelLink.href = c.code === 'TW'
+          ? './travel.html'
+          : `./search.html?from=TW&to=${c.code}`;
+      }
+
+      if (focusHudPlugs) {
+        const plugEntries = c.plugs.threePin === c.plugs.twoPin
+          ? [{ type: c.plugs.threePin, role: '當地主要規格' }]
+          : [
+              { type: c.plugs.threePin, role: '三孔規格' },
+              { type: c.plugs.twoPin, role: '二孔規格' }
+            ];
+        const frag = document.createDocumentFragment();
+        plugEntries.forEach(({ type, role }) => {
+          const plug = PLUG_DATA[type];
+          const row = document.createElement('div');
+          row.className = 'focus-hud-plug-row';
+
+          const orb = document.createElement('button');
+          orb.type = 'button';
+          orb.className = 'focus-hud-orb';
+          orb.setAttribute('aria-label', `開啟 TYPE-${type} 3D 檢視`);
+          const img3d = document.createElement('img');
+          img3d.src = (plug && plug.photo) || `./img/plug-3d-${type}.png`;
+          img3d.alt = `TYPE-${type}`;
+          orb.appendChild(img3d);
+          orb.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (plug3DViewer) plug3DViewer.open(type);
+          });
+          row.appendChild(orb);
+
+          const meta = document.createElement('div');
+          meta.className = 'focus-hud-plug-meta';
+          const typeLine = document.createElement('div');
+          typeLine.className = 'focus-hud-type-line';
+          const sock = document.createElement('img');
+          sock.className = 'focus-hud-socket-icon';
+          sock.src = PLUG_ICON_ASSETS[type] || `./img/plug-type-${type}.png`;
+          sock.alt = '';
+          typeLine.appendChild(sock);
+          const typeTxt = document.createElement('span');
+          typeTxt.className = 'focus-hud-type';
+          typeTxt.textContent = `TYPE-${type}`;
+          typeLine.appendChild(typeTxt);
+          const roleTxt = document.createElement('span');
+          roleTxt.className = 'focus-hud-role';
+          roleTxt.textContent = role;
+          typeLine.appendChild(roleTxt);
+          meta.appendChild(typeLine);
+
+          row.appendChild(meta);
+          frag.appendChild(row);
+        });
+        focusHudPlugs.replaceChildren(frag);
+      }
+
+      mapFocusHud.classList.add('is-visible');
+      mapFocusHud.setAttribute('aria-hidden', 'false');
+    }
+
+    syncMarqueeFocusState();
+    requestAnimationFrame(() => {
+      updateMapConnector();
+    });
+  }
+
+  if (mapSpecCountries) {
+    mapSpecCountries.addEventListener('pointerenter', () => {
+      mapMarqueeState.hovered = true;
+    });
+    mapSpecCountries.addEventListener('pointerleave', () => {
+      mapMarqueeState.hovered = false;
+    });
+    mapSpecCountries.addEventListener('focusin', () => {
+      mapMarqueeState.hovered = true;
+    });
+    mapSpecCountries.addEventListener('focusout', () => {
+      mapMarqueeState.hovered = false;
+    });
+  }
+
+  if (specCountryMarqueeTrack) {
+    specCountryMarqueeTrack.addEventListener('click', (e) => {
+      const chip = e.target.closest('.spec-country-chip');
+      if (!chip) return;
+      focusCountryOnMap(chip.dataset.countryCode);
+    });
+  }
+
+  if (views.map) {
+    views.map.addEventListener('click', (e) => {
+      if (!state.focusedCountry) return;
+      if (
+        e.target.closest('#map-focus-hud') ||
+        e.target.closest('.spec-country-chip') ||
+        e.target.closest('.region-btn') ||
+        e.target.closest('.circle-arrow-btn')
+      ) {
+        return;
+      }
+      clearCountryFocus();
+    });
+  }
+
+  window.addEventListener('resize', () => {
+    if (state.view === 'map' && state.activeRegion) {
+      measureMapMarquee(false);
+    }
+    if (state.view === 'map' && state.focusedCountry) {
+      updateMapConnector();
+    }
+  });
+
   function syncMapRegions() {
+    clearCountryFocus();
     regionButtons.forEach((btn) => {
       const isActive = btn.dataset.region === state.activeRegion;
       btn.classList.toggle('is-active', isActive);
@@ -495,6 +1048,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const isVisible = layer.dataset.regionLayer === state.activeRegion;
       layer.classList.toggle('is-visible', isVisible);
     });
+
+    renderSpecCountryPanel();
 
     // 切換時平滑歸回正中對齊白底（避免 instant 瞬間跳回造成抽幀感）
     setParallaxTarget(0, 0, false);
@@ -510,7 +1065,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   views.map.addEventListener('mousemove', (e) => {
-    if (state.view !== 'map' || !state.activeRegion) return;
+    if (state.view !== 'map' || !state.activeRegion || state.focusedCountry) return;
     const rect = mapStage.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
 
@@ -877,7 +1432,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ? window.createPlug3DViewer({
         getPlugMeta: (typeKey) => PLUG_DATA[typeKey],
         onTypeChange: (nextType) => {
-          if (PLUG_DATA[nextType]) {
+          if (state.view === 'detail' && PLUG_DATA[nextType]) {
             switchView('detail', { type: nextType, replaceHistory: true });
           }
         }
@@ -927,9 +1482,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      if (plug3DViewer && typeof plug3DViewer.isOpen === 'function' && plug3DViewer.isOpen()) {
+        return;
+      }
+      clearCountryFocus();
       setDrawerOpen(false);
     }
-  });
+  }, true);
 
   window.addEventListener('popstate', () => {
     readStateFromUrl();

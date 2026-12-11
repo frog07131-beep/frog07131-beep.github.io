@@ -136,6 +136,7 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   letter-spacing: 0.04em;
   color: #6E6E73;
   text-align: center;
+  text-wrap: pretty; /* 避免段落末行僅剩一兩字 */
 }
 
 /* =========================================
@@ -727,6 +728,7 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   line-height: 1.7;
   letter-spacing: 0.14em;
   color: rgba(255, 255, 255, 0.8);
+  text-wrap: pretty;
 }
 
 .ch4-modal-points {
@@ -1219,6 +1221,7 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   line-height: 1.7;
   letter-spacing: 0.12em;
   color: rgba(255, 255, 255, 0.8);
+  text-wrap: pretty;
 }
 
 .ch4-3d-info-meta {
@@ -1375,6 +1378,7 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   line-height: 1.7;
   letter-spacing: 0.12em;
   color: rgba(0, 0, 0, 0.74);
+  text-wrap: pretty;
 }
 
 .ch4-apple-body-inner strong {
@@ -1688,6 +1692,7 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   line-height: 1.55;
   letter-spacing: 0;         /* 0% 字距 */
   color: var(--bg-black);
+  text-wrap: pretty;
 }
 
 .ch4-strip-headline {
@@ -1836,6 +1841,7 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   letter-spacing: 0.04em;
   color: #6E6E73;
   text-align: center;
+  text-wrap: pretty;
 }
 
 .ch4-pain-shell {
@@ -1966,6 +1972,7 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   line-height: 1.72;
   letter-spacing: 0.06em;
   color: rgba(0, 0, 0, 0.78);
+  text-wrap: pretty;
 }
 
 .ch4-pain-tip {
@@ -1977,6 +1984,7 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   display: flex;
   align-items: baseline;
   gap: 0.8vw;
+  text-wrap: pretty;
 }
 
 .ch4-pain-tip strong {

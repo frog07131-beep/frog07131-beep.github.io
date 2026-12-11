@@ -29,6 +29,7 @@ body {
   background-color: var(--bg-black);
   color: var(--brand-orange);
   font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  line-break: strict; /* 避頭點禁則處理：行首禁止出現標點符號 */
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
 }
@@ -134,6 +135,7 @@ body {
   line-height: 1.75;
   letter-spacing: 0.2em;     /* 20% 字距 */
   color: var(--brand-orange);
+  text-wrap: pretty; /* 避免段落末行僅剩一到兩個字 */
   opacity: 0.92;
 }
 

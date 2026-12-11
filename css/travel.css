@@ -65,6 +65,7 @@ body {
   color: var(--brand-orange);
   /* 全站字體：英數優先 Inter，中文自動銜接 Noto Sans TC */
   font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  line-break: strict; /* 避頭點禁則處理：行首禁止出現標點符號 */
   overflow-x: hidden;
 }
 
@@ -736,6 +737,7 @@ body {
   line-height: 1.6;
   letter-spacing: 0.06em;
   color: var(--brand-orange);
+  text-wrap: pretty; /* 避免提示內文換行殘留一兩字孤行 */
 }
 
 /* 出發地與目的地標籤列：貼齊底部內距並隨畫面比例等比放大 */

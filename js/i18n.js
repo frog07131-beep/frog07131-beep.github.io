@@ -61,8 +61,7 @@
     '插頭每天都圍繞在我們的': 'Power plugs surround us every day,',
     '生活當中，但我們除了': 'yet beyond simply plugging them',
     '日常的插拔之外對其': 'in and pulling them out,',
-    '並沒有更深入': 'we rarely stop to truly',
-    '了解': 'understand them.',
+    '並沒有更深入了解': 'we rarely stop to understand them.',
     '章節 01': 'Chapter 01',
     '關於插頭的為什麼': 'Why About Plugs',
     '住宅火災數據與用電疑問': 'Home fire data & electrical safety FAQs',
@@ -88,6 +87,15 @@
     '大陸規格': 'Mainland Standard',
     '英式規格': 'UK Standard',
     '舊英規格': 'Old UK Standard',
+    '雙平行扁腳（含美加臺日與部分亞太複合孔）': 'Flat 2-pin blades (US, Canada, Taiwan, Japan & hybrid outlets)',
+    '歐規圓腳與八字斜角扁腳（歐陸、中韓、非洲與南美）': 'Euro round pins & angled blades (Europe, CN/KR, Africa, LatAm)',
+    '英式三方腳附獨立防護門與保險絲': 'British 3-pin with safety shutters & built-in fuse',
+    '早期英式三粗圓腳系統（D／M 型）': 'Legacy British thick round 3-pin (Type-D / M)',
+    '當地主要規格': 'Primary Plug',
+    '三孔規格': '3-Pin Plug',
+    '二孔規格': '2-Pin Plug',
+    '查看插頭詳情': 'Plug Details',
+    '前往旅行查詢': 'Travel Checker',
     '返回圖鑑': 'Back to Guide',
     '技術規格': 'Technical Specs',
     '適用國家': 'Regions',
@@ -241,6 +249,22 @@
     '阿根廷': 'Argentina',
     '智利': 'Chile',
     '秘魯': 'Peru',
+    '愛爾蘭': 'Ireland',
+    '葡萄牙': 'Portugal',
+    '希臘': 'Greece',
+    '捷克': 'Czechia',
+    '菲律賓': 'Philippines',
+    '印尼': 'Indonesia',
+    '阿聯酋': 'UAE',
+    '以色列': 'Israel',
+    '肯亞': 'Kenya',
+    '坦尚尼亞': 'Tanzania',
+    '突尼西亞': 'Tunisia',
+    '納米比亞': 'Namibia',
+    '哥倫比亞': 'Colombia',
+    '厄瓜多': 'Ecuador',
+    '哥斯大黎加': 'Costa Rica',
+    '烏拉圭': 'Uruguay',
     '查詢': 'Check',
     '使用說明': 'How to Use',
     '01 選擇出發與目的地': '01  Select origin & destination',
@@ -412,6 +436,38 @@
       'Chile uses inline 3-pin Type-L and 2-pin Type-C outlets—a slim European round-pin adapter is the easiest choice.',
     '秘魯常見美規扁腳與歐規圓腳共用插座，但電壓為 220V，插孔相容仍須注意電器電壓！':
       'Peru often uses combo US/EU outlets, but supply voltage is 220V—even if your plug fits, check device voltage!',
+    '愛爾蘭與英國同樣採用三方腳 Type-G 插座（230V / 50Hz），出發前須準備英規轉接頭。':
+      'Ireland uses UK-style 3-pin Type-G outlets (230V / 50Hz)—pack a UK adapter before traveling.',
+    '葡萄牙通行歐規雙圓孔 Type-C／F（230V / 50Hz），一般歐規轉接頭即可適用。':
+      'Portugal uses European Type-C/F round-pin outlets (230V / 50Hz)—a standard EU adapter works.',
+    '希臘使用歐規 Type-C／F 雙圓腳插座（230V / 50Hz），海島民宿與飯店多可直接用歐規轉接頭。':
+      'Greece uses European Type-C/F outlets (230V / 50Hz)—a standard EU adapter fits most hotels and islands.',
+    '捷克採用附接地柱的法規 Type-E 及細圓腳 Type-C（230V / 50Hz），使用歐規轉接頭即可。':
+      'Czechia uses French-style Type-E and slim Type-C outlets (230V / 50Hz)—a standard European adapter fits.',
+    '菲律賓插座形狀與美臺同為 Type-A／B（部分相容 C），但電壓高達 220V，務必確認電器是否支援寬電壓。':
+      'The Philippines shares flat Type-A/B sockets with Taiwan/US (plus some Type-C), but runs at 220V—check device voltage support first.',
+    '印尼（含峇里島）主要採用歐規雙圓腳 Type-C／F（230V / 50Hz），需準備歐規圓腳轉接頭。':
+      'Indonesia (including Bali) primarily uses European Type-C/F outlets (230V / 50Hz)—bring a European round-pin adapter.',
+    '阿聯酋（含杜拜、阿布達比）全面採用英規三方腳 Type-G（230V），出發前須備妥英規轉接頭。':
+      'The UAE (including Dubai and Abu Dhabi) uses UK-style 3-pin Type-G outlets (230V)—bring a UK adapter.',
+    '以色列使用倒三角三孔 Type-H 插座（230V / 50Hz），現代插座亦可直接插入細雙圓腳 Type-C。':
+      'Israel uses inverted-triangle Type-H sockets (230V / 50Hz); modern outlets also accept slim 2-pin Type-C.',
+    '肯亞採用英規三方腳 Type-G 插座且電壓達 240V，需準備英規轉接頭並確認電器電壓。':
+      'Kenya uses UK-style Type-G outlets at 240V—bring a UK adapter and confirm voltage compatibility.',
+    '坦尚尼亞主要使用英規 Type-G（230V），部分舊型建築仍保留舊英式 Type-D 三圓孔插座。':
+      'Tanzania primarily uses Type-G outlets (230V), while some older buildings still use legacy 3-round-pin Type-D.',
+    '突尼西亞通行法規 Type-C／E 圓腳插座（230V / 50Hz），帶歐規圓腳轉接頭即可。':
+      'Tunisia uses European Type-C/E outlets (230V / 50Hz)—a standard European round-pin adapter works.',
+    '納米比亞使用舊英式大型三圓腳 Type-M／D（220V / 50Hz），一般萬用轉接頭多不相容，須自備專用轉接頭。':
+      'Namibia uses heavy legacy 3-round-pin Type-M/D outlets (220V / 50Hz) rarely accepted by universal adapters—pack a dedicated adapter.',
+    '哥倫比亞與臺灣同為美規 Type-A／B（110V / 60Hz），多數臺灣電器可直接插入使用。':
+      'Colombia shares US/Taiwan Type-A/B sockets and 110V / 60Hz power—most devices fit directly.',
+    '厄瓜多全境採用美規 Type-A／B（120V / 60Hz），與臺灣插頭及電壓規格接近可直接通用。':
+      'Ecuador uses Type-A/B outlets (120V / 60Hz) nationwide—plug shape and voltage match Taiwan and US devices.',
+    '哥斯大黎加使用美規 Type-A／B（120V / 60Hz），但部分郊區民宿可能僅保留兩孔插座。':
+      'Costa Rica uses Type-A/B outlets (120V / 60Hz); rural lodges may only have 2-pin sockets.',
+    '烏拉圭主要採用三圓孔 Type-L 及歐規 Type-C／F（230V / 50Hz），部分建物亦相容澳規八字 Type-I。':
+      'Uruguay primarily uses 3-pin Type-L and European Type-C/F (230V / 50Hz), with Type-I in some buildings.',
     '目的地電壓較低：標示 100–240V 的裝置可正常使用；只支援高電壓的電器可能無法啟動或功率變弱。':
       'Lower destination voltage: dual-voltage (100–240V) devices work normally; high-voltage-only appliances may not start or run weakly.',
     '兩地電壓接近，大多數電器可以直接使用。':
@@ -512,9 +568,8 @@
     // === Article Chapter 1 (article.html / article.js) ===
     '章節 1': 'Chapter 1',
     '關於插頭的': 'The Whys,',
-    '為什麼、為什麼': 'Whys, and',
-    '以及': 'More Whys',
-    '為什麼？': 'of Plugs',
+    '為什麼、為什麼': 'Whys, and More',
+    '以及為什麼？': 'Whys of Plugs',
     '每天插拔的插頭背後，藏著許多習以為常卻少有人深究的小疑問——從插片上的圓孔、浴室裡的防潮設計，到出國帶了萬用轉接頭為何仍需要變壓器。往下滑動，一起揭開關於插頭的六個關鍵「為什麼」。':
       'Behind the plugs we use every day lie surprising details rarely questioned—from the holes in flat prongs and moisture-proof bathroom outlets to why a universal adapter still needs a voltage converter. Scroll down to uncover the essential "whys" of power plugs.',
     '住宅火災數據': 'Home Fire Data',
@@ -654,8 +709,8 @@
 
     // === Article Chapter 3 (article.html / article.js) ===
     '章節 3': 'Chapter 3',
-    '15種插頭你認識': 'How Many of the',
-    '幾種？': '15 Plugs Do You Know?',
+    '15種插頭': 'How Many of These',
+    '你認識幾種？': '15 Plugs Do You Know?',
     '世界各國因為歷史背景、工業發展與用電安全標準不同，目前全球共演化出從 Type-A 到 Type-O 共十五種主要插頭規格。除了常見的兩腳扁平與圓柱外型，還包含專為高功率電器設計的三腳接地與內建保險絲結構。無論你是經常跨國旅行的旅人，或是對日常工業設計充滿好奇，認識這十五種插頭的差異，都能讓你更安心地連結世界各地的電力。':
       'Shaped by history, industry, and safety regulations, the world has evolved 15 main plug standards from Type-A through Type-O—ranging from simple two-blade and round-pin designs to grounded, fused heavy-duty plugs. Knowing their differences lets you connect safely anywhere.',
     '全球十五種規格': '15 Global Standards',
@@ -917,7 +972,23 @@
     '巴西': 'Brazil',
     '阿根廷': 'Argentina',
     '智利': 'Chile',
-    '秘魯': 'Peru'
+    '秘魯': 'Peru',
+    '愛爾蘭': 'Ireland',
+    '葡萄牙': 'Portugal',
+    '希臘': 'Greece',
+    '捷克': 'Czechia',
+    '菲律賓': 'Philippines',
+    '印尼': 'Indonesia',
+    '阿聯酋': 'UAE',
+    '以色列': 'Israel',
+    '肯亞': 'Kenya',
+    '坦尚尼亞': 'Tanzania',
+    '突尼西亞': 'Tunisia',
+    '納米比亞': 'Namibia',
+    '哥倫比亞': 'Colombia',
+    '厄瓜多': 'Ecuador',
+    '哥斯大黎加': 'Costa Rica',
+    '烏拉圭': 'Uruguay'
   };
 
   function translateText(raw) {
@@ -930,6 +1001,19 @@
     // Dynamic template patterns
     let m;
 
+    // "共 9 國"
+    if ((m = norm.match(/^共\s*(\d+)\s*國$/))) {
+      return `${m[1]} Countries`;
+    }
+    // "開啟 TYPE-A 3D 檢視"
+    if ((m = norm.match(/^開啟\s*TYPE-([A-O])\s*3D\s*檢視$/))) {
+      return `Open TYPE-${m[1]} 3D View`;
+    }
+    // "臺灣 · 110V · Type-A/B"
+    if ((m = norm.match(/^([\u4e00-\u9fff]+)\s*[·・]\s*(.+)$/))) {
+      const cEn = COUNTRY_EN[m[1]];
+      if (cEn) return `${cEn} · ${m[2]}`;
+    }
     // "約 4,978 次" / "約 4,416 件"
     if ((m = norm.match(/^約\s*([\d,]+)\s*(?:件|次)$/))) {
       return `~${m[1]} cases`;

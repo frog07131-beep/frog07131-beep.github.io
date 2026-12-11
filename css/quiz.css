@@ -60,6 +60,7 @@ body {
   color: var(--pure-white);
   /* 全站字體：英數優先 Inter，中文自動銜接 Noto Sans TC */
   font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  line-break: strict; /* 避頭點禁則處理：行首禁止出現標點符號 */
 }
 
 .quiz-stage {
@@ -394,6 +395,7 @@ body[data-stage="question"] .bar-orange {
   line-height: 1.85;
   letter-spacing: 0.12em;
   color: var(--brand-orange);
+  text-wrap: pretty; /* 避免末行僅剩一兩字孤行 */
 }
 
 .intro-rule-grid {
@@ -414,6 +416,7 @@ body[data-stage="question"] .bar-orange {
   line-height: 1.65;
   letter-spacing: 0.1em;
   color: var(--brand-orange);
+  text-wrap: pretty;
 }
 
 .rule-steps li {
@@ -545,6 +548,7 @@ body[data-stage="question"] .bar-orange {
   line-height: 1.5;
   letter-spacing: 0.08em;
   color: var(--brand-orange);
+  text-wrap: pretty; /* 避免題目末行僅剩一兩字 */
 }
 
 /* 關卡 4 題目右側 135×135 Type-F 圖示（無底框、橘色線條） */
@@ -658,6 +662,7 @@ body[data-stage="question"] .bar-orange {
   font-weight: 500;
   line-height: 1.45;
   letter-spacing: 0.06em;
+  text-wrap: pretty;
 }
 
 .option-plug-wrap {
@@ -1014,6 +1019,7 @@ body[data-stage="question"] .bar-orange {
   font-weight: 500;
   line-height: 1.5;
   letter-spacing: 0.1em;
+  text-wrap: pretty;
 }
 
 .result-actions {
@@ -1158,6 +1164,7 @@ body[data-stage="question"] .bar-orange {
   letter-spacing: 0.12em;
   line-height: 1.5;
   padding-top: 0.5vh; /* 跟標籤文字的第一行對齊 */
+  text-wrap: pretty;
 }
 
 .feedback-explain {
@@ -1166,6 +1173,7 @@ body[data-stage="question"] .bar-orange {
   line-height: 1.7;
   letter-spacing: 0.06em;
   color: var(--card-gray);
+  text-wrap: pretty;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1387,6 +1395,7 @@ body[data-stage="question"] .bar-orange {
   font-weight: 500;
   line-height: 1.45;
   color: var(--pure-white);
+  text-wrap: pretty;
 }
 
 .detail-card .dot-tip-explain {
@@ -1395,6 +1404,7 @@ body[data-stage="question"] .bar-orange {
   border-top: 1px solid #333333;
   font-size: var(--font-20);
   line-height: 1.65;
+  text-wrap: pretty;
 }
 
 .detail-card .tip-tiles {

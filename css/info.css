@@ -50,6 +50,7 @@ body {
   color: var(--brand-orange);
   /* 全站字體：英數優先 Inter，中文自動銜接 Noto Sans TC */
   font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  line-break: strict; /* 避頭點禁則處理：行首禁止出現標點符號 */
   overflow-x: clip; /* 使用 clip 避免破壞內部 position: sticky 黏滯效果 */
 }
 
@@ -826,6 +827,7 @@ body {
   line-height: 1.5;
   letter-spacing: 0.1em;
   color: var(--bg-black);
+  text-wrap: pretty; /* 避免副標換行殘留一兩字孤行 */
   opacity: 0;
   transform: translateY(0.8vh);
   pointer-events: none;
