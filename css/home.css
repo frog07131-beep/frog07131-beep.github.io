@@ -5,7 +5,7 @@
   --bg-black: #000000;
   --brand-orange: #E5550D;
   --pure-white: #FFFFFF;
-  --card-gray: #D9D9D9;
+  --card-gray: #BEBBBA; /* 統一對齊全站標準中性灰 #BEBBBA */
   --text-muted: #464444;
 
   --line-weight: 0.174vw;        /* 3 / 1728 */
@@ -35,7 +35,9 @@ body {
   min-height: 100vh;
   background-color: var(--brand-orange);
   color: var(--brand-orange);
-  font-family: 'Noto Sans TC', 'Inter', sans-serif;
+  /* 全站字體：英數優先 Inter，中文自動銜接 Noto Sans TC */
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  line-break: strict; /* 避頭點禁則處理：行首禁止出現標點符號 */
   overflow: hidden;
 }
 
@@ -251,17 +253,20 @@ body {
   overflow: hidden;
 }
 
-/* 滿版橘底 + 黑色流線面板底圖 */
+/* 程式繪製滿版橘底 + 純向量黑色流線背板 */
 .hero-bg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: fill;
   display: block;
   pointer-events: none;
   user-select: none;
   z-index: 0;
+}
+
+.hero-bg path {
+  fill: var(--bg-black);
 }
 
 /* 左上角 PLUG IN 幾何字標 (x=12.50%, y=22.59%, h=9.64%) */
@@ -338,7 +343,7 @@ body {
   border-top: 1px solid transparent;
   border-bottom: 1px solid transparent;
   white-space: nowrap;
-  transition: border-color 0.2s ease, opacity 0.2s ease;
+  transition: border-color 0.22s ease, opacity 0.2s ease, color 0.2s ease;
   animation: heroNavSlideIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -347,6 +352,11 @@ body {
 .hero-nav-link:nth-child(2) { animation-delay: 0.53s; }
 .hero-nav-link:nth-child(3) { animation-delay: 0.81s; }
 .hero-nav-link:nth-child(4) { animation-delay: 1.09s; }
+
+/* 首次進場完成後鎖定靜態狀態，避免後續任何狀態切換重新觸發 heroNavSlideIn 重刷文字 */
+.hero-nav-link.has-entered {
+  animation: none;
+}
 
 @keyframes heroNavSlideIn {
   from {
@@ -359,6 +369,8 @@ body {
   }
 }
 
+/* 5 秒未點擊閒置導引態與 Hover：僅透過上下邊框色過渡高亮，不覆寫 animation */
+.hero-nav-link.is-idle-clicked,
 .hero-nav-link:hover,
 .hero-nav-link:focus-visible {
   border-top-color: var(--brand-orange);
@@ -445,6 +457,12 @@ body {
   .hero-logo-piece {
     animation: none;
   }
+
+  .hero-nav-link.is-idle-clicked {
+    transition: none;
+    border-top-color: var(--brand-orange);
+    border-bottom-color: var(--brand-orange);
+  }
 }
 
 /* 左下角橘底上的兩顆黑色圓點 (x1=13.38%, x2=25.39%, y=82.08%) */
@@ -465,4 +483,53 @@ body {
   height: min(6.8vw, 10.4vh);
   border-radius: 50%;
   background-color: var(--bg-black);
+}
+
+/* 左下兩顆黑圓共用按鈕質感（左：全站聲音控制鈕；右：EN / 中文 切換鈕） */
+.hero-circle-btn {
+  pointer-events: auto;
+  border: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--brand-orange);
+  cursor: pointer;
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.2s ease,
+    box-shadow 0.24s ease;
+}
+
+.hero-circle-btn:hover,
+.hero-circle-btn:focus-visible {
+  color: var(--pure-white);
+  transform: scale(1.07);
+  box-shadow: 0 0.8vh 2.2vh rgba(0, 0, 0, 0.28);
+  outline: none;
+}
+
+.hero-circle-btn:focus-visible {
+  box-shadow: 0 0 0 3px var(--pure-white), 0 0.8vh 2.2vh rgba(0, 0, 0, 0.28);
+}
+
+.hero-circle-btn:active {
+  transform: scale(0.97);
+}
+
+/* 第 1 顆黑圓：首頁聲音控制圖示尺寸 */
+.hero-sound-icon {
+  width: 54%;
+  height: 54%;
+  display: block;
+}
+
+/* 第 2 顆黑圓：全站中英文切換按鈕（EN / 中文） */
+.hero-lang-btn {
+  padding-left: 0.08em;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: min(1.85vw, 2.8vh);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
 }

@@ -1,12 +1,314 @@
+
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PLUG IN - 首頁</title>
-    <link rel="icon" href="./img/button-logo.svg">
+  <title>PLUG IN - 資訊與文章</title>
+  <link rel="icon" href="./img/button-logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/home.css">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <!-- 背景預先載入文章頁核心資源，縮短點擊卡片進入章節的載入時間 -->
+  <link rel="prefetch" href="./article.html" as="document">
+  <link rel="prefetch" href="./css/article.css?v=20261211l" as="style">
+  <link rel="prefetch" href="./css/article4.css?v=20261211l" as="style">
+  <link rel="prefetch" href="./js/article.js?v=20261211f" as="script">
+  <link rel="prefetch" href="./js/article4.js" as="script">
+  <link rel="stylesheet" href="./css/info.css?v=20261211m">
+  <link rel="stylesheet" href="./css/i18n.css">
+  <!-- 音效開關按鈕樣式 -->
+  <link rel="stylesheet" href="./css/sound.css?v=20261210m">
 </head>
+<body>
+
+  <!-- ==================== 固定頂部導覽列 (Logo 與 Menu 恆駐最上層不被覆蓋) ==================== -->
+  <header class="top-nav">
+    <a href="./index.html" class="nav-logo" id="nav-logo" aria-label="返回 PLUG IN 首頁">
+      <img src="./img/button-logo.svg" alt="PLUG IN Logo">
+    </a>
+
+    <button type="button" id="menu-btn" class="nav-menu-btn" aria-label="開啟選單" aria-expanded="false">
+      <span class="menu-bar bar-orange"></span>
+      <span class="menu-bar bar-orange"></span>
+      <span class="menu-bar bar-white"></span>
+    </button>
+  </header>
+
+  <!-- ==================== 側邊選單遮罩 (與全站 5 項統一) ==================== -->
+  <aside class="menu-drawer" id="menu-drawer" aria-hidden="true">
+    <div class="menu-drawer-backdrop" id="menu-backdrop"></div>
+    <nav class="menu-drawer-panel" aria-label="網站選單">
+      <button type="button" class="menu-close-btn" id="menu-close-btn" aria-label="關閉選單">✕</button>
+      <ul class="menu-nav-list">
+        <li>
+          <a href="./guide.html?view=map">
+            <span>插頭世界地圖</span>
+            <img src="./img/arrow-menu.svg" alt="" class="menu-nav-arrow" aria-hidden="true">
+          </a>
+        </li>
+        <li>
+          <a href="./guide.html?view=gallery&spec=all&page=1">
+            <span>插頭圖鑑</span>
+            <img src="./img/arrow-menu.svg" alt="" class="menu-nav-arrow" aria-hidden="true">
+          </a>
+        </li>
+        <li>
+          <a href="./travel.html">
+            <span>旅行查詢器</span>
+            <img src="./img/arrow-menu.svg" alt="" class="menu-nav-arrow" aria-hidden="true">
+          </a>
+        </li>
+        <li>
+          <a href="./info.html" class="is-current" aria-current="page">
+            <span>資訊與文章</span>
+            <img src="./img/arrow-menu.svg" alt="" class="menu-nav-arrow" aria-hidden="true">
+          </a>
+        </li>
+        <li>
+          <a href="./quiz.html">
+            <span>用電安全隨堂考</span>
+            <img src="./img/arrow-menu.svg" alt="" class="menu-nav-arrow" aria-hidden="true">
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- ========================================================================
+       3-1-0 ～ 3-1-0-3 資訊與文章開場捲動舞台
+       向下捲動：主標題由畫面正中上移至 180h 停駐，再往下滑約 2 下後依序由左移入「小知識 → 資訊 → 更多 → ...」
+       向上捲動：完全反向操作
+       ======================================================================== -->
+  <main class="info-main">
+    <section class="info-story-track" id="info-story-track" aria-label="資訊與文章開場導覽">
+      <div class="info-story-stage" id="info-story-stage">
+        <!-- 主標題：36 級、字距 40%，初始置中，往下滑動至距頂 180h 停住 -->
+        <h1 class="info-main-title" id="info-main-title">你所不知道關於插頭的...</h1>
+
+        <!-- 四段關鍵字舞台：64 級、字距 60%，由左 ease-out 移入、向右 ease-in 移出（... 停駐不移出，再往下捲 2 下散開至 320%） -->
+        <div class="info-keyword-stage" aria-live="polite">
+          <p class="info-keyword is-before" data-stage="0" tabindex="0"><span class="info-keyword-inner">小知識</span></p>
+          <p class="info-keyword is-before" data-stage="1" tabindex="0"><span class="info-keyword-inner">資訊</span></p>
+          <p class="info-keyword is-before" data-stage="2" tabindex="0"><span class="info-keyword-inner">更多</span></p>
+          <p class="info-keyword info-keyword-dots is-before" id="info-keyword-dots" data-stage="3" tabindex="0" aria-label="..."><span class="info-keyword-inner dots-group" aria-hidden="true"><span class="dot-char dot-left">.</span><span class="dot-char dot-mid">.</span><span class="dot-char dot-right">.</span></span></p>
+        </div>
+
+        <!-- 點點散開後於其下方間隔 45h 顯示之引言（36 級、字距 20%、置中） -->
+        <p class="info-intro-copy" id="info-intro-copy" aria-hidden="true">
+          插頭每天都圍繞在我們的<br>
+          生活當中，但我們除了<br>
+          日常的插拔之外對其<br>
+          並沒有更深入了解
+        </p>
+
+        <!-- 直徑 540h 白圈（原本 360h 的 1.5 倍）：左下角 → 下弧線置中下移 90h → 右上角 1/4 圓 → 擴散全螢幕刷屏 -->
+        <div class="info-white-orb" id="info-white-orb" aria-hidden="true">
+          <!-- 圈內 20 級、字距 20% 品牌標準字：三個獨立 PLUG IN 採微幅時間差順時針旋轉，快段自然散開、慢段靠緊而不互撞 -->
+          <svg class="orb-brand-ring" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <filter id="info-orb-orange-tint" filterUnits="userSpaceOnUse" x="0" y="0" width="360" height="360" color-interpolation-filters="sRGB">
+                <feColorMatrix type="matrix" values="0 0 0 0 0.898039  0 0 0 0 0.333333  0 0 0 0 0.050980  0 0 0 1 0"/>
+              </filter>
+              <g id="orb-brand-wordmark">
+                <g transform="translate(180 180) rotate(-6.47) translate(0 140)">
+                  <image href="./img/letter-P.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
+                </g>
+                <g transform="translate(180 180) rotate(-15.06) translate(0 140)">
+                  <image href="./img/letter-L.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
+                </g>
+                <g transform="translate(180 180) rotate(-23.66) translate(0 140)">
+                  <image href="./img/letter-U.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
+                </g>
+                <g transform="translate(180 180) rotate(-32.25) translate(0 140)">
+                  <image href="./img/letter-G.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
+                </g>
+                <g transform="translate(180 180) rotate(-44.94) translate(0 140)">
+                  <image href="./img/letter-I.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
+                </g>
+                <g transform="translate(180 180) rotate(-53.53) translate(0 140)">
+                  <image href="./img/letter-N.png" x="-8.5" y="-10" width="17" height="20" preserveAspectRatio="xMidYMid meet"/>
+                </g>
+              </g>
+            </defs>
+            <g class="orb-brand-letters" filter="url(#info-orb-orange-tint)">
+              <g class="orb-brand-runner orb-brand-trail orb-brand-runner--2" opacity="0.3">
+                <rect x="0" y="0" width="360" height="360" fill="none" pointer-events="none"/>
+                <use href="#orb-brand-wordmark"/>
+              </g>
+              <g class="orb-brand-runner orb-brand-trail orb-brand-runner--1" opacity="0.65">
+                <rect x="0" y="0" width="360" height="360" fill="none" pointer-events="none"/>
+                <use href="#orb-brand-wordmark"/>
+              </g>
+              <g class="orb-brand-runner orb-brand-runner--0">
+                <rect x="0" y="0" width="360" height="360" fill="none" pointer-events="none"/>
+                <use href="#orb-brand-wordmark"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 刷屏揭露之文章網站框架（左右各 90w 淨空區，中間均分為 4 等寬全高縱欄＋3 條純白垂直線）
+             四欄皆於原頁直接開啟對應文章章節 article.html -->
+        <section class="info-board-reveal" id="info-board-reveal" aria-label="資訊與文章框架" aria-hidden="true">
+          <div class="info-board-layout">
+            <!-- 欄 01：原頁前往章節 1 -->
+            <a class="info-card info-card--01" href="./article.html?id=featured" data-card-id="featured" aria-label="章節 01：關於插頭的為什麼">
+              <div class="info-card-art" aria-hidden="true">
+                <!-- 右上大問號（微傾切邊） -->
+                <svg class="info-art-piece info-art-tr info-art-01-tr" viewBox="0 0 220 340" fill="none">
+                  <path d="M 48 128 C 44 62, 82 34, 124 36 C 166 38, 190 70, 184 114 C 179 152, 134 166, 122 196 C 118 206, 117 218, 117 240" stroke="#000000" stroke-width="34" stroke-linecap="butt"/>
+                  <rect x="100" y="272" width="34" height="34" fill="#000000"/>
+                </svg>
+                <!-- 左下小問號（對角微傾切邊） -->
+                <svg class="info-art-piece info-art-bl info-art-01-bl" viewBox="0 0 220 340" fill="none">
+                  <path d="M 48 128 C 44 62, 82 34, 124 36 C 166 38, 190 70, 184 114 C 179 152, 134 166, 122 196 C 118 206, 117 218, 117 240" stroke="#000000" stroke-width="34" stroke-linecap="butt"/>
+                  <rect x="100" y="272" width="34" height="34" fill="#000000"/>
+                </svg>
+              </div>
+              <span class="info-card-num" aria-hidden="true">01</span>
+              <div class="info-card-meta">
+                <span class="info-card-kicker">章節 01</span>
+                <span class="info-card-title">關於插頭的為什麼</span>
+                <span class="info-card-sub">住宅火災數據與用電疑問</span>
+              </div>
+            </a>
+
+            <!-- 欄 02：原頁前往章節 2 -->
+            <a class="info-card info-card--02" href="./article.html?id=1" data-card-id="card-1" aria-label="章節 02：插頭的基本知識">
+              <div class="info-card-art" aria-hidden="true">
+                <!-- 右上大尺寸 Type-A 雙孔插座線稿 -->
+                <svg class="info-art-piece info-art-tr info-art-02-tr" viewBox="0 0 240 240" fill="none">
+                  <circle cx="120" cy="120" r="110" stroke="#000000" stroke-width="7.5"/>
+                  <rect x="78" y="86" width="16" height="66" fill="#000000"/>
+                  <rect x="146" y="90" width="16" height="58" fill="#000000"/>
+                </svg>
+                <!-- 左下小尺寸 Type-B 三孔接地插座線稿 -->
+                <svg class="info-art-piece info-art-bl info-art-02-bl" viewBox="0 0 240 240" fill="none">
+                  <circle cx="120" cy="120" r="110" stroke="#000000" stroke-width="7.5"/>
+                  <rect x="76" y="64" width="16" height="58" fill="#000000"/>
+                  <rect x="148" y="70" width="16" height="48" fill="#000000"/>
+                  <path d="M 102 174 V 150 A 18 18 0 0 1 138 150 V 174 Z" fill="#000000"/>
+                </svg>
+              </div>
+              <span class="info-card-num" aria-hidden="true">02</span>
+              <div class="info-card-meta">
+                <span class="info-card-kicker">章節 02</span>
+                <span class="info-card-title">插頭的基本知識</span>
+                <span class="info-card-sub">電壓、頻率與二三腳結構解析</span>
+              </div>
+            </a>
+
+            <!-- 欄 03：原頁前往章節 3 -->
+            <a class="info-card info-card--03" href="./article.html?id=2" data-card-id="card-2" aria-label="章節 03：15種插頭你認識幾種？">
+              <div class="info-card-art" aria-hidden="true">
+                <!-- 右上 S 弧線雙腳插頭剪影 -->
+                <svg class="info-art-piece info-art-tr info-art-03-tr" viewBox="0 0 320 260" fill="none">
+                  <path d="M 142 74 C 204 92, 212 130, 232 160 C 252 190, 282 198, 332 204" stroke="#000000" stroke-width="34" fill="none"/>
+                  <g transform="translate(114 66) rotate(16)">
+                    <rect x="-68" y="-22" width="44" height="14" rx="7" fill="#000000"/>
+                    <rect x="-68" y="8" width="44" height="14" rx="7" fill="#000000"/>
+                    <path d="M -28 -36 H 6 C 28 -36, 40 -20, 40 0 C 40 20, 28 36, 6 36 H -28 Z" fill="#000000"/>
+                  </g>
+                </svg>
+                <!-- 左下對稱 S 弧線雙腳插頭剪影 -->
+                <svg class="info-art-piece info-art-bl info-art-03-bl" viewBox="0 0 320 260" fill="none">
+                  <g transform="rotate(180 160 130)">
+                    <path d="M 142 74 C 204 92, 212 130, 232 160 C 252 190, 282 198, 332 204" stroke="#000000" stroke-width="34" fill="none"/>
+                    <g transform="translate(114 66) rotate(16)">
+                      <rect x="-68" y="-22" width="44" height="14" rx="7" fill="#000000"/>
+                      <rect x="-68" y="8" width="44" height="14" rx="7" fill="#000000"/>
+                      <path d="M -28 -36 H 6 C 28 -36, 40 -20, 40 0 C 40 20, 28 36, 6 36 H -28 Z" fill="#000000"/>
+                    </g>
+                  </g>
+                </svg>
+              </div>
+              <span class="info-card-num" aria-hidden="true">03</span>
+              <div class="info-card-meta">
+                <span class="info-card-kicker">章節 03</span>
+                <span class="info-card-title">15種插頭你認識幾種？</span>
+                <span class="info-card-sub">全球 Type-A 至 O 規格帶你認識</span>
+              </div>
+            </a>
+
+            <!-- 欄 04：原頁前往章節 4 -->
+            <a class="info-card info-card--04" href="./article.html?id=3" data-card-id="card-3" aria-label="章節 04：拆解萬用插頭">
+              <div class="info-card-art" aria-hidden="true">
+                <!-- 右上：較大等角萬用插頭（切右上右緣一角，與 Hover 橘底無縫融合） -->
+                <svg class="info-art-piece info-art-tr info-art-04-tr" viewBox="0 0 512 512" fill="none">
+                  <g id="info-adapter-unit">
+                    <!-- hard shadow（同步下壓透視角度 b=0.36，沿光線延伸至欄位邊界外，單一多邊形無接縫） -->
+                    <polygon points="256,376 359.9,332.8 359.9,212.8 680,345.8 680,465.8 576,509" fill="#B03F08"/>
+
+                    <!-- left face (b=0.36，上緣隨下壓透視銜接) -->
+                    <g transform="matrix(0.866 0.36 0 1 152.1 212.8)">
+                      <rect width="120.4" height="120.4" fill="#E4E4E4"/>
+                      <rect x="30" y="12" width="60" height="28" rx="14" fill="#FFFFFF"/>
+                      <circle cx="48" cy="26" r="5" fill="#111"/>
+                      <circle cx="72" cy="26" r="5" fill="#111"/>
+                    </g>
+
+                    <!-- right face (b=0.36) -->
+                    <g transform="matrix(0.866 -0.36 0 1 256 256)">
+                      <rect width="120.4" height="120.4" fill="#161616"/>
+                      <g fill="#FFFFFF">
+                        <rect x="10" y="22" width="100" height="8" rx="4"/>
+                        <rect x="10" y="54" width="100" height="8" rx="4"/>
+                        <rect x="10" y="86" width="100" height="8" rx="4"/>
+                      </g>
+                      <rect x="76" y="17" width="26" height="18" rx="5" fill="#FFFFFF"/>
+                      <rect x="76" y="49" width="26" height="18" rx="5" fill="#FFFFFF"/>
+                      <rect x="14" y="81" width="26" height="18" rx="5" fill="#E5550D"/>
+                    </g>
+
+                    <!-- top face（頂面壓平約 28%，由 y=136 降至 y=169.6，修正過度俯視感） -->
+                    <g transform="matrix(0.866 0.36 -0.866 0.36 256 169.6)">
+                      <rect width="120.4" height="120.4" fill="#FFFFFF"/>
+                      <rect x="14" y="34" width="14" height="52" rx="7" fill="#111"/>
+                      <rect x="44" y="34" width="14" height="52" rx="7" fill="#111"/>
+                      <rect x="76" y="40" width="20" height="40" rx="2" fill="#111"/>
+                      <rect x="92" y="44" width="3" height="32" fill="#E5550D"/>
+                    </g>
+
+                    <!-- UK plug: 3 pins（同步對齊 b=0.36 透視角度） -->
+                    <polygon points="159.0,307.7 181.5,317.1 159.0,326.5 136.5,317.1" fill="#FFFFFF"/>
+                    <polygon points="181.5,317.1 181.5,329.1 159.0,338.5 159.0,326.5" fill="#E5550D"/>
+                    <polygon points="136.5,317.1 159.0,326.5 159.0,338.5 136.5,329.1" fill="#111"/>
+
+                    <polygon points="221.4,333.6 243.9,343.0 221.4,352.4 198.9,343.0" fill="#FFFFFF"/>
+                    <polygon points="243.9,343.0 243.9,355.0 221.4,364.4 221.4,352.4" fill="#E5550D"/>
+                    <polygon points="198.9,343.0 221.4,352.4 221.4,364.4 198.9,355.0" fill="#111"/>
+
+                    <polygon points="197.1,277.5 211.0,283.3 188.5,292.7 174.6,286.9" fill="#FFFFFF"/>
+                    <polygon points="211.0,283.3 211.0,313.3 188.5,322.7 188.5,292.7" fill="#E5550D"/>
+                    <polygon points="174.6,286.9 188.5,292.7 188.5,322.7 174.6,316.9" fill="#111"/>
+                  </g>
+                </svg>
+                <!-- 左下：較小鏡像換邊之等角萬用插頭 -->
+                <svg class="info-art-piece info-art-bl info-art-04-bl" viewBox="0 0 512 512" fill="none">
+                  <g transform="translate(512 0) scale(-1 1)">
+                    <use href="#info-adapter-unit"/>
+                  </g>
+                </svg>
+              </div>
+              <span class="info-card-num" aria-hidden="true">04</span>
+              <div class="info-card-meta">
+                <span class="info-card-kicker">章節 04</span>
+                <span class="info-card-title">拆解萬用插頭</span>
+                <span class="info-card-sub">立體構造解析、規格與使用限制</span>
+              </div>
+            </a>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="./js/i18n.js?v=20261211o"></script>
+  <script src="./js/info.js?v=20261211d"></script>
+  <!-- 全站音效 -->
+  <script src="./js/sound.js?v=20261212k"></script>
+  <script src="./js/idle-redirect.js"></script>
+</body>
+</html>

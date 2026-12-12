@@ -21,7 +21,8 @@ document.addEventListener('DOMContentLoaded', () => {
       pins: DEFAULT_PIN_INFO,
       socket: 'Type-B',
       appearance: '兩根平行的扁平金屬腳',
-      safety: '無接地設計。美規插頭通常有「極性」之分（一寬一窄，寬為零線）。使用時需注意電壓（110-120V），避免將電器誤插。'
+      safety: '無接地設計。美規插頭通常有「極性」之分（一寬一窄，寬為零線）。使用時需注意電壓（110-120V），避免將電器誤插。',
+      photo: './img/plug-3d-A.png'
     },
     B: {
       id: 'B',
@@ -39,7 +40,8 @@ document.addEventListener('DOMContentLoaded', () => {
       ].join('\n'),
       socket: '無',
       appearance: '兩根平行扁腳，加上柱狀的接地腳',
-      safety: '具備標準接地保護。其插頭可以插入 Type-B 的插座中。若電器本身帶有 Type-B 插頭，請勿硬塞進 Type A 插座，需使用轉接頭。'
+      safety: '具備標準接地保護。其插頭可以插入 Type-B 的插座中。若電器本身帶有 Type-B 插頭，請勿硬塞進 Type A 插座，需使用轉接頭。',
+      photo: './img/plug-3d-B.png'
     },
     C: {
       id: 'C',
@@ -51,7 +53,8 @@ document.addEventListener('DOMContentLoaded', () => {
       pins: DEFAULT_PIN_INFO,
       socket: 'Type-C、E、F',
       appearance: '兩根圓柱腳，本體多為扁平菱形',
-      safety: '全球最通用的規格。最大安全電流僅 2.5A，僅限手機充電器、雙層絕緣小家電使用，絕對不可用於吹風機或微波爐等高功率設備。'
+      safety: '全球最通用的規格。最大安全電流僅 2.5A，僅限手機充電器、雙層絕緣小家電使用，絕對不可用於吹風機或微波爐等高功率設備。',
+      photo: './img/plug-3d-C.png'
     },
     D: {
       id: 'D',
@@ -63,7 +66,8 @@ document.addEventListener('DOMContentLoaded', () => {
       pins: DEFAULT_PIN_INFO,
       socket: '無',
       appearance: '三根圓柱腳呈三角形排列，上方接地腳較粗',
-      safety: '屬於舊英式標準，與 Type-M 外觀雷同但互不相容，購買轉接頭時極易混淆，需特別核對實體大小。'
+      safety: '屬於舊英式標準，與 Type-M 外觀雷同但互不相容，購買轉接頭時極易混淆，需特別核對實體大小。',
+      photo: './img/plug-3d-D.png'
     },
     E: {
       id: 'E',
@@ -75,7 +79,8 @@ document.addEventListener('DOMContentLoaded', () => {
       pins: DEFAULT_PIN_INFO,
       socket: 'Type-E（E/F 混合插頭可兩用）',
       appearance: '兩圓柱腳，上有一孔，用來接凸出的接地柱',
-      safety: '需依賴插座上的接地柱才能完成接地。現代電器多配備「CEE 7/7」混合插頭，可同時相容 Type E 與 Type F。'
+      safety: '需依賴插座上的接地柱才能完成接地。現代電器多配備「CEE 7/7」混合插頭，可同時相容 Type E 與 Type F。',
+      photo: './img/plug-3d-E.png'
     },
     F: {
       id: 'F',
@@ -100,7 +105,8 @@ document.addEventListener('DOMContentLoaded', () => {
       pins: DEFAULT_PIN_INFO,
       socket: '無',
       appearance: '三根粗的矩形扁腳呈「品」字排列',
-      safety: '全球安全標準最高的設計。插頭內部強制內建保險絲（通常為 3A 或 13A），且插座配有安全防護門，需由較長的接地腳推開機關，火/零線孔才會開啟。'
+      safety: '全球安全標準最高的設計。插頭內部強制內建保險絲（通常為 3A 或 13A），且插座配有安全防護門，需由較長的接地腳推開機關，火/零線孔才會開啟。',
+      photo: './img/plug-3d-G.png'
     },
     H: {
       id: 'H',
@@ -112,7 +118,8 @@ document.addEventListener('DOMContentLoaded', () => {
       pins: DEFAULT_PIN_INFO,
       socket: 'Type - C',
       appearance: '三根腳呈倒三角排列',
-      safety: '特有規格。但其現代插座孔洞經過特殊設計（呈中心圓外擴扁槽狀），可直接完美相容無接地的 Type C 插頭。'
+      safety: '特有規格。但其現代插座孔洞經過特殊設計（呈中心圓外擴扁槽狀），可直接完美相容無接地的 Type C 插頭。',
+      photo: './img/plug-3d-H.png'
     },
     I: {
       id: 'I',
@@ -124,7 +131,8 @@ document.addEventListener('DOMContentLoaded', () => {
       pins: DEFAULT_PIN_INFO,
       socket: '無',
       appearance: '兩八字型扁腳，多數有一垂直接地腳',
-      safety: '中澳插座安裝方向相反（中國接地朝上，紐澳朝下）。在阿根廷使用時需注意，其火線與零線的接線極性與中澳完全相反，舊式精密設備需謹慎。'
+      safety: '中澳插座安裝方向相反（中國接地朝上，紐澳朝下）。在阿根廷使用時需注意，其火線與零線的接線極性與中澳完全相反，舊式精密設備需謹慎。',
+      photo: './img/plug-3d-I.png'
     },
     J: {
       id: 'J',
@@ -136,7 +144,8 @@ document.addEventListener('DOMContentLoaded', () => {
       pins: DEFAULT_PIN_INFO,
       socket: 'Type - C',
       appearance: '三根圓腳，中間的接地腳稍微偏移',
-      safety: '外觀與 Type-N 極度相似，但接地腳的偏移距離不同，互不相容。Type-C 插頭可安全插入 Type J 插座，但粗圓腳的歐規 Type-E/F 無法插入。'
+      safety: '外觀與 Type-N 極度相似，但接地腳的偏移距離不同，互不相容。Type-C 插頭可安全插入 Type J 插座，但粗圓腳的歐規 Type-E/F 無法插入。',
+      photo: './img/plug-3d-J.png'
     },
     K: {
       id: 'K',
@@ -161,7 +170,8 @@ document.addEventListener('DOMContentLoaded', () => {
       pins: DEFAULT_PIN_INFO,
       socket: 'Type - C',
       appearance: '三根圓腳呈「一」字型直線排列',
-      safety: '分為 10A 與 16A 兩種版本，兩者的腳互不相容。Type-C 可插入 10A 版本的插座。現代義大利已大量普及能同時相容 Type-L 與 Type-F 的「Bipasso」萬用插座。'
+      safety: '分為 10A 與 16A 兩種版本，兩者的腳互不相容。Type-C 可插入 10A 版本的插座。現代義大利已大量普及能同時相容 Type-L 與 Type-F 的「Bipasso」萬用插座。',
+      photo: './img/plug-3d-L.png'
     },
     M: {
       id: 'M',
@@ -173,7 +183,8 @@ document.addEventListener('DOMContentLoaded', () => {
       pins: DEFAULT_PIN_INFO,
       socket: '無',
       appearance: '與 D 型一樣的佈局，但更粗大也更寬',
-      safety: '專為大功率設計（最高 15A）。絕對無法與看起來相似的 Type-D 混用，強行硬塞會損壞牆面插座。'
+      safety: '專為大功率設計（最高 15A）。絕對無法與看起來相似的 Type-D 混用，強行硬塞會損壞牆面插座。',
+      photo: './img/plug-3d-M.png'
     },
     N: {
       id: 'N',
@@ -185,7 +196,8 @@ document.addEventListener('DOMContentLoaded', () => {
       pins: DEFAULT_PIN_INFO,
       socket: 'Type - C',
       appearance: '三圓腳呈扁平三角形，接地腳近中心',
-      safety: '分為 10A 與 20A 兩版（20A 腳位較粗）。Type-C 可相容 10A 插座。巴西是少數全國同時存在 127V 與 220V 電網的國家，插入 Type-N 插座前必須先確認當地牆壁電壓。'
+      safety: '分為 10A 與 20A 兩版（20A 腳位較粗）。Type-C 可相容 10A 插座。巴西是少數全國同時存在 127V 與 220V 電網的國家，插入 Type-N 插座前必須先確認當地牆壁電壓。',
+      photo: './img/plug-3d-N.png'
     },
     O: {
       id: 'O',
@@ -197,7 +209,8 @@ document.addEventListener('DOMContentLoaded', () => {
       pins: DEFAULT_PIN_INFO,
       socket: 'Type - C',
       appearance: '三根同等圓腳，下半部帶有絕緣套',
-      safety: '泰國特有規格。其插座設計可以完美且安全地插入 Type-C 插頭。泰國牆面多為能同時插入 Type A、B、C、O 的多孔複合插座。'
+      safety: '泰國特有規格。其插座設計可以完美且安全地插入 Type-C 插頭。泰國牆面多為能同時插入 Type A、B、C、O 的多孔複合插座。',
+      photo: './img/plug-3d-O.png'
     }
   };
 
@@ -229,10 +242,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 1-1 地圖控制
   const mapStage = document.getElementById('map-stage');
-  const mapOverlayGroup = document.getElementById('map-overlay-group');
+  const mapZoomCanvas = document.getElementById('map-zoom-canvas');
+  const mapBaseSvg = document.getElementById('map-base-svg');
+  const mapCountryDotsSvg = document.getElementById('map-country-dots-svg');
+  const mapConnectorSvg = document.getElementById('map-connector-svg');
+  const mapFocusHud = document.getElementById('map-focus-hud');
+  const focusHudName = document.getElementById('focus-hud-name');
+  const focusHudCode = document.getElementById('focus-hud-code');
+  const focusHudPlugs = document.getElementById('focus-hud-plugs');
+  const focusHudTip = document.getElementById('focus-hud-tip');
+  const focusHudDetailBtn = document.getElementById('focus-hud-detail-btn');
+  const focusHudTravelLink = document.getElementById('focus-hud-travel-link');
   const regionButtons = document.querySelectorAll('.region-btn');
   const regionLayers = document.querySelectorAll('.map-region-layer');
   const mapToGalleryBtn = document.getElementById('map-to-gallery-btn');
+  const mapSpecCountries = document.getElementById('map-spec-countries');
+  const specCountryMarqueeTrack = document.getElementById('spec-country-marquee-track');
 
   // 1-2 圖鑑控制
   const specTabs = document.querySelectorAll('.spec-tab');
@@ -256,6 +281,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const detailAppearance = document.getElementById('detail-appearance');
   const detailSafety = document.getElementById('detail-safety');
   const detailBackBtn = document.getElementById('detail-back-btn');
+  const detailPrevBtn = document.getElementById('detail-prev-btn');
+  const detailBackPlugBtn = document.getElementById('detail-back-plug-btn');
 
   const accordionSpecs = document.getElementById('accordion-specs');
   const accordionSafety = document.getElementById('accordion-safety');
@@ -270,6 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const state = {
     view: 'map',          // 'map' | 'gallery' | 'detail'
     activeRegion: null,   // 單選：null | 'usa' | 'mainland' | 'uk' | 'old-uk'
+    focusedCountry: null, // 地圖特寫國家代碼：null | 'TW' | 'JP' | ...
     spec: 'all',          // 'all' | 'mainland' | 'us' | 'uk' | 'old-uk'
     page: 1,              // 1 (A-J) | 2 (K-O)
     plugType: 'F'         // 'A'..'O'
@@ -322,6 +350,105 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // 對應 img/map-base.png (68 欄 × 37 橫排) 每橫排實際白點的起訖欄索引 [minCol, maxCol]
+  const MAP_GRID_COLS = 68;
+  const MAP_GRID_ROWS = 37;
+  const MAP_ROW_SPANS = [
+    [17, 30], [15, 51], [11, 52], [10, 60], [9, 59], [2, 66], [0, 67], [2, 67],
+    [1, 65], [2, 63], [2, 63], [1, 62], [9, 62], [9, 60], [9, 59], [10, 62],
+    [11, 61], [11, 60], [13, 57], [13, 58], [16, 56], [16, 60], [17, 61], [17, 60],
+    [17, 62], [17, 63], [18, 59], [19, 60], [19, 61], [19, 61], [19, 61], [19, 66],
+    [19, 65], [19, 64], [19, 20], [19, 21], [20, 20]
+  ];
+  let mapScanVeil = null;
+  let mapScanEndTimer = null;
+  let mapScanTotalMs = 2900;
+
+  function ensureMapScanVeil() {
+    if (mapScanVeil || !mapStage) return mapScanVeil;
+    const baseLayer = mapBaseSvg || mapStage.querySelector('.map-base-svg');
+    if (!baseLayer) return null;
+
+    const veil = document.createElement('div');
+    veil.className = 'map-scan-veil';
+    veil.setAttribute('aria-hidden', 'true');
+
+    const rowStaggerMs = 62;
+    const colStepMs = 11;
+    const minRowGapMs = 52;
+    const schedules = [];
+    let maxEndMs = 0;
+
+    MAP_ROW_SPANS.forEach(([minCol, maxCol], rowIdx) => {
+      const span = maxCol - minCol + 1;
+      const dur = Math.max(45, Math.round(span * colStepMs));
+      let delay = rowIdx * rowStaggerMs;
+
+      // 依 CSS steps(span, end) 實際揭露時點，確保底端短排（如南美尾端 34–36 排）不搶先在上方長排之前出現
+      for (let p = 0; p < rowIdx; p++) {
+        const prev = schedules[p];
+        const oMin = Math.max(minCol, prev.minCol);
+        const oMax = Math.min(maxCol, prev.maxCol);
+        for (let col = oMin; col <= oMax; col++) {
+          const prevReveal = prev.delay + ((prev.maxCol - col + 1) / prev.span) * prev.dur;
+          const curOffset = ((maxCol - col + 1) / span) * dur;
+          const neededDelay = Math.ceil(prevReveal + minRowGapMs - curOffset);
+          if (neededDelay > delay) delay = neededDelay;
+        }
+      }
+
+      schedules.push({ minCol, maxCol, span, delay, dur });
+      if (delay + dur > maxEndMs) maxEndMs = delay + dur;
+
+      const rowEl = document.createElement('span');
+      rowEl.className = 'map-scan-row';
+      rowEl.style.top = `calc(${(rowIdx / MAP_GRID_ROWS) * 100}% - 0.5px)`;
+      rowEl.style.height = `calc(${100 / MAP_GRID_ROWS}% + 1px)`;
+      // 左右各擴展 1.5px 覆蓋 SVG 邊界圓弧溢位，避免掃描前左側邊緣閃現細微白點
+      rowEl.style.left = `calc(${(minCol / MAP_GRID_COLS) * 100}% - 1.5px)`;
+      rowEl.style.width = `calc(${(span / MAP_GRID_COLS) * 100}% + 3px)`;
+      rowEl.style.setProperty('--row-steps', String(span));
+      rowEl.style.setProperty('--row-dur', `${dur}ms`);
+      rowEl.style.setProperty('--row-delay', `${delay}ms`);
+      veil.appendChild(rowEl);
+    });
+
+    mapScanTotalMs = maxEndMs + 140;
+    baseLayer.insertAdjacentElement('afterend', veil);
+    mapScanVeil = veil;
+    return mapScanVeil;
+  }
+
+  function clearMapScanVeil() {
+    if (mapScanEndTimer) {
+      clearTimeout(mapScanEndTimer);
+      mapScanEndTimer = null;
+    }
+    if (mapStage) {
+      mapStage.classList.remove('is-map-scanning');
+    }
+  }
+
+  function triggerMapRowScan() {
+    if (!mapStage) return;
+    ensureMapScanVeil();
+    clearMapScanVeil();
+    const mapControls = views.map ? views.map.querySelector('.map-controls') : null;
+    if (mapControls) {
+      mapControls.classList.remove('is-map-entering');
+    }
+    void mapStage.offsetWidth;
+    mapStage.classList.add('is-map-scanning');
+    if (mapControls) {
+      mapControls.classList.add('is-map-entering');
+    }
+    // 全部 37 排掃描結束後自動移除掃描狀態，避免殘留遮擋 z-index 1 白底
+    mapScanEndTimer = setTimeout(() => {
+      mapScanEndTimer = null;
+      if (mapStage) mapStage.classList.remove('is-map-scanning');
+    }, mapScanTotalMs);
+  }
+
   function switchView(nextView, options = {}) {
     const viewChanged = state.view !== nextView;
     state.view = nextView;
@@ -340,11 +467,25 @@ document.addEventListener('DOMContentLoaded', () => {
       el.classList.toggle('is-active', key === state.view);
     });
 
-    if (state.view === 'gallery') {
-      renderGallery(viewChanged);
-    } else if (state.view === 'detail') {
-      renderDetail(state.plugType);
+    if (state.view === 'map') {
+      triggerMapRowScan();
+      if (state.activeRegion) {
+        requestAnimationFrame(() => {
+          measureMapMarquee(false);
+          startMapMarquee();
+        });
+      }
+    } else {
+      clearMapScanVeil();
+      stopMapMarquee();
+      clearCountryFocus();
+      if (state.view === 'gallery') {
+        renderGallery(viewChanged);
+      } else if (state.view === 'detail') {
+        renderDetail(state.plugType);
+      }
     }
+    syncDetailPhoto3D();
 
     if (!options.skipHistory) {
       pushUrlState(Boolean(options.replaceHistory));
@@ -356,59 +497,786 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // =========================================
-  // 5. 1-1-1 / 1-1-2 國家規格單選切換與滑鼠微幅視差
+  // 5. 1-1-1 / 1-1-2 國家規格單選切換（與純向量白底網格圓心鎖齊）
   // =========================================
-  const parallax = {
-    curX: 0,
-    curY: 0,
-    targetX: 0,
-    targetY: 0,
-    rafId: null
+
+  // 僅保留旅行查詢器選單 (COUNTRY_GROUPS) 內收錄的國家，依選單群組順序建立不重複名單
+  function getTravelMenuCountries() {
+    const data = window.PLUG_COUNTRIES_DATA;
+    if (!data || !data.COUNTRIES || !Array.isArray(data.COUNTRY_GROUPS)) return [];
+    const seen = new Set();
+    const list = [];
+    data.COUNTRY_GROUPS.forEach((group) => {
+      (group.codes || []).forEach((code) => {
+        if (seen.has(code) || !data.COUNTRIES[code]) return;
+        seen.add(code);
+        list.push(data.COUNTRIES[code]);
+      });
+    });
+    return list;
+  }
+
+  const TRAVEL_MENU_COUNTRIES = getTravelMenuCountries();
+  const PLUG_ICON_ASSETS = (window.PLUG_COUNTRIES_DATA && window.PLUG_COUNTRIES_DATA.PLUG_ASSETS) || {};
+
+  function filterCountriesByPlugs(plugKeys) {
+    const keySet = new Set(plugKeys);
+    const primary = [];
+    const hybrid = [];
+    TRAVEL_MENU_COUNTRIES.forEach((c) => {
+      if (keySet.has(c.plugs.threePin)) {
+        primary.push(c);
+      } else if (c.socketTypes.some((s) => keySet.has(s))) {
+        hybrid.push(c);
+      }
+    });
+    return primary.concat(hybrid);
+  }
+
+  const REGION_META = {
+    usa: {
+      title: '美式規格',
+      types: 'TYPE-A / B',
+      plugIcons: ['A', 'B'],
+      desc: '雙平行扁腳（含美加臺日與部分亞太複合孔）',
+      getCountries: () => filterCountriesByPlugs(['A', 'B'])
+    },
+    mainland: {
+      title: '大陸規格',
+      types: 'TYPE-C / E / F / I',
+      plugIcons: ['C', 'E', 'F', 'I'],
+      desc: '歐規圓腳與八字斜角扁腳（歐陸、中韓、非洲與南美）',
+      getCountries: () =>
+        TRAVEL_MENU_COUNTRIES.filter((c) =>
+          ['C', 'E', 'F', 'H', 'I', 'J', 'K', 'L', 'N', 'O'].includes(c.plugs.threePin)
+        )
+    },
+    uk: {
+      title: '英式規格',
+      types: 'TYPE-G',
+      plugIcons: ['G'],
+      desc: '英式三方腳附獨立防護門與保險絲',
+      getCountries: () => filterCountriesByPlugs(['G'])
+    },
+    'old-uk': {
+      title: '舊英規格',
+      types: 'TYPE-D / M',
+      plugIcons: ['D', 'M'],
+      desc: '早期英式三粗圓腳系統（D／M 型）',
+      getCountries: () => filterCountriesByPlugs(['D', 'M'])
+    }
   };
 
-  // 地圖橘色點點隨滑鼠微幅位移的 MAX 上限（px），避免偏離白底圓點過遠
-  const MAX_PARALLAX_X = 2.5;
-  const MAX_PARALLAX_Y = 2;
-  const MAX_PARALLAX_DIST = 2.5;
+  const TRAVEL_COUNTRIES_BY_CODE = (window.PLUG_COUNTRIES_DATA && window.PLUG_COUNTRIES_DATA.COUNTRIES) || {};
+  const mapMarqueeState = {
+    rafId: null,
+    pos: 0,
+    width: 0,
+    lastTime: 0,
+    hovered: false,
+    reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  };
 
-  function stepParallax() {
-    parallax.curX += (parallax.targetX - parallax.curX) * 0.14;
-    parallax.curY += (parallax.targetY - parallax.curY) * 0.14;
-
-    const dx = Math.abs(parallax.targetX - parallax.curX);
-    const dy = Math.abs(parallax.targetY - parallax.curY);
-
-    mapOverlayGroup.style.transform = `translate3d(${parallax.curX.toFixed(2)}px, ${parallax.curY.toFixed(2)}px, 0)`;
-
-    if (dx > 0.05 || dy > 0.05) {
-      parallax.rafId = requestAnimationFrame(stepParallax);
-    } else {
-      parallax.curX = parallax.targetX;
-      parallax.curY = parallax.targetY;
-      mapOverlayGroup.style.transform = `translate3d(${parallax.curX}px, ${parallax.curY}px, 0)`;
-      parallax.rafId = null;
-    }
+  function createCountryPinSvg() {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'spec-country-pin');
+    svg.setAttribute('viewBox', '0 0 24 30');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute(
+      'd',
+      'M13.8278 13.7454C14.3311 13.2457 14.5828 12.6407 14.5828 11.9306C14.5828 11.2204 14.3311 10.6155 13.8278 10.1157C13.3245 9.61599 12.7152 9.36612 12 9.36612C11.2848 9.36612 10.6755 9.61599 10.1722 10.1157C9.66887 10.6155 9.41722 11.2204 9.41722 11.9306C9.41722 12.6407 9.66887 13.2457 10.1722 13.7454C10.6755 14.2451 11.2848 14.495 12 14.495C12.7152 14.495 13.3245 14.2451 13.8278 13.7454ZM12 30C8 26.5597 5.00133 23.3561 3.00397 20.3893C1.00662 17.4224 0.00529801 14.7028 0 12.2304C0 8.59022 1.18676 5.64177 3.56027 3.38506C5.93378 1.12835 8.74702 0 12 0C15.253 0 18.0662 1.12835 20.4397 3.38506C22.8132 5.64177 24 8.59022 24 12.2304C24 14.708 23.0013 17.4303 21.004 20.3972C19.0066 23.364 16.0053 26.565 12 30Z'
+    );
+    path.setAttribute('fill', 'currentColor');
+    svg.appendChild(path);
+    return svg;
   }
 
-  function setParallaxTarget(x, y, instant = false) {
-    parallax.targetX = x;
-    parallax.targetY = y;
-    if (instant) {
-      if (parallax.rafId) {
-        cancelAnimationFrame(parallax.rafId);
-        parallax.rafId = null;
-      }
-      parallax.curX = x;
-      parallax.curY = y;
-      mapOverlayGroup.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  function createMarqueeChip(c) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'spec-country-chip';
+    btn.dataset.countryCode = c.code;
+    btn.title = `${c.name} · ${c.voltage} · Type-${c.socketTypes.join('/')}`;
+
+    btn.appendChild(createCountryPinSvg());
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'spec-country-name';
+    nameSpan.textContent = c.name;
+    btn.appendChild(nameSpan);
+
+    const codeSpan = document.createElement('span');
+    codeSpan.className = 'spec-country-code';
+    codeSpan.textContent = c.code;
+    btn.appendChild(codeSpan);
+    return btn;
+  }
+
+  function measureMapMarquee(reset = false) {
+    if (!specCountryMarqueeTrack) return;
+    const firstGroup = specCountryMarqueeTrack.firstElementChild;
+    if (!firstGroup) {
+      mapMarqueeState.width = 0;
       return;
     }
-    if (!parallax.rafId) {
-      parallax.rafId = requestAnimationFrame(stepParallax);
+    const w = firstGroup.getBoundingClientRect().width;
+    if (w > 0) {
+      mapMarqueeState.width = w;
+      if (reset) {
+        mapMarqueeState.pos = 0;
+      } else {
+        mapMarqueeState.pos = ((mapMarqueeState.pos % w) - w) % w;
+        if (mapMarqueeState.pos === -w) mapMarqueeState.pos = 0;
+      }
+      specCountryMarqueeTrack.style.transform = `translate3d(${mapMarqueeState.pos.toFixed(2)}px, 0, 0)`;
     }
   }
 
+  function stopMapMarquee() {
+    if (mapMarqueeState.rafId) {
+      cancelAnimationFrame(mapMarqueeState.rafId);
+      mapMarqueeState.rafId = null;
+    }
+  }
+
+  function tickMapMarquee(now) {
+    if (!state.activeRegion || state.view !== 'map' || mapMarqueeState.reduced) {
+      mapMarqueeState.rafId = null;
+      return;
+    }
+    const dt = Math.min(0.05, Math.max(0, (now - mapMarqueeState.lastTime) / 1000));
+    mapMarqueeState.lastTime = now;
+
+    if (!mapMarqueeState.hovered && mapMarqueeState.width > 0 && specCountryMarqueeTrack) {
+      const speed = 58 * ((window.innerWidth || 1728) / 1728);
+      mapMarqueeState.pos -= speed * dt;
+      if (mapMarqueeState.pos <= -mapMarqueeState.width) {
+        mapMarqueeState.pos += mapMarqueeState.width;
+      }
+      specCountryMarqueeTrack.style.transform = `translate3d(${mapMarqueeState.pos.toFixed(2)}px, 0, 0)`;
+    }
+    mapMarqueeState.rafId = requestAnimationFrame(tickMapMarquee);
+  }
+
+  function startMapMarquee() {
+    if (mapMarqueeState.reduced) return;
+    stopMapMarquee();
+    mapMarqueeState.lastTime = performance.now();
+    mapMarqueeState.rafId = requestAnimationFrame(tickMapMarquee);
+  }
+
+  function renderSpecCountryPanel() {
+    if (!views.map || !mapSpecCountries || !specCountryMarqueeTrack) return;
+    const meta = state.activeRegion ? REGION_META[state.activeRegion] : null;
+    views.map.classList.toggle('has-active-region', Boolean(meta));
+
+    if (!meta) {
+      stopMapMarquee();
+      clearCountryFocus();
+      mapSpecCountries.classList.remove('is-visible');
+      mapSpecCountries.setAttribute('aria-hidden', 'true');
+      specCountryMarqueeTrack.replaceChildren();
+      return;
+    }
+
+    const countries = meta.getCountries();
+    const repeatCount = Math.max(1, Math.ceil(16 / Math.max(1, countries.length)));
+    const groupA = document.createElement('div');
+    groupA.className = 'map-marquee-group';
+    for (let i = 0; i < repeatCount; i++) {
+      countries.forEach((c) => {
+        groupA.appendChild(createMarqueeChip(c));
+      });
+    }
+
+    const groupB = groupA.cloneNode(true);
+    groupB.setAttribute('aria-hidden', 'true');
+    specCountryMarqueeTrack.replaceChildren(groupA, groupB);
+
+    mapSpecCountries.classList.add('is-visible');
+    mapSpecCountries.setAttribute('aria-hidden', 'false');
+
+    requestAnimationFrame(() => {
+      measureMapMarquee(true);
+      startMapMarquee();
+    });
+  }
+
+  // 3200×1745 世界地圖底圖精準點陣座標轉換（保證每個國家至少有一個明確點位）
+  // 3200×1745 世界地圖純向量點陣座標（底圖、四區覆蓋層與國家特寫皆共用同一圓心與半徑 21）
+  const MAP_SVG_NS = 'http://www.w3.org/2000/svg';
+  const MAP_SVG_W = 3200;
+  const MAP_SVG_H = 1745;
+  const MAP_DOT_X0 = 20.5;
+  const MAP_DOT_Y0 = 20.5;
+  const MAP_DOT_STEP_X = 47.127;
+  const MAP_DOT_STEP_Y = 47.306;
+  const MAP_DOT_RADIUS = 21;
+  // 與五張原始設計稿一致之基底橘色，半徑與白底完全相同以消除雙層重影與邊緣膨脹
+  const REGION_OVERLAY_COLOR = '#D95314';
+  const REGION_OVERLAY_DOT_R = MAP_DOT_RADIUS;
+  let activeZoomMeta = null;
+
+  // 全世界 1,012 顆圓點網格幾何（# 為圓點、. 為留白），供 SVG 向量渲染無失真呈現
+  const MAP_BASE_ROWS = [
+    '.................####.#########',
+    '...............#####.#########......###...###.....##',
+    '...........###..##..##########......###............##',
+    '..........########..##########.............###...######...###',
+    '.........##########...########.............#..###########..#',
+    '..##################..#######.......###.....###################.###',
+    '##################.##..#####.......######.##########################',
+    '..###################..###..##.....#################################',
+    '.####################..##.........##.#############################',
+    '..###..##############...#.......#.##.########################.##',
+    '..#....###############.........##..########################...##',
+    '.#......###############........#############################..#',
+    '.........##############..........###########################..#',
+    '.........#############..........#######..##.#################',
+    '.........###########...........###.########.################',
+    '..........##########...........####....###################.#.##',
+    '...........#######.#.............##########################.##',
+    '...........######..#..........#############.##############..#',
+    '.............####............###############..####.#######',
+    '.............####.###........###############..####..#####.#',
+    '................##...........###############...##....####',
+    '................#######.......#############....#......###...#',
+    '.................#######.......###########......#..#.###..#.##',
+    '.................########.........#######..........##########',
+    '.................##########........######...........####..#####',
+    '.................##########........######.............#..#.##..#',
+    '..................########.........#######..............####',
+    '...................#######.........#####.#.............######',
+    '...................######..........#####.#............########',
+    '...................#####............###...............########',
+    '...................####.............##................########',
+    '...................###.....................................###...##',
+    '...................##............................................#',
+    '...................##.......................................#...#',
+    '...................##',
+    '...................###',
+    '....................#'
+  ];
+
+  // 保留原四區設計稿覆蓋範圍（後續會再與各區跑馬燈國家之 mapDots 聯集）
+  const REGION_PNG_BASE_ROWS = {
+    usa: [
+      '.................####',
+      '...............#####',
+      '...........###..##',
+      '..........########',
+      '.........##########',
+      '..##################',
+      '##################.##',
+      '..###################',
+      '.####################',
+      '..###..##############',
+      '..#....###############',
+      '.#......###############',
+      '.........##############',
+      '.........#############',
+      '.........###########',
+      '..........##########.........................................##',
+      '...........#######.#........................................##',
+      '...........######..#........................................#',
+      '.............####',
+      '.............####.###.................................###.#',
+      '................##....................................###',
+      '................####...................................##...#',
+      '.................###........................................##',
+      '.................###',
+      '.................###',
+      '.................###',
+      '..................##'
+    ],
+    mainland: [
+      '......................#########',
+      '.....................#########......###...###.....##',
+      '....................##########......###............##',
+      '....................##########.............###...######...###',
+      '......................########.............#..###########..#',
+      '......................#######.......###.....###################.###',
+      '.......................#####.......######.##########################',
+      '.......................###..##.....#################################',
+      '.......................##.........##.#############################',
+      '........................#.......#.##.########################.##',
+      '...............................##..########################...##',
+      '...............................#############################..#',
+      '.................................#######################..##..#',
+      '................................#######..##.####...###.....##',
+      '...............................###.########.####...........#',
+      '...............................####....########............#',
+      '.................................#######...###',
+      '..............................##########....#',
+      '.............................###########',
+      '.............................#########..#',
+      '.............................#########..###',
+      '...................####.......########...##...........#',
+      '...................#####.......#######.............#.###..#',
+      '...................######.........####.............##########',
+      '...................########........###..#...........####..#####',
+      '...................########........###..#.............#....##..#',
+      '...................#######.........###..##',
+      '...................##..###...............#',
+      '...................###.##................#',
+      '...................#...#',
+      '...................#',
+      '...................#',
+      '...................#',
+      '...................#',
+      '...................#',
+      '...................###',
+      '....................#'
+    ],
+    uk: [
+      '', '', '', '', '', '', '', '', '',
+      '................................#',
+      '...............................##',
+      '...............................##',
+      '', '', '', '', '', '',
+      '....................................................#',
+      '......................................##...#........##',
+      '......................................##...#.........#',
+      '......................................###',
+      '......................................####',
+      '......................................###',
+      '......................................##',
+      '......................................##',
+      '......................................##',
+      '......................................##'
+    ],
+    'old-uk': [
+      '', '', '', '', '', '', '', '', '', '', '', '',
+      '',
+      '',
+      '',
+      '...............................................##',
+      '........................................###...#####',
+      '........................................###..#######',
+      '........................................####..####',
+      '.........................................##...####',
+      '...............................................##',
+      '...............................................#',
+      '................................................#',
+      '', '',
+      '.........................................................#',
+      '........................................................####',
+      '...................................###.................######',
+      '...................................#####..............########',
+      '....................................###...............########',
+      '....................................##................########',
+      '...........................................................###...##',
+      '.................................................................#',
+      '............................................................#...#'
+    ]
+  };
+
+  const baseDotByKey = new Map();
+  const regionDotKeyMap = {};
+
+  /** 將點陣 [col, row] 轉換為 3200×1745 SVG 座標 */
+  function getDotSvgCenter(col, row) {
+    return {
+      cx: MAP_DOT_X0 + col * MAP_DOT_STEP_X,
+      cy: MAP_DOT_Y0 + row * MAP_DOT_STEP_Y
+    };
+  }
+
+  /** 逐格走訪字元點陣並回傳每個 '#' 對應的 [col, row] */
+  function forEachGridRowDot(rowStrings, callback) {
+    rowStrings.forEach((line, row) => {
+      for (let col = 0; col < line.length; col++) {
+        if (line[col] === '#') callback(col, row);
+      }
+    });
+  }
+
+  /** 建立純向量底圖 1,012 顆白色圓點，並索引供規格切換與聚焦消隱共用 */
+  function renderBaseMapDots() {
+    if (!mapBaseSvg) return;
+    baseDotByKey.clear();
+    const frag = document.createDocumentFragment();
+    forEachGridRowDot(MAP_BASE_ROWS, (col, row) => {
+      const key = `${col},${row}`;
+      const { cx, cy } = getDotSvgCenter(col, row);
+      const circle = document.createElementNS(MAP_SVG_NS, 'circle');
+      circle.setAttribute('class', 'map-base-dot');
+      circle.setAttribute('cx', cx.toFixed(1));
+      circle.setAttribute('cy', cy.toFixed(1));
+      circle.setAttribute('r', String(MAP_DOT_RADIUS));
+      circle.setAttribute('fill', '#FFFFFF');
+      frag.appendChild(circle);
+      baseDotByKey.set(key, circle);
+    });
+    mapBaseSvg.replaceChildren(frag);
+  }
+
+  /** 依目前啟用的規格標記被橘點覆蓋之底圖白點，聚焦放大時自動消隱避免白邊 */
+  function syncBaseCoveredState() {
+    const activeSet = state.activeRegion ? regionDotKeyMap[state.activeRegion] : null;
+    baseDotByKey.forEach((circleEl, key) => {
+      circleEl.classList.toggle('is-region-covered', Boolean(activeSet && activeSet.has(key)));
+    });
+  }
+
+  /**
+   * 結合四區原設計點陣與 REGION_META 各國 mapDots 繪製純向量橘點，
+   * 確保切到任一規格時所有國家皆有精準圓點且與底圖零誤差疊合。
+   */
+  function syncRegionOverlayDots() {
+    document.querySelectorAll('.region-sync-dots-svg[data-region-dots]').forEach((svgEl) => {
+      const regionKey = svgEl.dataset.regionDots;
+      const meta = REGION_META[regionKey];
+      const baseRows = REGION_PNG_BASE_ROWS[regionKey] || [];
+      if (!meta || typeof meta.getCountries !== 'function') {
+        svgEl.replaceChildren();
+        return;
+      }
+
+      const seen = new Set();
+      const frag = document.createDocumentFragment();
+      const appendDot = (col, row) => {
+        const key = `${col},${row}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+
+        const { cx, cy } = getDotSvgCenter(col, row);
+        const circle = document.createElementNS(MAP_SVG_NS, 'circle');
+        circle.setAttribute('cx', cx.toFixed(1));
+        circle.setAttribute('cy', cy.toFixed(1));
+        circle.setAttribute('r', String(REGION_OVERLAY_DOT_R));
+        circle.setAttribute('fill', REGION_OVERLAY_COLOR);
+        frag.appendChild(circle);
+      };
+
+      forEachGridRowDot(baseRows, appendDot);
+      meta.getCountries().forEach((country) => {
+        const dots = Array.isArray(country.mapDots) ? country.mapDots : [];
+        dots.forEach(([col, row]) => appendDot(col, row));
+      });
+
+      regionDotKeyMap[regionKey] = seen;
+      svgEl.replaceChildren(frag);
+    });
+    syncBaseCoveredState();
+  }
+
+  function syncMarqueeFocusState() {
+    if (!specCountryMarqueeTrack) return;
+    specCountryMarqueeTrack.querySelectorAll('.spec-country-chip').forEach((chip) => {
+      chip.classList.toggle('is-focused', Boolean(state.focusedCountry && chip.dataset.countryCode === state.focusedCountry));
+    });
+  }
+
+  function updateMapConnector() {
+    if (!mapConnectorSvg) return;
+    if (!state.focusedCountry || !activeZoomMeta || !mapStage || !mapFocusHud) {
+      mapConnectorSvg.classList.remove('is-visible');
+      mapConnectorSvg.replaceChildren();
+      return;
+    }
+
+    const stageW = mapStage.clientWidth;
+    const stageH = mapStage.clientHeight;
+    if (!stageW || !stageH) return;
+
+    const { dots, tx, ty, zoomScale, isWest } = activeZoomMeta;
+    const hudEdgeX = isWest
+      ? mapFocusHud.offsetLeft
+      : mapFocusHud.offsetLeft + mapFocusHud.offsetWidth;
+    const hudCenterY = mapFocusHud.offsetTop;
+    const hudH = mapFocusHud.offsetHeight;
+    const hudTop = hudCenterY - hudH / 2;
+    const hudBottom = hudCenterY + hudH / 2;
+
+    const dotOuterR = ((MAP_DOT_RADIUS + 2) / MAP_SVG_W) * zoomScale * stageW;
+    const screenDots = dots.map(({ cx, cy }) => ({
+      sx: (tx + (cx / MAP_SVG_W) * zoomScale) * stageW,
+      sy: (ty + (cy / MAP_SVG_H) * zoomScale) * stageH
+    }));
+
+    const clearDots = isWest
+      ? screenDots.filter((d) => d.sx + dotOuterR + 12 < hudEdgeX)
+      : screenDots.filter((d) => d.sx - dotOuterR - 12 > hudEdgeX);
+    const pool = clearDots.length > 0 ? clearDots : screenDots;
+
+    let anchor = pool[0];
+    if (pool.length > 1) {
+      const edgeLimit = isWest
+        ? Math.max(...pool.map((d) => d.sx))
+        : Math.min(...pool.map((d) => d.sx));
+      const frontierDots = pool.filter((d) =>
+        isWest ? d.sx >= edgeLimit - 16 : d.sx <= edgeLimit + 16
+      );
+      frontierDots.forEach((d, i) => {
+        if (i === 0 || Math.abs(d.sy - hudCenterY) < Math.abs(anchor.sy - hudCenterY)) {
+          anchor = d;
+        }
+      });
+    }
+
+    const x1 = isWest ? anchor.sx + dotOuterR + 5 : anchor.sx - dotOuterR - 5;
+    const y1 = anchor.sy;
+    const x2 = hudEdgeX;
+    if ((isWest && x2 - x1 < 8) || (!isWest && x1 - x2 < 8)) {
+      mapConnectorSvg.classList.remove('is-visible');
+      mapConnectorSvg.replaceChildren();
+      return;
+    }
+
+    const safePad = Math.min(28, hudH * 0.25);
+    const y2 = Math.max(hudTop + safePad, Math.min(hudBottom - safePad, y1));
+
+    const svgNs = 'http://www.w3.org/2000/svg';
+    mapConnectorSvg.setAttribute('viewBox', `0 0 ${stageW} ${stageH}`);
+    mapConnectorSvg.setAttribute('preserveAspectRatio', 'none');
+
+    const frag = document.createDocumentFragment();
+    const path = document.createElementNS(svgNs, 'path');
+    path.setAttribute('class', 'map-connector-line');
+    if (Math.abs(y2 - y1) < 2) {
+      path.setAttribute('d', `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+    } else {
+      const midX = (x1 + x2) / 2;
+      path.setAttribute(
+        'd',
+        `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${midX.toFixed(1)} ${y1.toFixed(1)}, ${midX.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`
+      );
+    }
+    frag.appendChild(path);
+
+    const startNode = document.createElementNS(svgNs, 'circle');
+    startNode.setAttribute('class', 'map-connector-node');
+    startNode.setAttribute('cx', x1.toFixed(1));
+    startNode.setAttribute('cy', y1.toFixed(1));
+    startNode.setAttribute('r', '4.5');
+    frag.appendChild(startNode);
+
+    const endNode = document.createElementNS(svgNs, 'circle');
+    endNode.setAttribute('class', 'map-connector-target');
+    endNode.setAttribute('cx', x2.toFixed(1));
+    endNode.setAttribute('cy', y2.toFixed(1));
+    endNode.setAttribute('r', '4');
+    frag.appendChild(endNode);
+
+    mapConnectorSvg.replaceChildren(frag);
+    mapConnectorSvg.classList.add('is-visible');
+  }
+
+  function clearCountryFocus() {
+    state.focusedCountry = null;
+    activeZoomMeta = null;
+    if (mapStage) mapStage.classList.remove('is-country-focused');
+    if (mapZoomCanvas) mapZoomCanvas.style.transform = 'translate3d(0, 0, 0) scale(1)';
+    if (mapCountryDotsSvg) mapCountryDotsSvg.replaceChildren();
+    if (mapConnectorSvg) {
+      mapConnectorSvg.classList.remove('is-visible');
+      mapConnectorSvg.replaceChildren();
+    }
+    if (mapFocusHud) {
+      mapFocusHud.classList.remove('is-visible', 'is-right');
+      mapFocusHud.setAttribute('aria-hidden', 'true');
+    }
+    syncMarqueeFocusState();
+  }
+
+  function focusCountryOnMap(code) {
+    const c = TRAVEL_COUNTRIES_BY_CODE[code];
+    if (!c || !mapStage || !mapZoomCanvas) return;
+    if (state.focusedCountry === code) {
+      clearCountryFocus();
+      return;
+    }
+
+    state.focusedCountry = code;
+
+    const rawDots = Array.isArray(c.mapDots) && c.mapDots.length > 0 ? c.mapDots : [[34, 15]];
+    const dotPoints = [];
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+
+    const dotFrag = mapCountryDotsSvg ? document.createDocumentFragment() : null;
+    rawDots.forEach(([col, row]) => {
+      const { cx, cy } = getDotSvgCenter(col, row);
+      dotPoints.push({ cx, cy });
+      if (cx < minX) minX = cx;
+      if (cx > maxX) maxX = cx;
+      if (cy < minY) minY = cy;
+      if (cy > maxY) maxY = cy;
+
+      if (dotFrag) {
+        const pulse = document.createElementNS(MAP_SVG_NS, 'circle');
+        pulse.setAttribute('class', 'country-dot-pulse');
+        pulse.setAttribute('cx', cx.toFixed(1));
+        pulse.setAttribute('cy', cy.toFixed(1));
+        pulse.setAttribute('r', '26');
+        dotFrag.appendChild(pulse);
+
+        const core = document.createElementNS(MAP_SVG_NS, 'circle');
+        core.setAttribute('class', 'country-dot-core');
+        core.setAttribute('cx', cx.toFixed(1));
+        core.setAttribute('cy', cy.toFixed(1));
+        core.setAttribute('r', String(MAP_DOT_RADIUS));
+        dotFrag.appendChild(core);
+      }
+    });
+    if (mapCountryDotsSvg && dotFrag) {
+      mapCountryDotsSvg.replaceChildren(dotFrag);
+    }
+
+    const centerPx = ((minX + maxX) / 2) / MAP_SVG_W;
+    const centerPy = ((minY + maxY) / 2) / MAP_SVG_H;
+    const spanX = Math.max(0.035, (maxX - minX + 120) / MAP_SVG_W);
+    const spanY = Math.max(0.06, (maxY - minY + 120) / MAP_SVG_H);
+    const zoomScale = Math.max(1.85, Math.min(3.2, Math.min(0.36 / spanX, 0.56 / spanY)));
+
+    const isWest = centerPx < 0.50;
+    const targetX = isWest ? 0.32 : 0.68;
+    const targetY = 0.48;
+    const tx = Math.max(1 - zoomScale, Math.min(0, targetX - centerPx * zoomScale));
+    const ty = Math.max(1 - zoomScale, Math.min(0, targetY - centerPy * zoomScale));
+
+    activeZoomMeta = { dots: dotPoints, tx, ty, zoomScale, isWest };
+
+    mapStage.classList.add('is-country-focused');
+    mapZoomCanvas.style.transform = `translate3d(${(tx * 100).toFixed(2)}%, ${(ty * 100).toFixed(2)}%, 0) scale(${zoomScale.toFixed(3)})`;
+
+    if (mapConnectorSvg) {
+      mapConnectorSvg.classList.remove('is-visible');
+    }
+
+    if (mapFocusHud) {
+      mapFocusHud.classList.toggle('is-right', isWest);
+      if (focusHudName) focusHudName.textContent = c.name;
+      if (focusHudCode) focusHudCode.textContent = c.code;
+      if (focusHudTip) focusHudTip.textContent = c.tip;
+      if (focusHudDetailBtn) {
+        focusHudDetailBtn.onclick = () => {
+          clearCountryFocus();
+          switchView('detail', { type: c.plugs.threePin });
+        };
+      }
+      if (focusHudTravelLink) {
+        focusHudTravelLink.href = c.code === 'TW'
+          ? './travel.html'
+          : `./search.html?from=TW&to=${c.code}`;
+      }
+
+      if (focusHudPlugs) {
+        const plugEntries = c.plugs.threePin === c.plugs.twoPin
+          ? [{ type: c.plugs.threePin, role: '當地主要規格' }]
+          : [
+              { type: c.plugs.threePin, role: '三孔規格' },
+              { type: c.plugs.twoPin, role: '二孔規格' }
+            ];
+        const frag = document.createDocumentFragment();
+        plugEntries.forEach(({ type, role }) => {
+          const plug = PLUG_DATA[type];
+          const row = document.createElement('div');
+          row.className = 'focus-hud-plug-row';
+
+          const orb = document.createElement('button');
+          orb.type = 'button';
+          orb.className = 'focus-hud-orb';
+          orb.setAttribute('aria-label', `開啟 TYPE-${type} 3D 檢視`);
+          const img3d = document.createElement('img');
+          img3d.src = (plug && plug.photo) || `./img/plug-3d-${type}.png`;
+          img3d.alt = `TYPE-${type}`;
+          orb.appendChild(img3d);
+          orb.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (plug3DViewer) plug3DViewer.open(type);
+          });
+          row.appendChild(orb);
+
+          const meta = document.createElement('div');
+          meta.className = 'focus-hud-plug-meta';
+          const typeLine = document.createElement('div');
+          typeLine.className = 'focus-hud-type-line';
+          const sock = document.createElement('img');
+          sock.className = 'focus-hud-socket-icon';
+          sock.src = PLUG_ICON_ASSETS[type] || `./img/plug-type-${type}.png`;
+          sock.alt = '';
+          typeLine.appendChild(sock);
+          const typeTxt = document.createElement('span');
+          typeTxt.className = 'focus-hud-type';
+          typeTxt.textContent = `TYPE-${type}`;
+          typeLine.appendChild(typeTxt);
+          const roleTxt = document.createElement('span');
+          roleTxt.className = 'focus-hud-role';
+          roleTxt.textContent = role;
+          typeLine.appendChild(roleTxt);
+          meta.appendChild(typeLine);
+
+          row.appendChild(meta);
+          frag.appendChild(row);
+        });
+        focusHudPlugs.replaceChildren(frag);
+      }
+
+      mapFocusHud.classList.add('is-visible');
+      mapFocusHud.setAttribute('aria-hidden', 'false');
+    }
+
+    syncMarqueeFocusState();
+    requestAnimationFrame(() => {
+      updateMapConnector();
+    });
+  }
+
+  if (mapSpecCountries) {
+    mapSpecCountries.addEventListener('pointerenter', () => {
+      mapMarqueeState.hovered = true;
+    });
+    mapSpecCountries.addEventListener('pointerleave', () => {
+      mapMarqueeState.hovered = false;
+    });
+    mapSpecCountries.addEventListener('focusin', () => {
+      mapMarqueeState.hovered = true;
+    });
+    mapSpecCountries.addEventListener('focusout', () => {
+      mapMarqueeState.hovered = false;
+    });
+  }
+
+  if (specCountryMarqueeTrack) {
+    specCountryMarqueeTrack.addEventListener('click', (e) => {
+      const chip = e.target.closest('.spec-country-chip');
+      if (!chip) return;
+      focusCountryOnMap(chip.dataset.countryCode);
+    });
+  }
+
+  if (views.map) {
+    views.map.addEventListener('click', (e) => {
+      if (!state.focusedCountry) return;
+      if (
+        e.target.closest('#map-focus-hud') ||
+        e.target.closest('.spec-country-chip') ||
+        e.target.closest('.region-btn') ||
+        e.target.closest('.circle-arrow-btn')
+      ) {
+        return;
+      }
+      clearCountryFocus();
+    });
+  }
+
+  window.addEventListener('resize', () => {
+    if (state.view === 'map' && state.activeRegion) {
+      measureMapMarquee(false);
+    }
+    if (state.view === 'map' && state.focusedCountry) {
+      updateMapConnector();
+    }
+  });
+
   function syncMapRegions() {
+    clearCountryFocus();
     regionButtons.forEach((btn) => {
       const isActive = btn.dataset.region === state.activeRegion;
       btn.classList.toggle('is-active', isActive);
@@ -420,42 +1288,18 @@ document.addEventListener('DOMContentLoaded', () => {
       layer.classList.toggle('is-visible', isVisible);
     });
 
-    // 切換時平滑歸回正中對齊白底（避免 instant 瞬間跳回造成抽幀感）
-    setParallaxTarget(0, 0, false);
+    syncBaseCoveredState();
+    renderSpecCountryPanel();
   }
 
   regionButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
+      clearMapScanVeil();
       const region = btn.dataset.region;
       // 單選邏輯：點擊未選項目直接切換；再次點擊已選項目則取消回到純白地圖
       state.activeRegion = state.activeRegion === region ? null : region;
       syncMapRegions();
     });
-  });
-
-  views.map.addEventListener('mousemove', (e) => {
-    if (state.view !== 'map' || !state.activeRegion) return;
-    const rect = mapStage.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-
-    const normX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
-    const normY = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
-    let offsetX = normX * MAX_PARALLAX_X;
-    let offsetY = normY * MAX_PARALLAX_Y;
-
-    // 限制總位移半徑不超過 MAX_PARALLAX_DIST，避免移到角落時疊加超出上限
-    const dist = Math.hypot(offsetX, offsetY);
-    if (dist > MAX_PARALLAX_DIST) {
-      const scale = MAX_PARALLAX_DIST / dist;
-      offsetX *= scale;
-      offsetY *= scale;
-    }
-
-    setParallaxTarget(offsetX, offsetY);
-  });
-
-  views.map.addEventListener('mouseleave', () => {
-    setParallaxTarget(0, 0);
   });
 
   mapToGalleryBtn.addEventListener('click', () => {
@@ -624,13 +1468,14 @@ document.addEventListener('DOMContentLoaded', () => {
     detailDiagramImg.src = `./img/plug-type-${data.id}.png`;
     detailDiagramImg.alt = `TYPE-${data.id} 平面規格圖`;
 
-    // 僅在該型號具備專屬 3D 插圖時載入 plug-3d-X.png，其餘直接使用平面規格圖避免 404
+    // 載入 A–O 各型號專屬 3D 插圖（保留平面規格圖 fallback 以防圖片載入失敗）
     const diagramFallback = `./img/plug-type-${data.id}.png`;
     detailPhotoImg.onerror = () => {
       detailPhotoImg.onerror = null;
       detailPhotoImg.src = diagramFallback;
     };
-    detailPhotoImg.src = data.photo || diagramFallback;
+    detailPhotoImg.dataset.plugType = data.id;
+    detailPhotoImg.src = data.photo || `./img/plug-3d-${data.id}.png`;
     detailPhotoImg.alt = `TYPE-${data.id} 實體示意圖`;
 
     detailCountries.textContent = data.countries;
@@ -647,6 +1492,20 @@ document.addEventListener('DOMContentLoaded', () => {
     setAccordionState(accordionSafety, toggleSafetyBtn, dropdownSafety, false, '安全指引與補充');
   }
 
+  // 滑鼠滑入「技術規格」或「安全指引與補充」欄位（含標題與正下方黑區）時各自自動展開；
+  // 收合僅透過點擊右上角 ✕ 觸發，且因使用 mouseenter，點擊關閉當下不會立即重複彈開
+  accordionSpecs.addEventListener('mouseenter', () => {
+    if (!accordionSpecs.classList.contains('is-open')) {
+      setAccordionState(accordionSpecs, toggleSpecsBtn, dropdownSpecs, true, '技術規格');
+    }
+  });
+
+  accordionSafety.addEventListener('mouseenter', () => {
+    if (!accordionSafety.classList.contains('is-open')) {
+      setAccordionState(accordionSafety, toggleSafetyBtn, dropdownSafety, true, '安全指引與補充');
+    }
+  });
+
   toggleSpecsBtn.addEventListener('click', () => {
     const nextOpen = !accordionSpecs.classList.contains('is-open');
     setAccordionState(accordionSpecs, toggleSpecsBtn, dropdownSpecs, nextOpen, '技術規格');
@@ -660,6 +1519,153 @@ document.addEventListener('DOMContentLoaded', () => {
   detailBackBtn.addEventListener('click', () => {
     switchView('gallery', { spec: state.spec, page: state.page });
   });
+
+  // 1-3 右側 PREV / BACK 循環切換（A–O 頭尾相連：O 按 PREV 跳回 A，A 按 BACK 跳回 O）
+  function flashPagerButton(btnEl) {
+    if (!btnEl) return;
+    if (btnEl._pressTimer) {
+      clearTimeout(btnEl._pressTimer);
+    }
+    btnEl.classList.add('is-pressed');
+    btnEl._pressTimer = setTimeout(() => {
+      btnEl.classList.remove('is-pressed');
+      btnEl._pressTimer = null;
+    }, 180);
+  }
+
+  function stepDetailPlug(delta, btnEl) {
+    const order = SPEC_GROUPS.all; // ['A' .. 'O']
+    const currentIdx = Math.max(0, order.indexOf(state.plugType));
+    const nextType = order[(currentIdx + delta + order.length) % order.length];
+    flashPagerButton(btnEl);
+    switchView('detail', { type: nextType });
+  }
+
+  if (detailPrevBtn) {
+    detailPrevBtn.addEventListener('click', () => stepDetailPlug(1, detailPrevBtn));
+  }
+
+  if (detailBackPlugBtn) {
+    detailBackPlugBtn.addEventListener('click', () => stepDetailPlug(-1, detailBackPlugBtn));
+  }
+
+  // 下圓插頭圖樣單一 rAF 慣性類 3D 微幅懸浮＋滑鼠視差（平滑混合、無頓挫與裁切）
+  const detailPhotoCircle = document.getElementById('detail-photo-circle');
+  const detailPhotoStage = document.getElementById('detail-photo-stage');
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const photo3d = {
+    rafId: null,
+    hovering: false,
+    hoverBlend: 0,
+    targetNx: 0,
+    targetNy: 0,
+    curRx: 0,
+    curRy: 0,
+    curTx: 0,
+    curTy: 0,
+    curScale: 1
+  };
+
+  function stepDetailPhoto3D(now) {
+    if (state.view !== 'detail' || reducedMotionQuery.matches || !detailPhotoStage) {
+      photo3d.rafId = null;
+      return;
+    }
+
+    const t = now * 0.001;
+    const hoverTarget = photo3d.hovering ? 1 : 0;
+    photo3d.hoverBlend += (hoverTarget - photo3d.hoverBlend) * 0.08;
+    const ambWeight = 1 - photo3d.hoverBlend * 0.78;
+
+    const targetRx = Math.sin(t * 1.15) * 1.8 * ambWeight + (-photo3d.targetNy * 6.5) * photo3d.hoverBlend;
+    const targetRy = Math.cos(t * 0.9) * 3.2 * ambWeight + (photo3d.targetNx * 8.0) * photo3d.hoverBlend;
+    const targetTx = (photo3d.targetNx * 4.0) * photo3d.hoverBlend;
+    const targetTy = Math.sin(t * 1.15 + 0.6) * 2.4 * ambWeight + (photo3d.targetNy * 4.0) * photo3d.hoverBlend;
+    const targetScale = 1 + 0.02 * photo3d.hoverBlend;
+
+    photo3d.curRx += (targetRx - photo3d.curRx) * 0.085;
+    photo3d.curRy += (targetRy - photo3d.curRy) * 0.085;
+    photo3d.curTx += (targetTx - photo3d.curTx) * 0.085;
+    photo3d.curTy += (targetTy - photo3d.curTy) * 0.085;
+    photo3d.curScale += (targetScale - photo3d.curScale) * 0.085;
+
+    detailPhotoStage.style.transform =
+      `rotateX(${photo3d.curRx.toFixed(2)}deg) rotateY(${photo3d.curRy.toFixed(2)}deg) ` +
+      `translate3d(${photo3d.curTx.toFixed(2)}px, ${photo3d.curTy.toFixed(2)}px, 0) ` +
+      `scale(${photo3d.curScale.toFixed(4)})`;
+
+    photo3d.rafId = requestAnimationFrame(stepDetailPhoto3D);
+  }
+
+  function syncDetailPhoto3D() {
+    if (!detailPhotoStage) return;
+    if (state.view === 'detail' && !reducedMotionQuery.matches) {
+      if (!photo3d.rafId) {
+        photo3d.rafId = requestAnimationFrame(stepDetailPhoto3D);
+      }
+    } else {
+      if (photo3d.rafId) {
+        cancelAnimationFrame(photo3d.rafId);
+        photo3d.rafId = null;
+      }
+      photo3d.hovering = false;
+      photo3d.hoverBlend = 0;
+      photo3d.targetNx = 0;
+      photo3d.targetNy = 0;
+      detailPhotoStage.style.transform = '';
+    }
+  }
+
+  if (detailPhotoCircle && detailPhotoStage) {
+    detailPhotoCircle.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const rect = detailPhotoCircle.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      let nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      let ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+      const dist = Math.hypot(nx, ny);
+      if (dist > 1) {
+        nx /= dist;
+        ny /= dist;
+      }
+      photo3d.hovering = true;
+      photo3d.targetNx = nx;
+      photo3d.targetNy = ny;
+    });
+
+    detailPhotoCircle.addEventListener('pointerleave', () => {
+      photo3d.hovering = false;
+      photo3d.targetNx = 0;
+      photo3d.targetNy = 0;
+    });
+  }
+
+  // 點擊下圓橘底插頭（A–O 皆支援）展開置中 3D 互動檢視視窗
+  const plug3DViewer = typeof window.createPlug3DViewer === 'function'
+    ? window.createPlug3DViewer({
+        getPlugMeta: (typeKey) => PLUG_DATA[typeKey],
+        onTypeChange: (nextType) => {
+          if (state.view === 'detail' && PLUG_DATA[nextType]) {
+            switchView('detail', { type: nextType, replaceHistory: true });
+          }
+        }
+      })
+    : null;
+
+  if (detailPhotoCircle && plug3DViewer) {
+    const openCurrentPlug3D = () => {
+      if (state.view !== 'detail') return;
+      plug3DViewer.open(state.plugType);
+    };
+
+    detailPhotoCircle.addEventListener('click', openCurrentPlug3D);
+    detailPhotoCircle.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openCurrentPlug3D();
+      }
+    });
+  }
 
   // =========================================
   // 8. 頂部導覽與側邊選單互動
@@ -689,9 +1695,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      if (plug3DViewer && typeof plug3DViewer.isOpen === 'function' && plug3DViewer.isOpen()) {
+        return;
+      }
+      clearCountryFocus();
       setDrawerOpen(false);
     }
-  });
+  }, true);
 
   window.addEventListener('popstate', () => {
     readStateFromUrl();
@@ -699,15 +1709,11 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // =========================================
-  // 9. 初始化畫面與預解碼大尺寸地圖圖層
+  // 9. 初始化純向量世界地圖與規格點陣
   // =========================================
-  document.querySelectorAll('.map-stage img').forEach((img) => {
-    if (typeof img.decode === 'function') {
-      img.decode().catch(() => {});
-    }
-  });
-
   readStateFromUrl();
+  renderBaseMapDots();
+  syncRegionOverlayDots();
   syncMapRegions();
   switchView(state.view, { replaceHistory: true });
 });

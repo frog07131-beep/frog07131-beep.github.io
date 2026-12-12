@@ -5,7 +5,7 @@
   /* 色彩規範 */
   --bg-black: #000000;
   --brand-orange: #E5550D;
-  --pill-gray: #D9D9D9;
+  --card-gray: #BEBBBA; /* 統一對齊全站標準中性灰 #BEBBBA */
   --pure-white: #FFFFFF;
   --text-muted: #464444;
   --hover-gray: #BEBBBA;
@@ -23,6 +23,7 @@
   --row-bar-h: 16.11vh;       /* 上下排框高 (180 / 1117) */
   --row-mid-h: 12.09vh;       /* 中排高 (135 / 1117) */
   --space-45-h: 4.03vh;       /* 上下內距 / 國家選項高 (45 / 1117) */
+  --space-90-h: 8.06vh;       /* 底部跑馬燈高度與底距 (90 / 1117) */
 
   /* 下拉選單比例 (與 search.css 統一) */
   --dropdown-gap: 1.34vh;     /* 15 / 1117 */
@@ -42,6 +43,7 @@
   /* 字級比例 (vw，與 search.css 統一) */
   --font-36: 2.08vw;          /* 36 / 1728 */
   --font-32: 1.85vw;          /* 32 / 1728 */
+  --font-24: 1.39vw;          /* 24 / 1728 */
   --font-20: 1.16vw;          /* 20 / 1728 */
   --font-14: 0.81vw;          /* 14 / 1728 */
   --font-10: max(10px, 0.58vw);
@@ -61,7 +63,9 @@ body {
   min-height: 100vh;
   background-color: var(--bg-black);
   color: var(--brand-orange);
-  font-family: 'Noto Sans TC', sans-serif;
+  /* 全站字體：英數優先 Inter，中文自動銜接 Noto Sans TC */
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  line-break: strict; /* 避頭點禁則處理：行首禁止出現標點符號 */
   overflow-x: hidden;
 }
 
@@ -70,6 +74,7 @@ body {
    ========================================= */
 .top-nav {
   position: relative;
+  z-index: 120;
   width: 100%;
   height: var(--nav-h);
   padding: 0 var(--nav-pad-x);
@@ -149,21 +154,27 @@ body {
 }
 
 /* =========================================
-4. 主視覺畫布與雙排架構 (保留原上排佔位，中排與下排維持原位不動)
+4. 主視覺畫布與雙排架構（垂直視覺置中於螢幕，並保留原本兩排間距 8.1vh）
    ========================================= */
 .canvas {
+  position: relative;
   width: 100%;
-  padding-top: var(--gap-top);
-  padding-bottom: var(--gap-bottom);
+  min-height: calc(100vh - var(--nav-h));
+  padding-top: 2.09vh;
+  padding-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .query-grid {
+  position: relative;
   width: 100%;
-  height: var(--main-h);
-  padding-top: 24.22vh; /* 原上排 16.11vh + 原排間距 8.11vh，讓查詢列與使用說明維持原位不上移 */
+  height: auto;
+  padding-top: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 12.13vh; /* 原 8.1vh + 45h (4.03vh)，配合上方下移 45h 使使用說明精準下移 90h */
 }
 
 /* =========================================
@@ -194,7 +205,7 @@ body {
   position: relative;
   width: 35.88vw; /* 620 / 1728 */
   height: 100%;
-  background-color: var(--pill-gray);
+  background-color: var(--pure-white); /* 膠囊底色改為純白 */
   border: var(--line-weight) solid var(--brand-orange);
   border-radius: 999px;
   transition: box-shadow 0.2s ease;
@@ -219,7 +230,7 @@ body {
 
 /* 未選取時顯示橘色佔位文字；選取後轉為黑色大字並顯示右側小標 */
 .pill-text {
-  font-family: 'Noto Sans TC', sans-serif;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
   font-size: var(--font-32);
   font-weight: 500;
   letter-spacing: 0.6em;
@@ -229,22 +240,34 @@ body {
   text-overflow: ellipsis;
 }
 
+.input-pill.has-value .pill-trigger {
+  padding-left: 3.13vw; /* 原 99w 往左移 45w -> 54w (54 / 1728 = 3.13vw) */
+  padding-right: 3.13vw;
+}
+
 .input-pill.has-value .pill-text {
+  font-size: var(--font-32);
+  letter-spacing: 0.6em;
   color: var(--bg-black);
 }
 
+/* 選取國家後，「出發地／目的地」標籤顯示於膠囊上方黑區並對齊國名左側 (3.13vw) */
 .pill-sublabel {
+  display: none;
+  position: absolute;
+  left: 3.13vw;
+  bottom: calc(100% + var(--line-weight) + var(--dropdown-gap));
+  line-height: 1.15;
   font-size: var(--font-20);
   font-weight: 500;
   letter-spacing: 0.15em;
-  color: var(--text-muted);
+  color: var(--hover-gray); /* #BEBBBA */
   white-space: nowrap;
-  opacity: 0;
-  transition: opacity 0.2s ease;
+  pointer-events: none;
 }
 
 .input-pill.has-value .pill-sublabel {
-  opacity: 1;
+  display: block;
 }
 
 /* 中間交換按鈕：置中重疊於兩顆膠囊之間 */
@@ -283,7 +306,7 @@ body {
   border: var(--line-weight) solid var(--brand-orange);
   border-radius: 999px;
   color: var(--bg-black);
-  font-family: 'Noto Sans TC', sans-serif;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
   font-size: var(--font-36);
   font-weight: 500;
   letter-spacing: 0.6em;
@@ -372,7 +395,7 @@ body {
 .option-item.disabled {
   opacity: 0.3;
   pointer-events: none;
-  background-color: var(--pill-gray);
+  background-color: var(--pure-white); /* 停用選項底色改為純白 */
   color: var(--bg-black);
 }
 
@@ -394,10 +417,11 @@ body {
   height: 100%;
   border: var(--line-weight) solid var(--brand-orange);
   border-left: none;
+  border-radius: 0 999px 999px 0;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding-right: var(--space-45-w);
+  padding-right: 4vw;
 }
 
 .box-guide-steps {
@@ -405,9 +429,10 @@ body {
   height: 100%;
   border: var(--line-weight) solid var(--brand-orange);
   border-right: none;
+  border-radius: 999px 0 0 999px;
   display: flex;
   align-items: center;
-  padding-left: var(--space-45-w);
+  padding-left: 4vw;
 }
 
 .step-list {
@@ -419,6 +444,75 @@ body {
 
 .step-list li {
   white-space: nowrap;
+}
+
+/* =========================================
+7-2. 底部 TYPE-A～TYPE-O 無縫跑馬燈（高度 45h、距使用說明橘框底緣 90h = 原 45h 再加 45h）
+   ========================================= */
+.travel-marquee {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 2.24vh + var(--space-90-h));
+  height: var(--space-45-h);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.travel-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+}
+
+.travel-marquee-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.travel-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: min(0.83vw, 1.28vh);
+  padding-right: var(--space-90-w);
+  flex-shrink: 0;
+}
+
+.travel-marquee-word {
+  display: inline-flex;
+  align-items: center;
+  gap: min(0.25vw, 0.39vh);
+}
+
+.travel-marquee-letter {
+  height: min(1.05vw, 1.63vh);
+  width: auto;
+  display: block;
+  object-fit: contain;
+  filter: url(#travel-orange-tint);
+}
+
+.travel-marquee-dash {
+  display: block;
+  width: min(0.42vw, 0.65vh);
+  height: min(0.14vw, 0.22vh);
+  background-color: var(--brand-orange);
+  flex-shrink: 0;
+}
+
+.travel-marquee-icon {
+  width: min(2.6vw, 4.03vh);
+  height: min(2.6vw, 4.03vh);
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: url(#travel-orange-tint);
 }
 
 /* =========================================
@@ -535,6 +629,11 @@ body {
   padding-left: 8px;
 }
 
+/* 目前所在頁面：選單文字變橘色 */
+.menu-nav-list a.is-current {
+  color: var(--brand-orange);
+}
+
 .menu-nav-arrow {
   width: 22px;
   height: 22px;
@@ -560,4 +659,297 @@ body {
 
 .menu-nav-list a.is-coming-soon:hover .menu-nav-arrow {
   transform: none;
+}
+
+
+/* ==================== 未選擇提示框（M3 dialog） ==================== */
+.m3-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  /* 消失：M3 emphasized accelerate，快速收掉 */
+  transition: opacity 0.2s cubic-bezier(0.3, 0, 0.8, 0.15);
+}
+
+.m3-dialog.open {
+  opacity: 1;
+  pointer-events: auto;
+  /* 出現：M3 emphasized decelerate，滑進來站穩 */
+  transition: opacity 0.35s cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+.m3-dialog-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(190, 187, 186, 0.5);
+  cursor: pointer;
+}
+
+/* 淺色底提示框：框內維持原本實色 #BEBBBA，上下保留 --nav-h 對稱淨空、左右對齊 80w 邊界 */
+.m3-dialog-box {
+  position: relative;
+  width: calc(100vw - var(--nav-pad-x) * 2);
+  height: calc(100vh - var(--nav-h) * 2);
+  padding: 6.8vh var(--space-90-w);
+  border-radius: var(--space-45-w);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--hover-gray);
+  --brand-orange: #E5550D;
+  color: var(--brand-orange);
+  /* 全站字體：英數優先 Inter，中文自動銜接 Noto Sans TC */
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  cursor: pointer;
+  outline: none;
+  transform: scale(0.96);
+  transition: transform 0.2s cubic-bezier(0.3, 0, 0.8, 0.15);
+}
+
+.m3-dialog.open .m3-dialog-box {
+  transform: scale(1);
+  transition: transform 0.35s cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+.m3-dialog-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.m3-dialog-title {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 56px);
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+/* 提示框內文：隨擴展畫面等比放大，維持品牌橘色並由 flex space-between 垂直置中 */
+.m3-dialog-text {
+  margin: 0;
+  font-size: clamp(18px, var(--font-24), 28px);
+  line-height: 1.6;
+  letter-spacing: 0.06em;
+  color: var(--brand-orange);
+  text-wrap: pretty; /* 避免提示內文換行殘留一兩字孤行 */
+}
+
+/* 出發地與目的地標籤列：貼齊底部內距並隨畫面比例等比放大 */
+.m3-dialog-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.39vw;
+  margin: 0;
+}
+
+/* 出發地／目的地未選提示標籤：框線、文字與左側虛線圓點統一為品牌橘色 */
+.m3-dialog-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.65vw;
+  height: clamp(42px, 5.2vh, 62px);
+  padding: 0 1.45vw 0 1.05vw;
+  border: max(1.5px, 0.11vw) solid var(--brand-orange);
+  border-radius: 0.7vw;
+  color: var(--brand-orange);
+  font-size: clamp(16px, var(--font-20), 24px);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.m3-dialog-chip::before {
+  content: '';
+  width: clamp(14px, 1.05vw, 20px);
+  height: clamp(14px, 1.05vw, 20px);
+  border: max(1.5px, 0.11vw) dashed currentColor;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ==================== 提示框關掉後：標出沒選的欄位 ==================== */
+.input-pill.is-missing {
+  border-color: #ffb4ab;
+  box-shadow: 0 0 0 0.15vw #ffb4ab;
+}
+
+.input-pill.is-shaking {
+  animation: pill-shake 0.3s ease;
+}
+
+@keyframes pill-shake {
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-4px); }
+}
+
+/* =========================================
+10. 查詢加載中遮罩（與 quiz.css Stage 3 完全一致）
+   ========================================= */
+body.is-loading .main-title {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.travel-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  background-color: var(--bg-black);
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.travel-loading.is-active {
+  display: flex;
+}
+
+.loading-center {
+  width: 100%;
+  height: 100%;
+  padding-top: 18vh;
+  padding-bottom: 16.11vh; /* 進度條與百分比群組底緣距螢幕底部精準 180h */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+}
+
+.loading-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8.06vh; /* 四圓 Logo 與下方提示文字間隔精準 90h */
+}
+
+.loading-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.2vh;
+}
+
+/* 與首頁／隨堂考同款之四圓順時針循環動態 Logo（270h / 270w） */
+.loading-logo {
+  width: min(15.63vw, 24.17vh);
+  height: min(15.63vw, 24.17vh);
+  display: block;
+  overflow: visible;
+}
+
+.loading-logo-piece {
+  will-change: transform;
+  animation-duration: 4.8s;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  animation-iteration-count: infinite;
+}
+
+.loading-logo-tl { animation-name: travelLogoOrbitTL; }
+.loading-logo-tr { animation-name: travelLogoOrbitTR; }
+.loading-logo-br { animation-name: travelLogoOrbitBR; }
+.loading-logo-bl { animation-name: travelLogoOrbitBL; }
+
+@keyframes travelLogoOrbitTL {
+  0%        { transform: translate(0, 0); }
+  15%, 25%  { transform: translate(39px, 0); }
+  40%, 50%  { transform: translate(39px, 39px); }
+  65%, 75%  { transform: translate(0, 39px); }
+  90%, 100% { transform: translate(0, 0); }
+}
+
+@keyframes travelLogoOrbitTR {
+  0%        { transform: translate(0, 0); }
+  15%, 25%  { transform: translate(0, 39px); }
+  40%, 50%  { transform: translate(-39px, 39px); }
+  65%, 75%  { transform: translate(-39px, 0); }
+  90%, 100% { transform: translate(0, 0); }
+}
+
+@keyframes travelLogoOrbitBR {
+  0%        { transform: translate(0, 0); }
+  15%, 25%  { transform: translate(-39px, 0); }
+  40%, 50%  { transform: translate(-39px, -39px); }
+  65%, 75%  { transform: translate(0, -39px); }
+  90%, 100% { transform: translate(0, 0); }
+}
+
+@keyframes travelLogoOrbitBL {
+  0%        { transform: translate(0, 0); }
+  15%, 25%  { transform: translate(0, -39px); }
+  40%, 50%  { transform: translate(39px, -39px); }
+  65%, 75%  { transform: translate(39px, 0); }
+  90%, 100% { transform: translate(0, 0); }
+}
+
+.loading-subtitle {
+  font-size: var(--font-20);
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  color: var(--card-gray);
+}
+
+/* 膠囊狀分段進度條（總寬 44.42vw，20 格等寬分段方塊貼合膠囊圓弧） */
+.loading-bar-track {
+  width: 44.42vw;
+  height: 4.2vh;
+  border: max(2px, 0.22vw) solid var(--brand-orange);
+  border-radius: 999px;
+  background-color: var(--bg-black);
+  padding: 0.6vh 0.56vw;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 0.38vw;
+}
+
+.loading-seg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: transparent;
+  border-radius: 0.22vw;
+  transition: background-color 0.08s ease;
+}
+
+.loading-seg:first-child {
+  border-radius: 999px 0.22vw 0.22vw 999px;
+}
+
+.loading-seg:last-child {
+  border-radius: 0.22vw 999px 999px 0.22vw;
+}
+
+.loading-seg.is-lit {
+  background-color: var(--brand-orange);
+}
+
+.loading-percent {
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: var(--font-24);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--pure-white);
+}
+
+/* 使用者開啟「減少動態效果」時：不縮放、不抖，只保留淡入與亮框 */
+@media (prefers-reduced-motion: reduce) {
+  .m3-dialog-box,
+  .m3-dialog.open .m3-dialog-box {
+    transform: none;
+  }
+
+  .input-pill.is-shaking {
+    animation: none;
+  }
+
+  .loading-logo-piece {
+    animation: none;
+  }
 }

@@ -5,7 +5,7 @@
   /* 色彩規範 */
   --bg-black: #000000;
   --brand-orange: #E5550D;
-  --card-gray: #D9D9D9;
+  --card-gray: #BEBBBA; /* 統一對齊全站標準中性灰 #BEBBBA */
   --pure-white: #FFFFFF;
   --text-muted: #464444;
 
@@ -56,12 +56,27 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* 1-1 地圖頁與 1-3 詳細介紹頁皆固定於單屏 100vh 內呈現，徹底隱藏右側捲軸與預留軌道 */
+html:has(body[data-view="map"]),
+html:has(body[data-view="detail"]) {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+
+body[data-view="map"],
+body[data-view="detail"] {
+  height: 100vh;
+  overflow: hidden;
+}
+
 body {
   width: 100%;
   min-height: 100vh;
   background-color: var(--bg-black);
+  line-break: strict; /* 避頭點禁則處理：行首禁止出現標點符號 */
   color: var(--brand-orange);
-  font-family: 'Noto Sans TC', sans-serif;
+  /* 全站字體：英數優先 Inter，中文自動銜接 Noto Sans TC */
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
   overflow-x: hidden;
 }
 
@@ -275,6 +290,13 @@ body[data-view="detail"] .bar-primary {
   padding-left: 8px;
 }
 
+/* 目前所在頁面：選單文字變橘色（地圖／圖鑑依 body 的 data-view 判斷） */
+body[data-view="map"] .menu-nav-list a[data-nav-view="map"],
+body[data-view="gallery"] .menu-nav-list a[data-nav-view="gallery"],
+body[data-view="detail"] .menu-nav-list a[data-nav-view="gallery"] {
+  color: var(--brand-orange);
+}
+
 .menu-nav-arrow {
   width: 22px;
   height: 22px;
@@ -308,6 +330,8 @@ body[data-view="detail"] .bar-primary {
 .circle-arrow-btn {
   width: var(--arrow-btn-size);
   height: var(--arrow-btn-size);
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
   border-radius: 50%;
   background-color: var(--brand-orange);
   border: none;
@@ -362,115 +386,246 @@ body[data-view="detail"] .bar-primary {
   height: 100vh;
   overflow: hidden;
   padding-top: var(--map-top);
+  transition: padding-top 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 地圖等比容器：鎖定白色底圖 1385×755 原始比例，讓橘色點與白點正中對齊 */
+.view-map.has-active-region {
+  padding-top: 9.0vh; /* 選取規格時微幅上移地圖，騰出下方跑馬燈空間 */
+}
+
+/* 地圖等比容器：鎖定白色底圖 1385×755 原始比例，點擊國家時裁切放大特寫不溢出 */
 .map-stage {
   position: relative;
   width: calc(var(--stage-w) * 0.8015); /* 1385 / 1728 */
   aspect-ratio: 1385 / 755;
   margin: 0 auto;
+  overflow: hidden;
+  border-radius: min(1.04vw, 18px);
 }
 
-.map-base-img {
+.map-zoom-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform 0.64s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 共用背景圖層群組：聚焦國家時統一整體調光，避免白點與橘點雙層半透明產生重影與色偏 */
+.map-backdrop-layers {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: fill;
-  display: block;
   pointer-events: none;
+  transition: opacity 0.38s ease;
 }
 
-/* 1-1-2 橘色覆蓋層群組：切換時正中對齊白底，滑鼠移動時微幅上下左右視差跟隨 */
+.map-stage.is-country-focused .map-backdrop-layers {
+  opacity: 0.42;
+}
+
+/* 1-1-1 純向量白點底圖（與 1-1-2、特寫圓點共用精準網格圓心與半徑，放大後邊緣無鋸齒與失真） */
+.map-base-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.map-base-dot {
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 切換任一規格與聚焦放大時同步隱藏被橘點覆蓋之白點，徹底消除白邊殘影與雙層重疊 */
+.map-base-dot.is-region-covered {
+  opacity: 0;
+}
+
+.map-stage.is-country-focused {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.map-connector-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 11;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease 0.22s;
+}
+
+.map-stage.is-country-focused .map-connector-svg.is-visible {
+  opacity: 1;
+}
+
+.map-connector-line {
+  fill: none;
+  stroke: var(--brand-orange);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 6 6;
+  animation: mapConnectorDash 1.4s linear infinite;
+}
+
+.map-connector-node {
+  fill: var(--brand-orange);
+  stroke: var(--card-gray);
+  stroke-width: 2;
+}
+
+.map-connector-target {
+  fill: var(--brand-orange);
+}
+
+@keyframes mapConnectorDash {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.map-country-dots-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.country-dot-pulse {
+  fill: none;
+  stroke: #E5550D;
+  stroke-width: 6;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: countryBeaconPulse 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.country-dot-core {
+  fill: #E5550D;
+  stroke: var(--card-gray);
+  stroke-width: 4;
+}
+
+@keyframes countryBeaconPulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.92;
+  }
+  70% {
+    transform: scale(2.05);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.05);
+    opacity: 0;
+  }
+}
+
+/* 37 橫排獨立黑幕遮罩：逐排（1→2→3→4...）各自從右往左（←）逐點打字般揭開白點 */
+.map-scan-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.map-scan-row {
+  position: absolute;
+  background: var(--bg-black);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+.map-stage.is-map-scanning .map-scan-row {
+  animation: mapRowTypeRTL var(--row-dur, 420ms) steps(var(--row-steps, 30), end) var(--row-delay, 0ms) both;
+}
+
+/* 掃描動態結束或使用者點擊規格後隱藏黑幕遮罩，確保橘點後方白底永遠不會被遮擋 */
+.map-stage:not(.is-map-scanning) .map-scan-veil {
+  display: none;
+}
+
+@keyframes mapRowTypeRTL {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-scan-veil {
+    display: none;
+  }
+}
+
+/* 1-1-2 向量橘點覆蓋層群組：切換時與純向量白底點陣圓心零誤差對齊；不強制獨立合成層以避免放大失真 */
 .map-overlay-group {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
+  z-index: 3;
 }
 
-/* 維持 GPU 合成層常駐（不切換 visibility），避免大尺寸地圖 PNG 切換時重新上傳紋理造成抽幀 */
 .map-region-layer {
   position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  will-change: opacity;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.28s;
 }
 
 .map-region-layer.is-visible {
   opacity: 1;
+  visibility: visible;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
 }
 
-.map-region-layer > img {
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
-  display: block;
-}
-
-/* 各區橘色覆蓋層像素校準比例 (與 map-base.png 點陣中心 96%–98% 精準重疊) */
-.layer-usa {
-  left: 0%;
-  top: 0%;
-  width: 92.3922%;
-  height: 72.8850%;
-}
-
-.layer-mainland {
-  left: 28.0144%;
-  top: 0%;
-  width: 71.9805%;
-  height: 100.0331%;
-}
-
-.layer-uk {
-  left: 45.7040%;
-  top: 24.5033%;
-  width: 33.5968%;
-  height: 51.1152%;
-}
-
-/* 舊英規格雙圖層直接以 1385×755 地圖座標系獨立對齊 */
-.layer-old-uk {
+/* 四區向量點陣統一對齊 3200×1745 SVG 網格 */
+.map-region-layer .region-sync-dots-svg {
+  position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  display: block;
+  pointer-events: none;
 }
 
-.layer-old-uk .old-uk-map2 {
-  position: absolute;
-  left: 29.4585%;
-  top: 32.4503%;
-  width: 69.0762%;
-  height: 62.0922%;
-  object-fit: fill;
-}
-
-.layer-old-uk .old-uk-map1 {
-  position: absolute;
-  left: 51.4801%;
-  top: 40.6623%;
-  width: 24.9635%;
-  height: 43.1237%;
-  object-fit: fill;
-}
-
-/* 左下角「插座 世界地圖」標題區 (x=214, y=716 -> 相對於 stage 163, 130) */
+/* 左下角「插座 世界地圖」標題區 (原 3.66% 左移 45w -> 0.41%，原 4.5% 上移 45h -> 10.46%；國家放大時平滑淡出避免遮擋) */
 .map-title-block {
   position: absolute;
-  left: 3.66%;     /* (214 - 163) / 1394 */
-  bottom: 4.5%;
+  left: 0.41%;
+  bottom: 10.46%;
+  z-index: 5;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  z-index: 4;
+  transition: opacity 0.28s ease, transform 0.32s ease;
+}
+
+.map-stage.is-country-focused .map-title-block {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
 }
 
 .map-heading {
@@ -488,7 +643,7 @@ body[data-view="detail"] .bar-primary {
   background-color: var(--brand-orange);
 }
 
-/* 下方四組規格按鈕與右下箭頭 (top: 942 / 1117 = 84.33vh) */
+/* 下方四組規格按鈕與右下箭頭 (top: 942 / 1117 = 84.33vh；顯示國家資訊列時平滑下移至 88.2vh) */
 .map-controls {
   position: absolute;
   top: var(--map-controls-top);
@@ -499,6 +654,374 @@ body[data-view="detail"] .bar-primary {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  transition: top 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.view-map.has-active-region .map-controls {
+  top: 86.8vh;
+}
+
+/* 點擊規格後展開之無框國家跑馬燈列（20 級字・20% 字距，無外框純黑融合呈現） */
+.map-spec-countries {
+  position: absolute;
+  left: 4.63vw;
+  right: 4.63vw;
+  top: 78.6vh;
+  height: 5.8vh;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.view-map.has-active-region .map-spec-countries.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.map-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+}
+
+.map-marquee-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.spec-country-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.52vw;
+  padding: 0.45vh 2.4vw 0.45vh 0.2vw;
+  border: none;
+  background: transparent;
+  color: var(--pure-white);
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.spec-country-chip:hover,
+.spec-country-chip:focus-visible {
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.spec-country-pin {
+  width: max(11px, calc(var(--stage-w) * 0.0085));
+  height: max(14px, calc(var(--stage-w) * 0.0106));
+  color: var(--brand-orange);
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.spec-country-chip:hover .spec-country-pin,
+.spec-country-chip:focus-visible .spec-country-pin {
+  transform: scale(1.12);
+}
+
+.spec-country-name {
+  font-size: var(--font-20); /* 20 級 */
+  font-weight: 400;
+  letter-spacing: 0.2em;     /* 20% 字距 */
+  color: var(--pure-white);
+  transition: color 0.2s ease;
+}
+
+.spec-country-code {
+  font-size: max(11px, calc(var(--stage-w) * 0.0072));
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--card-gray);
+  transition: color 0.2s ease;
+}
+
+.spec-country-chip.is-focused .spec-country-name,
+.spec-country-chip:hover .spec-country-name,
+.spec-country-chip:focus-visible .spec-country-name {
+  color: var(--brand-orange);
+}
+
+.spec-country-chip.is-focused .spec-country-code,
+.spec-country-chip:hover .spec-country-code,
+.spec-country-chip:focus-visible .spec-country-code {
+  color: var(--pure-white);
+}
+
+/* ==================== 地圖放大特寫對側資訊小卡（不遮擋該國點位） ==================== */
+.map-focus-hud {
+  position: absolute;
+  top: 50%;
+  left: 1.8%;
+  right: auto;
+  z-index: 12;
+  width: min(440px, 37%);
+  max-height: 92%;
+  overflow-y: auto;
+  padding: 2.1vh 1.45vw;
+  border-radius: min(1.25vw, 20px);
+  background: rgba(12, 12, 15, 0.92);
+  border: 1px solid rgba(229, 85, 13, 0.56);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 1.45vh;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%) scale(0.95);
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.map-focus-hud.is-right {
+  left: auto;
+  right: 1.8%;
+}
+
+.map-focus-hud.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%) scale(1);
+}
+
+.focus-hud-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.8vw;
+  padding-bottom: 1.0vh;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.focus-hud-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55vw;
+  min-width: 0;
+}
+
+.focus-hud-name {
+  font-size: var(--font-20);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--pure-white);
+  white-space: nowrap;
+}
+
+.focus-hud-code {
+  font-size: max(11px, calc(var(--stage-w) * 0.0072));
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--brand-orange);
+}
+
+.focus-hud-plugs {
+  display: flex;
+  flex-direction: column;
+  gap: 5.03vh; /* 原 1.0vh + 45h (45 / 1117) */
+}
+
+.focus-hud-plug-row {
+  display: flex;
+  align-items: center;
+  gap: 0.95vw;
+}
+
+.focus-hud-orb {
+  position: relative;
+  width: min(74px, 5.4vw);
+  height: min(74px, 5.4vw);
+  border-radius: 50%;
+  border: none;
+  background-color: var(--brand-orange);
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.focus-hud-orb:hover,
+.focus-hud-orb:focus-visible {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 3px rgba(229, 85, 13, 0.42);
+  outline: none;
+}
+
+.focus-hud-orb img {
+  width: 74%;
+  height: 74%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.focus-hud-plug-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42vh;
+  min-width: 0;
+}
+
+.focus-hud-type-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5vw;
+}
+
+.focus-hud-socket-icon {
+  width: calc(var(--font-20) * 1.15);
+  height: calc(var(--font-20) * 1.15);
+  object-fit: contain;
+  filter: invert(1);
+  display: block;
+  flex-shrink: 0;
+}
+
+.focus-hud-type {
+  font-size: var(--font-20);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--brand-orange);
+  white-space: nowrap;
+}
+
+.focus-hud-role {
+  font-size: var(--font-20);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--card-gray);
+  white-space: nowrap;
+}
+
+.focus-hud-tip {
+  font-size: var(--font-20);
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  color: var(--card-gray);
+  line-break: strict;
+  text-wrap: pretty;
+  padding-top: 1.05vh;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.focus-hud-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65vw;
+  padding-top: 0.4vh;
+}
+
+.focus-hud-action-btn,
+.focus-hud-action-link {
+  padding: 0.55vh 0.95vw;
+  border-radius: 999px;
+  border: 1px solid var(--brand-orange);
+  background: transparent;
+  color: var(--brand-orange);
+  font-family: inherit;
+  font-size: max(11px, calc(var(--stage-w) * 0.0068));
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.focus-hud-action-btn:hover,
+.focus-hud-action-btn:focus-visible,
+.focus-hud-action-link:hover,
+.focus-hud-action-link:focus-visible {
+  background-color: var(--brand-orange);
+  border-color: var(--brand-orange);
+  color: var(--bg-black);
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-connector-line {
+    animation: none;
+  }
+  .map-spec-countries {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .map-marquee-group[aria-hidden="true"] {
+    display: none;
+  }
+
+  .map-zoom-canvas,
+  .map-backdrop-layers,
+  .map-region-layer,
+  .map-base-dot,
+  .map-focus-hud,
+  .focus-hud-orb {
+    transition-duration: 0.01ms !important;
+  }
+
+  .country-dot-pulse {
+    animation: none;
+    opacity: 0.65;
+  }
+}
+
+/* 等上方點陣地圖動態完成（~2.55s）後，下方按鈕由右至左逐一滑入（對齊首頁 heroNavSlideIn 手感，採 translate 避開 hover transform 衝突） */
+.map-controls.is-map-entering .region-btn,
+.map-controls.is-map-entering .circle-arrow-btn {
+  animation: mapBtnSlideInRight 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.map-controls.is-map-entering .circle-arrow-btn { animation-delay: 2.58s; }
+.map-controls.is-map-entering .region-btn:nth-child(4) { animation-delay: 2.80s; }
+.map-controls.is-map-entering .region-btn:nth-child(3) { animation-delay: 3.02s; }
+.map-controls.is-map-entering .region-btn:nth-child(2) { animation-delay: 3.24s; }
+.map-controls.is-map-entering .region-btn:nth-child(1) { animation-delay: 3.46s; }
+
+@keyframes mapBtnSlideInRight {
+  from {
+    opacity: 0;
+    translate: 44px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-controls.is-map-entering .region-btn,
+  .map-controls.is-map-entering .circle-arrow-btn {
+    animation: none;
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 .map-btn-group {
@@ -561,7 +1084,7 @@ body[data-view="detail"] .bar-primary {
 }
 
 .region-label {
-  font-family: 'Noto Sans TC', sans-serif;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
   font-size: var(--font-40);
   font-weight: 400;
   line-height: 1.25;
@@ -633,7 +1156,7 @@ body[data-view="detail"] .bar-primary {
   background: transparent;
   border: none;
   border-bottom-left-radius: var(--card-radius);
-  font-family: 'Noto Sans TC', sans-serif;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
   font-size: var(--font-32);
   font-weight: 500;
   letter-spacing: 0.1em;
@@ -713,14 +1236,14 @@ body[data-view="detail"] .bar-primary {
   display: block;
 }
 
-/* 右下灰色條塊：預設佔右側 66.07%，滑入時向左滑展成滿版確認軌道 */
+/* 右下純白條塊：預設佔右側 66.07%，滑入時向左滑展成滿版確認軌道 */
 .plug-card-gray-bar {
   position: absolute;
   right: 0;
   bottom: 0;
   width: 66.07%;
   height: 16.67%;
-  background-color: var(--card-gray);
+  background-color: var(--pure-white);
   pointer-events: none;
   transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -819,8 +1342,10 @@ body[data-view="detail"] .bar-primary {
    8. VIEW 3: 1-3 插頭詳細介紹頁 (完全依 1-3-K 與 1-3-F 間距規範)
    ======================================================================== */
 .view-detail {
+  height: 100vh;
   background-color: var(--bg-black);
-  padding-bottom: 8vh;
+  padding-bottom: 0;
+  overflow: hidden;
 }
 
 /* 上半部橘色主視覺區 (height: 581 / 1117 = 52.01vh) */
@@ -831,20 +1356,20 @@ body[data-view="detail"] .bar-primary {
   background-color: var(--brand-orange);
 }
 
-/* 左上 TYPE - [X] 標題群組 (left: 122 / 1728 = 7.06vw, top: 175 / 1117 = 15.67vh, width: 573 / 1728 = 33.16vw) */
+/* 左上 TYPE - [X] 標題群組：以 fit-content 緊密貼合上方 TYPE - [A～O] 的實際左右緣，讓下方英／中文精準左右切齊 */
 .detail-section-heading {
   position: absolute;
   left: 7.06vw;
   top: 15.67vh;
-  width: 33.16vw;
+  width: fit-content;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 2.24vh; /* 24–25 / 1117 */
 }
 
 .detail-type-letters {
-  width: 100%;
+  width: auto;
   height: min(8.15vh, 5.27vw); /* 91 / 1117 */
   display: flex;
   align-items: center;
@@ -876,11 +1401,13 @@ body[data-view="detail"] .bar-primary {
   flex-shrink: 0;
 }
 
+/* 副標列：撐滿 TYPE - [A～O] 寬度，英文代號靠左對齊 T、中文敘述靠右對齊型號字母 */
 .detail-subheading {
+  width: 100%;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 2.2vw; /* 1-3-K/F 副標間距 */
+  justify-content: space-between;
+  gap: 1.5vw;
   font-size: var(--font-20);
   font-weight: 300;
   letter-spacing: 0.1em;
@@ -888,10 +1415,20 @@ body[data-view="detail"] .bar-primary {
   white-space: nowrap;
 }
 
-/* 右側雙圓圖示組 (left: 1200 / 1728 = 69.44vw, top: 130 / 1117 = 11.64vh, gap: 90 / 1117 = 8.06vh) */
+.detail-serial {
+  text-align: left;
+}
+
+/* 抵銷最後一字的 letter-spacing (0.1em)，讓中文敘述視覺右緣與上方型號字母完全切齊 */
+.detail-desc {
+  text-align: right;
+  margin-right: -0.1em;
+}
+
+/* 右側雙圓圖示組 (依 Figma 1-3-K 座標 left: 1142 / 1728 = 66.09vw，避開右側 PREV/BACK 切換鈕) */
 .detail-image-group {
   position: absolute;
-  left: 69.44vw;
+  left: 66.09vw;
   top: 11.64vh;
   width: var(--detail-circle-size);
   display: flex;
@@ -919,33 +1456,99 @@ body[data-view="detail"] .bar-primary {
 }
 
 .detail-photo-circle {
+  position: relative;
   width: var(--detail-circle-size);
   height: var(--detail-circle-size);
   border-radius: 50%;
   background-color: var(--brand-orange);
-  padding: 10.6%; /* 43 / 406 */
+  padding: 12.5%; /* 預留微幅 3D 擺動與傾斜安全留白，避免插頭邊緣或線尾被圓框裁切 */
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  perspective: 1100px;
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
 }
 
+.detail-photo-circle:hover,
+.detail-photo-circle:focus-visible {
+  transform: scale(1.03);
+  box-shadow: 0 0 0 3px rgba(229, 85, 13, 0.45), 0 1.4vh 3.2vh rgba(229, 85, 13, 0.28);
+  outline: none;
+}
+
+.detail-photo-circle:active {
+  transform: scale(0.99);
+}
+
+/* 下圓底部「3D 檢視」微提示膠囊：提示使用者點擊可展開 3D 立體檢視 */
+.detail-photo-3d-badge {
+  position: absolute;
+  bottom: 7.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.48vh 1.05vw 0.48vh calc(1.05vw + 0.16em);
+  border-radius: 999px;
+  background-color: rgba(0, 0, 0, 0.78);
+  color: var(--pure-white);
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: max(11px, calc(var(--stage-w) * 0.0075));
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0.86;
+  transition: background-color 0.22s ease, color 0.22s ease, opacity 0.22s ease, transform 0.22s ease;
+}
+
+.detail-photo-circle:hover .detail-photo-3d-badge,
+.detail-photo-circle:focus-visible .detail-photo-3d-badge {
+  background-color: var(--bg-black);
+  color: var(--brand-orange);
+  opacity: 1;
+  transform: translateX(-50%) translateY(-2px);
+}
+
+/* 類 3D 互動舞台：由單一 rAF 慣性循環統一驅動微幅懸浮與滑鼠傾斜，避免 CSS 動畫與 transition 打架 */
+.detail-photo-3d-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* 下圓內插頭立體插圖：統一以 100% × 100% + object-fit: contain 等比填滿安全內框 */
 .detail-photo-circle img {
+  width: 100%;
+  height: 100%;
   max-width: 100%;
   max-height: 100%;
-  width: auto;
-  height: auto;
   object-fit: contain;
   display: block;
+  user-select: none;
+  pointer-events: none;
 }
 
-/* 下半部黑色背景資訊區 (left: 80 / 1728 = 4.63vw, top 距 581 -> 668 = 87h = 7.79vh) */
+@media (prefers-reduced-motion: reduce) {
+  .detail-photo-3d-stage {
+    transform: none !important;
+  }
+}
+
+/* 下半部黑色背景資訊區（收斂於 100vh 單屏剩餘高度內，不產生垂直捲軸） */
 .detail-info-section {
   position: relative;
   width: 100%;
-  padding-top: 7.79vh;  /* (668 - 581) / 1117 */
+  height: calc(100vh - var(--detail-hero-h));
+  padding-top: 5.2vh;
   padding-left: var(--nav-pad-x);
   padding-right: 34vw;  /* 避開右側 406px 雙圓圖示 */
+  overflow: hidden;
 }
 
 .detail-info-columns {
@@ -954,8 +1557,10 @@ body[data-view="detail"] .bar-primary {
   gap: 2.31vw; /* 40 / 1728 (1-3-F: 39, 1-3-K: 40) */
 }
 
+/* 兩欄資訊卡：保留正下方黑色區域的最小高度，讓滑鼠滑入標題或其正下方即可各自感應展開（不超出單屏避免多餘捲軸） */
 .detail-accordion {
   flex-shrink: 0;
+  min-height: 32vh;
 }
 
 #accordion-specs {
@@ -1050,24 +1655,24 @@ body[data-view="detail"] .bar-primary {
 .detail-accordion.is-open .detail-dropdown {
   grid-template-rows: 1fr;
   opacity: 1;
-  margin-top: 3.85vh; /* 42–44 / 1117 */
+  margin-top: 2.8vh;
 }
 
 .detail-dropdown-inner {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 0.4vh;
+  gap: 0.35vh;
 }
 
 .spec-info-row {
   display: flex;
   align-items: flex-start;
   gap: 2.60vw; /* 45 / 1728 (1-3-F: 45, 1-3-K: 44) */
-  min-height: 4.03vh; /* 45 / 1117 */
+  min-height: 3.4vh;
   font-size: var(--font-20);
   font-weight: 300;
-  line-height: 1.5;
+  line-height: 1.46;
   color: var(--pure-white);
 }
 
@@ -1081,6 +1686,7 @@ body[data-view="detail"] .bar-primary {
 .spec-info-value {
   flex: 1;
   letter-spacing: 0.1em;
+  text-wrap: pretty; /* 避免說明文字換行殘留一兩字孤行 */
 }
 
 .spec-val-mono {
@@ -1114,7 +1720,7 @@ body[data-view="detail"] .bar-primary {
   border: var(--line-weight) solid var(--bg-black);
   background-color: var(--brand-orange);
   color: var(--bg-black);
-  font-family: 'Noto Sans TC', sans-serif;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
   font-size: var(--font-16);
   font-weight: 500;
   letter-spacing: 0.15em;
@@ -1136,4 +1742,278 @@ body[data-view="detail"] .bar-primary {
 
 .detail-back-btn:hover img {
   filter: invert(41%) sepia(93%) saturate(2258%) hue-rotate(4deg) brightness(95%) contrast(94%);
+}
+
+/* 1-3 右側循環切換按鈕組 (對應 Figma 1-3-K button-arrow-prev / button-arrow-back)
+   右側對齊 Menu 右緣 (right: 4.63vw)，兩顆間距 90h (8.06vh)，以橘黑中線 (52.01vh) 垂直置中 */
+.detail-pager-nav {
+  position: absolute;
+  right: var(--nav-pad-x);
+  top: var(--detail-hero-h);
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8.06vh; /* 90 / 1117，上下各距中線 45h */
+  z-index: 15;
+}
+
+.detail-pager-btn {
+  width: var(--arrow-btn-size);
+  height: var(--arrow-btn-size);
+  border-radius: 50%;
+  border: var(--line-weight) solid currentColor;
+  background-color: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6%;
+  padding: 4% 0 0;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    transform 0.18s ease;
+}
+
+.detail-pager-btn:hover {
+  transform: scale(1.06);
+}
+
+/* 上方 PREV（橘底黑框黑字黑箭頭） */
+.detail-pager-prev {
+  color: var(--bg-black);
+}
+
+/* 下方 BACK（黑底橘框橘字橘箭頭） */
+.detail-pager-back {
+  color: var(--brand-orange);
+}
+
+/* 點擊時反白：純白底（PREV 維持黑字黑箭頭、BACK 維持橘字橘箭頭） */
+.detail-pager-prev:active,
+.detail-pager-prev.is-pressed {
+  background-color: var(--pure-white);
+  border-color: var(--pure-white);
+  color: var(--bg-black);
+  transform: scale(0.97);
+}
+
+.detail-pager-back:active,
+.detail-pager-back.is-pressed {
+  background-color: var(--pure-white);
+  border-color: var(--pure-white);
+  color: var(--brand-orange);
+  transform: scale(0.97);
+}
+
+/* 純程式繪製直角箭頭（不使用圖片） */
+.detail-pager-chevron {
+  width: 32%;
+  height: 32%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+  display: block;
+}
+
+.detail-pager-label {
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: calc(var(--arrow-btn-size) * 0.165);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  padding-left: 0.16em;
+  color: currentColor;
+}
+
+/* ========================================================================
+   9. 1-3 插頭 3D 互動檢視彈窗（置中展開、背景暗化、橘黑白品牌視覺）
+   ======================================================================== */
+.plug-3d-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+.plug-3d-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.plug-3d-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.plug-3d-box {
+  position: relative;
+  z-index: 2;
+  width: min(1080px, 88vw);
+  height: min(720px, 84vh);
+  background-color: #0D0D0F;
+  border: 2px solid var(--brand-orange);
+  border-radius: 28px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.65);
+  transform: translateY(18px) scale(0.95);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.plug-3d-modal.is-open .plug-3d-box {
+  transform: translateY(0) scale(1);
+}
+
+/* 頂部資訊與視角控制列（左右內距 45w = 2.60vw） */
+.plug-3d-topbar {
+  padding: 18px 2.60vw; /* 左右 45 / 1728 = 45w */
+  background-color: var(--bg-black);
+  border-bottom: 1px solid rgba(229, 85, 13, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.plug-3d-identity {
+  display: flex;
+  align-items: center;
+  gap: 2.60vw; /* 45 / 1728 = 45w */
+  min-width: 0;
+}
+
+/* 左上 TYPE - X：純品牌橘字、無底框 */
+.plug-3d-type-badge {
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--brand-orange);
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+
+.plug-3d-serial {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--pure-white);
+  white-space: nowrap;
+}
+
+.plug-3d-desc {
+  font-size: 14px;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.68);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plug-3d-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.plug-3d-preset {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background-color: rgba(255, 255, 255, 0.06);
+  color: var(--pure-white);
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.plug-3d-preset:hover,
+.plug-3d-preset.is-active {
+  background-color: var(--pure-white);
+  border-color: var(--pure-white);
+  color: var(--bg-black);
+}
+
+.plug-3d-preset.is-toggle[aria-pressed="true"] {
+  background-color: var(--brand-orange);
+  border-color: var(--brand-orange);
+  color: var(--bg-black);
+  font-weight: 700;
+}
+
+/* 3D 畫布舞台：中性深灰棚拍漸層，讓橘、黑、白三色機身皆具高立體對比 */
+.plug-3d-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: radial-gradient(circle at 50% 45%, #38383E 0%, #1F1F24 52%, #111114 100%);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  overflow: hidden;
+}
+
+.plug-3d-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.plug-3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.plug-3d-hint {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 16px;
+  border-radius: 999px;
+  background-color: rgba(0, 0, 0, 0.48);
+  color: #BEBBBA;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-map,
+  .map-controls,
+  .map-spec-countries,
+  .plug-3d-modal,
+  .plug-3d-box,
+  .detail-photo-circle,
+  .detail-photo-3d-badge {
+    transition-duration: 0.01ms !important;
+  }
 }

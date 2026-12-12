@@ -7,8 +7,11 @@
     <link rel="icon" href="./img/button-logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/home.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/home.css?v=20261211f">
+  <link rel="stylesheet" href="./css/i18n.css">
+  <!-- 音效開關按鈕樣式 -->
+  <link rel="stylesheet" href="./css/sound.css?v=20261210m">
 </head>
 <body>
 
@@ -59,7 +62,7 @@
           </a>
         </li>
         <li>
-          <a href="#" class="is-coming-soon" aria-disabled="true" title="尚未製作，敬請期待" onclick="return false;">
+          <a href="./info.html">
             <span>資訊與文章</span>
             <img src="./img/arrow-menu.svg" alt="" class="menu-nav-arrow" aria-hidden="true">
           </a>
@@ -76,8 +79,27 @@
 
   <!-- ==================== 0-0 首頁主視覺 (依 Figma 0-0 畫面構成) ==================== -->
   <main class="hero">
-    <!-- 橘底 + 黑色流線面板底圖 -->
-    <img class="hero-bg" src="./img/home-bg-panel.png" alt="" aria-hidden="true">
+    <!-- 程式繪製之純向量黑色流線背板 (1728 × 1117 比例基準，R=191 均勻圓角與斜切順接) -->
+    <svg class="hero-bg" viewBox="0 0 1728 1117" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true">
+      <path
+        d="M 47 276
+           A 191 191 0 0 1 238 85
+           H 1274.85
+           A 191 191 0 0 1 1357.12 103.63
+           L 1586.27 212.99
+           A 191 191 0 0 1 1695 385.37
+           V 886
+           A 191 191 0 0 1 1504 1077
+           H 993.09
+           A 191 191 0 0 1 907.67 1056.84
+           L 626.33 916.16
+           A 191 191 0 0 0 540.91 896
+           H 238
+           A 191 191 0 0 1 47 705
+           Z"
+        fill="#000000"
+      />
+    </svg>
 
     <!-- 左上品牌字標 PLUG IN (x=12.5%, y=22.6%) -->
     <h1 class="hero-title" aria-label="PLUG IN">
@@ -101,8 +123,8 @@
     <nav class="hero-nav" aria-label="主要功能導覽">
       <a href="./guide.html?view=map" class="hero-nav-link">插頭圖鑑</a>
       <a href="./travel.html" class="hero-nav-link">旅行查詢器</a>
-      <a href="#" class="hero-nav-link is-coming-soon" aria-disabled="true" title="尚未製作，敬請期待" onclick="return false;">資訊&amp;文章</a>
-      <a href="./quiz.html" class="hero-nav-link">小測驗</a>
+      <a href="./info.html" class="hero-nav-link">資訊&amp;文章</a>
+      <a href="./quiz.html" class="hero-nav-link">隨堂考</a>
     </nav>
 
     <!-- 右下角橘色四圓品牌標誌 (x=74.6%, y=64.8%，內嵌 SVG 供四圓順時針循環位移) -->
@@ -113,13 +135,24 @@
       <path class="hero-logo-piece hero-logo-br" d="M70 54.5C70 63.0604 63.0604 70 54.5 70C45.9396 70 39 63.0604 39 54.5C39 45.9396 45.9396 39 54.5 39C63.0604 39 70 45.9396 70 54.5Z" fill="#E5550D"/>
     </svg>
 
-    <!-- 左下角橘底上的兩顆黑色圓點裝飾 (與 0-0 畫面一致) -->
-    <div class="hero-bottom-dots" aria-hidden="true">
-      <span class="hero-dot"></span>
-      <span class="hero-dot"></span>
+    <!-- 左下角橘底上的兩顆黑色圓按鈕（左為全站音效兩階開關，右為全站中英文切換按鈕） -->
+    <div class="hero-bottom-dots">
+      <button type="button" class="hero-dot hero-circle-btn hero-sound-btn" id="hero-sound-btn" data-sound-toggle data-sound-level="3" data-no-i18n aria-pressed="true" aria-label="關閉音效">
+        <svg class="hero-sound-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path class="hero-sound-speaker" d="M4 12h6l8-7v22l-8-7H4z" fill="currentColor"/>
+          <path class="hero-sound-wave" d="M22 11.5a6 6 0 0 1 0 9"/>
+          <path class="hero-sound-wave" d="M25.5 7.5a11.5 11.5 0 0 1 0 17"/>
+          <path class="hero-sound-cross" d="M22 12l8 8M30 12l-8 8"/>
+        </svg>
+      </button>
+      <button type="button" class="hero-dot hero-circle-btn hero-lang-btn" id="lang-toggle-btn" data-lang-toggle data-no-i18n aria-pressed="false" aria-label="切換為英文 (Switch to English)">EN</button>
     </div>
   </main>
 
-  <script src="./js/home.js"></script>
+  <script src="./js/i18n.js?v=20261211o"></script>
+  <script src="./js/home.js?v=20261211d"></script>
+  <!-- 全站音效 -->
+  <script src="./js/sound.js?v=20261212k"></script>
+  <script src="./js/idle-redirect.js"></script>
 </body>
 </html>
