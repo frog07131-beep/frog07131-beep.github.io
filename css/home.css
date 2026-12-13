@@ -1039,10 +1039,10 @@ html.lang-en .egg-pillar-tag {
   background-color: rgba(229, 85, 13, 0.04);
 }
 
-/* 卡片觸發列保留上方 +45h 空間，移除標題下方額外 +45h 以收斂合起與展開後的底部留白 */
+/* 卡片觸發列保留上方 +45h 空間，不論展開或未展開底部皆統一設為 90h (8.06vh) */
 .egg-team-trigger {
   width: 100%;
-  padding: clamp(28px, calc(2vh + var(--space-45-h)), 67px) clamp(18px, 1.8vw, 26px) clamp(16px, 2vh, 22px);
+  padding: clamp(28px, calc(2vh + var(--space-45-h)), 67px) clamp(18px, 1.8vw, 26px) var(--space-90-h);
   border: none;
   background: transparent;
   color: inherit;

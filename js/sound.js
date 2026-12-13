@@ -30,6 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
     fail:      { files: ['fail'],    volume: 0.36 }, // 隨堂考不及格（FAIL）；錄音本身較大聲，維持與成績和弦平衡
     elecPlug:  { files: ['elec-plug'], volume: 0.45 },                  // 電流「滋」：圖鑑點插頭卡片、進入詳細頁
     elecTiny:  { files: ['elec-tiny-1', 'elec-tiny-2'], volume: 0.38 }, // 電流「吱」一點點：圖鑑 turn on
+    odometer:  { files: ['odometer-404-v2'], volume: 0.05 }, // 404 休眠畫面三格滾動的碼表聲（v2 錄音，一整輪 2.3 秒；錄音本身很大聲，所以預設很小）
     elecHover: { files: ['elec-hover-1'], volume: 0.12 }, // 首頁四個入口的電流「吱」（柔和版：濾掉 5000Hz 以上、開頭淡入；只用第 1 種）
     elecTail:  { files: ['elec-tail'], volume: 0.48 }                   // 電流尾音：首頁入口換頁轉場（由 page-transition.js 呼叫）
   };
@@ -900,49 +901,22 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* -----------------------------------------
-     9-5. 404 休眠畫面：「4 插頭 4」三格老虎機滾動 → 碼表聲（B1 漸弱）
+     9-5. 404 休眠畫面：「4 插頭 4」三格老虎機滾動 → 碼表聲（v2 錄音）
+     錄音已經包含三格一起滾、依序停下的一整輪，所以只在最左邊那格開始滾的那一刻播一次
      觀察 404.js 在轉輪上設定的 transition，不用改 404.js：
-     transition 從 none 變成「transform 2200ms ...」的那一刻，就是這一格開始滾
-     每格滾 4 個字，每個字再細分 5 聲齒輪「嗒」，第 5、10、15、20 聲稍重
+     transition 從 none 變成「transform 2200ms ...」的那一刻，就是開始滾
+     音量在最上面 SOUNDS 的 odometer 調整
      注意：休眠畫面是自動跳過來的，Chrome 通常會讓聲音照常播；Safari 可能會靜音
      ----------------------------------------- */
-  const sleepReels = [
-    ['slot-reel-left', 1],
-    ['slot-reel-center', 0.82], // 中間插頭那格低一點
-    ['slot-reel-right', 1.1]    // 右邊的 4 高一點，三格接連停下時聽得出先後
-  ];
-  if (document.getElementById('slot-reel-left')) {
-    if (level > 0) getAudioContext();
-
-    // 404.js 的回彈曲線 cubic-bezier(0.16, 1.06, 0.32, 1)：先算出曲線上的點，
-    // 再找「滾到第幾分之幾」時是動畫的第幾秒
-    const curve = [];
-    for (let i = 0; i <= 800; i++) {
-      const t = i / 800, u = 1 - t;
-      curve.push([3 * u * u * t * 0.16 + 3 * u * t * t * 0.32 + t * t * t, 3 * u * u * t * 1.06 + 3 * u * t * t + t * t * t]);
-    }
-    const timeAt = (q) => {
-      for (const p of curve) if (p[1] >= q - 1e-6) return p[0];
-      return 1;
-    };
-
-    sleepReels.forEach(([id, pitch]) => {
-      const reel = document.getElementById(id);
-      if (!reel) return;
-      new MutationObserver((records) => {
-        const transition = reel.style.transition || '';
-        const match = transition.match(/transform\s+(\d+)ms/);
-        if (!match) return;
-        // 只在「剛開始滾」的那次出聲（之前不是 transform 動畫）
-        const justStarted = records.some((r) => !(r.oldValue || '').includes('transition: transform'));
-        if (!justStarted || !ctx || ctx.state !== 'running') return;
-        const steps = Math.max(1, reel.children.length - 1);
-        const ticks = steps * 5;
-        const times = [];
-        for (let j = 1; j <= ticks; j++) times.push(timeAt(j / ticks));
-        play('odoRoll', { times, dur: Number(match[1]) / 1000, pitch, major: 5 });
-      }).observe(reel, { attributes: true, attributeFilter: ['style'], attributeOldValue: true });
-    });
+  const sleepReelLeft = document.getElementById('slot-reel-left');
+  if (sleepReelLeft) {
+    new MutationObserver((records) => {
+      const transition = sleepReelLeft.style.transition || '';
+      if (!/transform\s+\d+ms/.test(transition)) return;
+      // 只在「剛開始滾」的那次出聲（之前不是 transform 動畫）
+      const justStarted = records.some((r) => !(r.oldValue || '').includes('transition: transform'));
+      if (justStarted) play('odometer');
+    }).observe(sleepReelLeft, { attributes: true, attributeFilter: ['style'], attributeOldValue: true });
   }
 
   /* -----------------------------------------
