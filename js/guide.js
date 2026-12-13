@@ -556,7 +556,7 @@ document.addEventListener('DOMContentLoaded', () => {
       types: 'TYPE-G',
       plugIcons: ['G'],
       desc: '英式三方腳附獨立防護門與保險絲',
-      getCountries: () => filterCountriesByPlugs(['G'])
+      getCountries: () => filterCountriesByPlugs(['G']).filter((c) => c.code !== 'TZ')
     },
     'old-uk': {
       title: '舊英規格',
@@ -842,8 +842,8 @@ document.addEventListener('DOMContentLoaded', () => {
       '......................................###',
       '......................................####',
       '......................................###',
-      '......................................##',
-      '......................................##',
+      '',
+      '',
       '......................................##',
       '......................................##'
     ],

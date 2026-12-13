@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/home.css?v=20261211f">
+  <link rel="stylesheet" href="./css/home.css?v=20261213z15">
   <link rel="stylesheet" href="./css/i18n.css">
   <!-- 音效開關按鈕樣式 -->
   <link rel="stylesheet" href="./css/sound.css?v=20261210m">
@@ -127,13 +127,24 @@
       <a href="./quiz.html" class="hero-nav-link">隨堂考</a>
     </nav>
 
-    <!-- 右下角橘色四圓品牌標誌 (x=74.6%, y=64.8%，內嵌 SVG 供四圓順時針循環位移) -->
-    <svg class="hero-logo" viewBox="0 0 70 70" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PLUG IN 標誌">
+    <!-- 右下角橘色四圓品牌標誌 (x=74.6%, y=64.8%，點第一下浮出「● 關於我們」提示，點第二下才進入彩蛋頁) -->
+    <svg class="hero-logo" viewBox="0 0 70 70" fill="none" xmlns="http://www.w3.org/2000/svg" role="button" tabindex="0" aria-expanded="false" aria-haspopup="dialog" aria-controls="easter-egg-screen" aria-label="PLUG IN 標誌：點擊查看製作人與創作理念彩蛋">
       <path class="hero-logo-piece hero-logo-tl" d="M31 15.5C31 24.0604 24.0604 31 15.5 31C6.93959 31 0 24.0604 0 15.5C0 6.93959 6.93959 0 15.5 0C24.0604 0 31 6.93959 31 15.5Z" fill="#E5550D"/>
       <path class="hero-logo-piece hero-logo-tr" d="M62 15.5C62 11.3579 58.6421 8 54.5 8C50.3579 8 47 11.3579 47 15.5C47 19.6421 50.3579 23 54.5 23V31C45.9396 31 39 24.0604 39 15.5C39 6.93959 45.9396 0 54.5 0C63.0604 0 70 6.93959 70 15.5C70 24.0604 63.0604 31 54.5 31V23C58.6421 23 62 19.6421 62 15.5Z" fill="#E5550D"/>
       <path class="hero-logo-piece hero-logo-bl" d="M23 54.5C23 50.3579 19.6421 47 15.5 47C11.3579 47 8 50.3579 8 54.5C8 58.6421 11.3579 62 15.5 62V70C6.93959 70 0 63.0604 0 54.5C0 45.9396 6.93959 39 15.5 39C24.0604 39 31 45.9396 31 54.5C31 63.0604 24.0604 70 15.5 70V62C19.6421 62 23 58.6421 23 54.5Z" fill="#E5550D"/>
       <path class="hero-logo-piece hero-logo-br" d="M70 54.5C70 63.0604 63.0604 70 54.5 70C45.9396 70 39 63.0604 39 54.5C39 45.9396 45.9396 39 54.5 39C63.0604 39 70 45.9396 70 54.5Z" fill="#E5550D"/>
     </svg>
+
+    <!-- 第一下點擊標誌時於右側延展浮現「.... 關於我們」無框小點點提示 -->
+    <button type="button" class="hero-about-cue" id="hero-about-cue" aria-hidden="true" tabindex="-1">
+      <span class="hero-about-dots" aria-hidden="true">
+        <span class="hero-about-dot"></span>
+        <span class="hero-about-dot"></span>
+        <span class="hero-about-dot"></span>
+        <span class="hero-about-dot"></span>
+      </span>
+      <span class="hero-about-text">關於我們</span>
+    </button>
 
     <!-- 左下角橘底上的兩顆黑色圓按鈕（左為全站音效兩階開關，右為全站中英文切換按鈕） -->
     <div class="hero-bottom-dots">
@@ -149,8 +160,158 @@
     </div>
   </main>
 
-  <script src="./js/i18n.js?v=20261211o"></script>
-  <script src="./js/home.js?v=20261211d"></script>
+  <!-- ==================== 四圓標誌彩蛋刷屏與全螢幕介紹頁（比照 info 導入白波刷屏轉場） ==================== -->
+  <div class="easter-egg-wipe" id="easter-egg-wipe" aria-hidden="true"></div>
+  <section class="easter-egg-screen" id="easter-egg-screen" role="dialog" aria-modal="true" aria-labelledby="egg-brand-label" aria-hidden="true">
+    <div class="easter-egg-inner">
+      <header class="easter-egg-topbar">
+        <div class="easter-egg-brand">
+          <button type="button" class="easter-egg-home-logo" id="easter-egg-logo-back" aria-label="返回首頁">
+            <img src="./img/button-logo.svg" alt="PLUG IN Logo">
+          </button>
+          <span class="egg-brand-label" id="egg-brand-label">關於我們</span>
+        </div>
+        <span class="egg-close-hint">點擊空白處返回首頁</span>
+      </header>
+
+      <div class="easter-egg-head">
+        <h2 class="easter-egg-title" id="easter-egg-title">
+          <span class="egg-brand-wordmark" role="img" aria-label="PLUG IN">
+            <span class="egg-brand-word">
+              <img src="./img/letter-P.png" alt="P">
+              <img src="./img/letter-L.png" alt="L">
+              <img src="./img/letter-U.png" alt="U">
+              <img src="./img/letter-G.png" alt="G">
+            </span>
+            <span class="egg-brand-word-gap" aria-hidden="true"></span>
+            <span class="egg-brand-word">
+              <img src="./img/letter-I.png" alt="I">
+              <img src="./img/letter-N.png" alt="N">
+            </span>
+          </span>
+        </h2>
+        <p class="easter-egg-subtitle">把日常被忽略的插頭，變成認識世界的入口。</p>
+      </div>
+
+      <div class="easter-egg-columns">
+        <section class="easter-egg-col easter-egg-col--concept" aria-labelledby="egg-concept-heading">
+          <span class="egg-section-label" id="egg-concept-heading">PLUG IN // 創作理念</span>
+          <p class="egg-body-text">「出國要帶轉接頭嗎？插得進去就能用嗎？」<br>各國插頭與電壓差異總讓旅客難以準備，<br>也缺乏易懂的整合平台。</p>
+          <p class="egg-body-text">因此我們打造《PLUG IN》，以圖鑑、互動地圖與旅行查詢，<br>讓你在滑鼠互動間輕鬆掌握各國插頭與用電須知。</p>
+
+          <div class="egg-pillars" aria-label="網站核心設計原則">
+            <span class="egg-pillar-tag">15 種全球規格解析</span>
+            <span class="egg-pillar-tag">46 國點陣世界地圖</span>
+            <span class="egg-pillar-tag">互動旅途查詢與測驗</span>
+          </div>
+        </section>
+
+        <!-- 可依實際成員名單替換下方製作人姓名與分工 -->
+        <section class="easter-egg-col easter-egg-col--credits" aria-labelledby="egg-editorial-title">
+          <div class="egg-team-card" id="egg-editorial-card" data-egg-accordion>
+            <button type="button" class="egg-team-trigger" id="egg-editorial-trigger" aria-expanded="false" aria-controls="egg-editorial-drawer">
+              <span class="egg-team-summary">
+                <span class="egg-credit-role">編輯企劃與刊物精神</span>
+                <strong class="egg-credit-name" id="egg-editorial-title">臺藝無理編輯部 ｜ 世界很大，什麼都值得聊聊</strong>
+                <span class="egg-team-hint">點擊展開編輯部簡介與刊物理念</span>
+              </span>
+              <span class="egg-team-toggle-icon" aria-hidden="true"></span>
+            </button>
+
+            <div class="egg-team-drawer" id="egg-editorial-drawer" aria-hidden="true">
+              <div class="egg-team-drawer-inner">
+                <div class="egg-editorial-box">
+                  <p class="egg-editorial-text">這是一個收集各種觀點與故事的編輯部，從時事新聞、社會議題到生活大小事，只要有值得分享的內容，都可能成為我們的刊物。無論是認真的分析，還是天馬行空的想法，都能在這裡找到自己的位置。</p>
+                </div>
+
+                <!-- 編輯人員名單（純橘字左側標籤、按鈕各自加寬 +45w、按鈕間距 45w、預設 100% 橘框橘字） -->
+                <div class="egg-staff-bar" role="group" aria-label="編輯人員名單">
+                  <span class="egg-staff-badge">編輯人員</span>
+                  <div class="egg-staff-list">
+                    <button type="button" class="egg-staff-chip" aria-pressed="false">
+                      <strong class="egg-staff-name"><span>成員</span> - <span data-no-i18n="true">李孟霖</span></strong>
+                    </button>
+                    <button type="button" class="egg-staff-chip" aria-pressed="false">
+                      <strong class="egg-staff-name"><span>成員</span> - <span data-no-i18n="true">陳麟伊</span></strong>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="egg-team-card" id="egg-team-card" data-egg-accordion>
+            <button type="button" class="egg-team-trigger" id="egg-team-trigger" aria-expanded="false" aria-controls="egg-team-drawer">
+              <span class="egg-team-summary">
+                <span class="egg-credit-role">視覺識別、互動開發與音效製作</span>
+                <strong class="egg-credit-name">PLUG IN 專題製作團隊</strong>
+                <span class="egg-team-hint">點擊展開專題製作模組明細</span>
+              </span>
+              <span class="egg-team-toggle-icon" aria-hidden="true"></span>
+            </button>
+
+            <div class="egg-team-drawer" id="egg-team-drawer" aria-hidden="true">
+              <div class="egg-team-drawer-inner">
+                <div class="egg-feature-grid">
+                  <button type="button" class="egg-feature-chip" aria-pressed="false">
+                    <span class="egg-feature-kicker">世界地圖</span>
+                    <strong class="egg-feature-title">點陣世界地圖</strong>
+                    <span class="egg-feature-desc">涵蓋 46 國插座規格與縮放特寫</span>
+                  </button>
+
+                  <button type="button" class="egg-feature-chip" aria-pressed="false">
+                    <span class="egg-feature-kicker">3D 模型</span>
+                    <strong class="egg-feature-title">3D 插頭檢視</strong>
+                    <span class="egg-feature-desc">支援 Type-A 至 O 十五種立體構造</span>
+                  </button>
+
+                  <button type="button" class="egg-feature-chip" aria-pressed="false">
+                    <span class="egg-feature-kicker">語系支援</span>
+                    <strong class="egg-feature-title">雙語系統</strong>
+                    <span class="egg-feature-desc">提供繁體中文與英文介面切換</span>
+                  </button>
+
+                  <button type="button" class="egg-feature-chip" aria-pressed="false">
+                    <span class="egg-feature-kicker">音效設計</span>
+                    <strong class="egg-feature-title">電流音效設計</strong>
+                    <span class="egg-feature-desc">結合插頭接電與電流互動聲響</span>
+                  </button>
+
+                  <button type="button" class="egg-feature-chip" aria-pressed="false">
+                    <span class="egg-feature-kicker">介面設計</span>
+                    <strong class="egg-feature-title">UIUX 介面設計</strong>
+                    <span class="egg-feature-desc">整合視覺識別與多裝置互動體驗</span>
+                  </button>
+
+                  <button type="button" class="egg-feature-chip" aria-pressed="false">
+                    <span class="egg-feature-kicker">系統架構</span>
+                    <strong class="egg-feature-title">查詢器架構搭建</strong>
+                    <span class="egg-feature-desc">建置各國規格篩選與旅途檢索邏輯</span>
+                  </button>
+                </div>
+
+                <!-- 團隊成員名單（與上方編輯部欄位 1:1 複製） -->
+                <div class="egg-staff-bar" role="group" aria-label="編輯人員名單">
+                  <span class="egg-staff-badge">編輯人員</span>
+                  <div class="egg-staff-list">
+                    <button type="button" class="egg-staff-chip" aria-pressed="false">
+                      <strong class="egg-staff-name"><span>成員</span> - <span data-no-i18n="true">李孟霖</span></strong>
+                    </button>
+                    <button type="button" class="egg-staff-chip" aria-pressed="false">
+                      <strong class="egg-staff-name"><span>成員</span> - <span data-no-i18n="true">陳麟伊</span></strong>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <script src="./js/i18n.js?v=20261213u"></script>
+  <script src="./js/home.js?v=20261213n"></script>
   <!-- 全站音效 -->
   <script src="./js/sound.js?v=20261212k"></script>
   <script src="./js/idle-redirect.js"></script>
