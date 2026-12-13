@@ -917,6 +917,8 @@ html.is-chapter-booting .article-main {
   letter-spacing: 0.2em; /* 20% 字距 */
   color: var(--bg-black);
   text-align: justify;
+  line-break: strict; /* 避頭點禁則處理：行首禁止出現標點符號 */
+  text-wrap: pretty;  /* 避免卡片末行殘留一兩字孤行 */
 }
 
 /* 打字機佔位隱藏層＋前景逐字打字層（完整保留原始換行與高度，捲動不跳動） */
@@ -1025,6 +1027,7 @@ html.is-chapter-booting .article-main {
   line-height: 1.35;
   letter-spacing: 0.2em;
   color: var(--bg-black);
+  text-wrap: pretty; /* 避免編輯資訊末行出現一兩字孤行 */
 }
 
 /* 左右欄之間的細黑直線 */
@@ -1975,6 +1978,7 @@ body.is-deck-mode .chapter-sheet--02 {
   letter-spacing: 0.2em;     /* 20% 字距 */
   padding-left: 0.2em;       /* 補償尾字字距維持視覺居中 */
   color: var(--pure-white);
+  text-wrap: pretty;         /* 避免提問標題折行殘留孤字 */
 }
 
 /* =========================================
@@ -2686,6 +2690,7 @@ body.is-deck-mode .chapter-sheet--02 {
   line-height: 1.4;
   letter-spacing: 0.2em;
   color: var(--hover-gray);
+  text-wrap: pretty; /* 避免按鈕副標折行殘留孤字 */
   transition: color 0.22s ease;
 }
 
@@ -3627,12 +3632,25 @@ body.is-deck-mode .chapter-sheet--02 {
   letter-spacing: 0.2em;
   color: var(--bg-black);
   text-align: justify;
+  line-break: strict;
   text-wrap: pretty;
   opacity: 0;
   transform: translateY(-1.4vh);
   transition:
     opacity 0.22s ease,
     transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 白底解答段落左側黑色直線（距 9vw 內文左側 45w，寬度為 --line-weight，高度隨段落上下緣自動貼齊） */
+.why-accordion-answer::before {
+  content: '';
+  position: absolute;
+  left: calc(9vw - var(--space-45-w) - max(2px, var(--line-weight)));
+  top: calc(var(--space-45-h) + 0.2em);
+  bottom: calc(var(--space-45-h) + 0.2em);
+  width: max(2px, var(--line-weight));
+  background-color: var(--bg-black);
+  pointer-events: none;
 }
 
 .why-accordion-item.is-open .why-accordion-answer {

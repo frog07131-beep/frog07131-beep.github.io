@@ -127,6 +127,7 @@ body {
   line-height: 1.45;
   letter-spacing: 0.2em;     /* 20% 字距 */
   color: var(--brand-orange);
+  text-wrap: pretty;         /* 避免休眠頁副標末行殘留一兩字 */
 }
 
 .sleep-body {

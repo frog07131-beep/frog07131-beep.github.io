@@ -9,6 +9,12 @@ body.is-deck-mode .chapter-sheet--03 {
   will-change: transform;
 }
 
+/* 避頭點禁則防呆：獨立確保章節 4 容器內文字遵守行首禁則 */
+.chapter-deck-04,
+.chapter-sheet--04 {
+  line-break: strict;
+}
+
 .chapter-deck-04 {
   position: relative;
   z-index: 4;
@@ -1614,6 +1620,7 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   line-height: 1.4;
   letter-spacing: 0.2em;
   color: rgba(0, 0, 0, 0.68);
+  text-wrap: pretty; /* 避免章節 4 卡片副標折行殘留一兩字 */
 }
 
 .ch4-bento-formats {
@@ -2006,6 +2013,7 @@ body.is-chapter-04-active .chapter-top-btn.is-visible {
   line-height: 1.5;
   letter-spacing: 0.12em;
   color: #6E6E73;
+  text-wrap: pretty; /* 避免參考來源說明末行僅剩一兩字 */
 }
 
 .chapter-sheet--04 .chapter-editorial {
