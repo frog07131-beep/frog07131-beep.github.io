@@ -464,7 +464,7 @@ html.lang-en .ch4-pain-tip {
 }
 
 html.lang-en .ch4-spec-tab-title {
-  font-size: 1.04vw;
+  font-size: clamp(11px, 0.78vw, 14px);
 }
 
 html.lang-en .ch4-apple-spec-pill {
@@ -490,4 +490,316 @@ html.lang-en .sleep-subtitle,
 html.lang-en .sleep-body {
   letter-spacing: 0.05em;
   padding-left: 0;
+}
+
+/* ============================================================================
+   RWD Overrides for English Mode (<= 1024px & <= 767px)
+   覆寫上方桌機專用 vw 字級與定位，避免較高權重的 html.lang-en 規則於窄螢幕過小或錯位
+   ============================================================================ */
+@media (max-width: 1024px) {
+  /* 首頁與側邊選單 */
+  html.lang-en .hero-subtitle {
+    font-size: clamp(14px, 2.2vw, 22px);
+    letter-spacing: 0.1em;
+  }
+
+  html.lang-en .hero-nav {
+    width: max-content;
+    max-width: 70vw;
+    gap: 12px 28px;
+  }
+
+  html.lang-en .hero-nav-link {
+    font-size: clamp(13px, 1.8vw, 17px);
+    padding-left: 0.2em;
+  }
+
+  /* 資訊中心 Info */
+  html.lang-en .info-main-title {
+    font-size: clamp(18px, 2.8vw, 26px);
+    letter-spacing: 0.08em;
+  }
+
+  html.lang-en .info-keyword {
+    font-size: clamp(28px, 4.8vw, 46px);
+    letter-spacing: 0.08em;
+  }
+
+  html.lang-en .info-intro-copy {
+    font-size: clamp(16px, 2.4vw, 22px);
+  }
+
+  html.lang-en .info-card-title {
+    font-size: clamp(18px, 2.3vw, 24px);
+  }
+
+  html.lang-en .info-card-sub {
+    font-size: clamp(13px, 1.5vw, 15px);
+  }
+
+  /* 地圖、圖鑑與詳細介紹 Guide */
+  html.lang-en .map-controls {
+    padding-left: var(--edge-45w, clamp(20px, 5.21vw, 48px));
+    padding-right: var(--edge-45w, clamp(20px, 5.21vw, 48px));
+    gap: 18px;
+  }
+
+  html.lang-en .map-btn-group {
+    gap: 16px 24px;
+    justify-content: flex-start;
+  }
+
+  html.lang-en .region-btn {
+    gap: 10px;
+  }
+
+  html.lang-en .region-circle {
+    width: 44px;
+    height: 44px;
+  }
+
+  html.lang-en .region-label {
+    font-size: clamp(15px, 2.1vw, 20px);
+  }
+
+  html.lang-en .spec-tabs-bar {
+    width: min(92vw, 760px);
+  }
+
+  html.lang-en .spec-tab {
+    font-size: clamp(14px, 1.9vw, 18px);
+    padding: 0 14px;
+  }
+
+  html.lang-en .spec-tab.tab-all {
+    min-width: 68px;
+    font-size: clamp(15px, 2.1vw, 20px);
+    padding: 0 14px;
+  }
+
+  html.lang-en .accordion-heading h2 {
+    font-size: clamp(20px, 2.8vw, 26px);
+  }
+
+  html.lang-en .spec-info-row {
+    gap: 14px;
+    font-size: 14px;
+  }
+
+  html.lang-en .spec-info-label,
+  html.lang-en #accordion-specs .spec-info-label {
+    width: 120px;
+  }
+
+  /* 旅行查詢器與結果頁 Travel / Search */
+  html.lang-en .pill-country,
+  html.lang-en .pill-text,
+  html.lang-en .input-pill.has-value .pill-text {
+    font-size: clamp(16px, 2.2vw, 22px);
+    letter-spacing: 0.04em;
+  }
+
+  /* 隨堂考 Quiz */
+  html.lang-en .question-number,
+  html.lang-en .question-number strong {
+    font-size: clamp(22px, 3.2vw, 30px);
+  }
+
+  html.lang-en .question-area {
+    position: static;
+    width: 100%;
+    top: auto;
+  }
+
+  html.lang-en .question-meta-row {
+    margin-bottom: 14px;
+  }
+
+  html.lang-en .question-text {
+    font-size: clamp(18px, 2.6vw, 24px);
+  }
+
+  html.lang-en .options-row {
+    top: auto;
+  }
+
+  html.lang-en .option-card {
+    min-height: 110px;
+    padding: 16px 16px;
+    gap: 10px;
+  }
+
+  html.lang-en .option-text {
+    font-size: clamp(14px, 2vw, 17px);
+  }
+
+  html.lang-en .quiz-feedback {
+    left: auto;
+    top: auto;
+    width: 100%;
+  }
+
+  html.lang-en .feedback-verdict,
+  html.lang-en .feedback-answer,
+  html.lang-en .feedback-explain {
+    font-size: 14px;
+  }
+
+  html.lang-en .quiz-hint {
+    top: auto;
+    max-width: 100%;
+    font-size: 13px;
+  }
+
+  html.lang-en .detail-card .tip-tile {
+    width: 100%;
+    height: auto;
+    min-height: 124px;
+    padding: 36px 14px 16px;
+  }
+
+  html.lang-en .detail-card .tip-tile-name {
+    font-size: 13px;
+  }
+
+  html.lang-en .detail-card .dot-tip-q {
+    font-size: clamp(16px, 2.4vw, 20px);
+  }
+
+  html.lang-en .detail-card .dot-tip-explain {
+    font-size: 14px;
+  }
+
+  /* 文章章節 1-4 Article */
+  html.lang-en .chapter-heading {
+    font-size: clamp(24px, 3.6vw, 34px);
+  }
+
+  html.lang-en .chapter-body,
+  html.lang-en .ch4-reference-note,
+  html.lang-en .ch4-pain-tip,
+  html.lang-en .ch4-pain-body-inner > p:first-child {
+    font-size: 15px;
+  }
+
+  html.lang-en .chapter-pill {
+    padding: 8px 16px;
+    font-size: 14px;
+  }
+
+  html.lang-en .ch4-intro-title {
+    font-size: clamp(20px, 2.8vw, 26px);
+  }
+
+  html.lang-en .ch4-slide--hero .ch4-slide-title {
+    font-size: clamp(22px, 3.2vw, 30px);
+  }
+
+  html.lang-en .ch4-spec-tab-title,
+  html.lang-en .ch4-apple-spec-pill {
+    font-size: 14px;
+  }
+
+  html.lang-en .ch4-apple-spec-pill {
+    padding: 0 14px;
+  }
+
+  html.lang-en .ch4-strip-headline {
+    font-size: clamp(18px, 2.6vw, 24px);
+  }
+
+  html.lang-en .ch4-pain-title {
+    font-size: clamp(17px, 2.4vw, 22px);
+  }
+}
+
+@media (max-width: 767px) {
+  html.lang-en .hero-subtitle {
+    font-size: clamp(13px, 3.8vw, 17px);
+  }
+
+  html.lang-en .hero-nav {
+    width: max-content;
+    max-width: 72vw;
+    gap: 10px 20px;
+  }
+
+  html.lang-en .hero-nav-link {
+    font-size: 14px;
+    padding-left: 0;
+  }
+
+  html.lang-en .menu-nav-list a {
+    font-size: 16px;
+  }
+
+  html.lang-en .menu-chapter-sublist a {
+    font-size: 14px;
+  }
+
+  html.lang-en .info-main-title {
+    font-size: clamp(16px, 4.4vw, 20px);
+  }
+
+  html.lang-en .info-keyword {
+    font-size: clamp(24px, 7.2vw, 34px);
+  }
+
+  html.lang-en .info-intro-copy {
+    font-size: clamp(15px, 4vw, 18px);
+  }
+
+  html.lang-en .region-circle {
+    width: 38px;
+    height: 38px;
+  }
+
+  html.lang-en .region-label {
+    font-size: clamp(14px, 3.8vw, 17px);
+  }
+
+  html.lang-en .map-controls,
+  html.lang-en .view-map.has-active-region .map-controls {
+    padding-right: calc(var(--edge-45w, clamp(20px, 5.21vw, 48px)) + 10.42vw);
+  }
+
+  html.lang-en .map-btn-group {
+    row-gap: 4.03vh;
+    column-gap: clamp(24px, 8vw, 64px);
+    justify-content: center;
+  }
+
+  html.lang-en .pill-country,
+  html.lang-en .pill-text,
+  html.lang-en .input-pill.has-value .pill-text {
+    font-size: 17px;
+  }
+
+  html.lang-en .question-text {
+    font-size: clamp(16px, 4.4vw, 20px);
+  }
+
+  html.lang-en .option-text {
+    font-size: 15px;
+  }
+
+  html.lang-en .chapter-heading {
+    font-size: clamp(22px, 5.8vw, 28px);
+  }
+
+  html.lang-en .ch4-pain-body-inner > p:first-child,
+  html.lang-en .ch4-pain-tip,
+  html.lang-en .ch4-reference-note {
+    font-size: 14px;
+  }
+
+  html.lang-en .main-title {
+    font-size: clamp(16px, 4.4vw, 20px);
+    letter-spacing: 0.06em;
+    white-space: normal;
+  }
+
+  html.lang-en .ch4-slide--hero .ch4-slide-title {
+    font-size: clamp(19px, 5vw, 25px);
+  }
 }

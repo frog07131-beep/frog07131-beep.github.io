@@ -32,6 +32,7 @@
     'PLUG IN - 章節 4': 'PLUG IN - Chapter 4',
 
     // === Shared Navigation & Drawer ===
+    '首頁': 'Home',
     '插頭世界地圖': 'Socket World Map',
     '插頭圖鑑': 'Plug Guide',
     '旅行查詢器': 'Travel Checker',
@@ -191,6 +192,13 @@
     '3D 檢視': '3D View',
     '正面插腳': 'Front Pins',
     '按住拖曳 360° 旋轉 · 滾輪縮放 · 點擊任一處返回': 'Drag to rotate 360° · Scroll to zoom · Click anywhere to return',
+    '向左旋轉 3D 插頭': 'Rotate 3D plug left',
+    '向右旋轉 3D 插頭': 'Rotate 3D plug right',
+    '縮放比例尺': 'Zoom scale',
+    '縮小': 'Zoom out',
+    '放大': 'Zoom in',
+    '重設為 1.0 倍預設縮放': 'Reset to 1.0× default zoom',
+    '往下滑動探索小知識與資訊文章': 'Scroll down to explore facts & articles',
     '上一頁': 'Previous Page',
     '返回插座世界地圖': 'Back to Socket World Map',
     '引腳數-2': 'Pins: 2',
@@ -841,8 +849,8 @@
     '插孔面': 'Socket Face',
     '自動旋轉': 'Auto Spin',
     '目前為離線模式，請連線以載入 WebGL 真 3D 模型': 'Offline mode: connect to load the interactive WebGL 3D model',
-    '按住拖曳 360° 旋轉檢視六面實物構造 · 點擊下方推桿即時伸縮插腳':
-      'Drag to rotate 360° and inspect all six faces · Click sliders below to extend prongs',
+    '按住拖曳 360° 旋轉檢視六面實物構造 · 點擊推桿即時伸縮插腳':
+      'Drag to rotate 360° and inspect all six faces · Click a slider to extend prongs',
     '插頭切換': 'Prong Selector',
     '歐規雙圓腳（Type-C）': 'EU Dual Round Pins (Type-C)',
     '大陸規格（Type-I）': 'CN / AUS Angled Blades (Type-I)',

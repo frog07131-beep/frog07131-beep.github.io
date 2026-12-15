@@ -563,23 +563,6 @@ html.lang-en .hero-about-cue {
   background-color: var(--pure-white);
 }
 
-@media (max-width: 767px) {
-  .hero-about-cue {
-    left: auto;
-    right: 4vw;
-    top: auto;
-    bottom: calc(35.24vh + 12px);
-    padding: 4px 2px;
-    font-size: 13px;
-    letter-spacing: 0.12em;
-    transform: translateY(8px);
-  }
-
-  .hero-about-cue.is-visible {
-    transform: translateY(0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .hero-nav-link,
   .hero-logo-piece {
@@ -667,6 +650,183 @@ html.lang-en .hero-about-cue {
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.08em;
+}
+
+/* -----------------------------------------
+   7-1. 首頁主視覺響應式斷點（平板 <= 1024px / 手機 <= 767px / 橫向矮螢幕）
+   ----------------------------------------- */
+@media (max-width: 1024px) {
+  .hero-title {
+    left: 10vw;
+    top: 19vh;
+    height: clamp(38px, 6.2vw, 68px);
+  }
+
+  .hero-word {
+    gap: clamp(8px, 1.8vw, 20px);
+  }
+
+  .hero-word-gap {
+    width: clamp(18px, 3.8vw, 42px);
+  }
+
+  .hero-subtitle {
+    left: 10.3vw;
+    top: calc(19vh + clamp(38px, 6.2vw, 68px) + 2.4vh);
+    font-size: clamp(18px, 2.5vw, 28px);
+    letter-spacing: 0.28em;
+  }
+
+  .hero-nav {
+    left: 10vw;
+    width: max-content;
+    max-width: 62vw;
+    top: auto;
+    /* 黑色背板左下水平底緣位於 896/1117 (距底 19.79vh)，再向上保留 90h (8.06vh) 留白 */
+    bottom: calc(19.79vh + 8.06vh);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, auto));
+    justify-items: start;
+    gap: 14px 36px;
+  }
+
+  .hero-nav-link {
+    justify-content: flex-start;
+    font-size: clamp(17px, 2.2vw, 22px);
+    padding: 6px 4px;
+    padding-left: calc(4px + 0.12em);
+    letter-spacing: 0.12em;
+  }
+
+  .hero-logo {
+    left: auto;
+    right: 8.5vw;
+    top: auto;
+    bottom: 16vh;
+    width: clamp(72px, 12vw, 118px);
+    height: clamp(72px, 12vw, 118px);
+  }
+
+  .hero-about-cue {
+    left: auto;
+    right: 8.5vw;
+    top: auto;
+    bottom: calc(16vh + clamp(72px, 12vw, 118px) + 12px);
+    padding: 4px 2px;
+    font-size: clamp(13px, 1.6vw, 16px);
+    letter-spacing: 0.12em;
+    gap: 12px;
+    transform: translateY(8px);
+  }
+
+  .hero-about-cue.is-visible {
+    transform: translateY(0);
+  }
+
+  .hero-bottom-dots {
+    left: 10vw;
+    top: auto;
+    bottom: 5.5vh;
+    gap: 24px;
+  }
+
+  .hero-dot {
+    width: clamp(54px, 7.2vw, 76px);
+    height: clamp(54px, 7.2vw, 76px);
+  }
+
+  .hero-lang-btn {
+    font-size: clamp(15px, 1.9vw, 20px);
+  }
+}
+
+@media (max-width: 767px) {
+  .top-nav .nav-menu-btn {
+    margin-top: 10px;
+  }
+
+  .hero-title {
+    left: 9vw;
+    top: 15vh;
+    height: clamp(28px, 8.8vw, 44px);
+    max-width: 82vw;
+  }
+
+  .hero-word {
+    gap: clamp(5px, 2vw, 10px);
+  }
+
+  .hero-word-gap {
+    width: clamp(12px, 4vw, 22px);
+  }
+
+  .hero-subtitle {
+    left: 9.2vw;
+    top: calc(15vh + clamp(28px, 8.8vw, 44px) + 14px);
+    max-width: 82vw;
+    font-size: clamp(15px, 4.4vw, 20px);
+    letter-spacing: 0.2em;
+    white-space: normal;
+  }
+
+  .hero-nav {
+    left: 9vw;
+    right: auto;
+    width: max-content;
+    max-width: 66vw;
+    top: auto;
+    /* 黑色背板左下底緣距視窗底部約 19.79vh，再向上保留 90h (8.06vh) 留白 */
+    bottom: calc(19.79vh + 8.06vh);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, auto));
+    justify-items: start;
+    gap: 10px 26px;
+  }
+
+  .hero-nav-link {
+    justify-content: flex-start;
+    min-height: 38px;
+    font-size: clamp(16px, 4.4vw, 19px);
+    padding: 5px 4px;
+    padding-left: calc(4px + 0.08em);
+    letter-spacing: 0.08em;
+  }
+
+  .hero-logo {
+    right: 9vw;
+    bottom: 10.5vh;
+    width: clamp(60px, 17vw, 82px);
+    height: clamp(60px, 17vw, 82px);
+  }
+
+  .hero-about-cue {
+    right: 9vw;
+    bottom: calc(10.5vh + clamp(60px, 17vw, 82px) + 10px);
+    font-size: 13px;
+  }
+
+  .hero-bottom-dots {
+    left: 8vw;
+    bottom: 3vh;
+    gap: 16px;
+  }
+
+  .hero-dot {
+    width: clamp(46px, 13vw, 56px);
+    height: clamp(46px, 13vw, 56px);
+  }
+
+  .hero-lang-btn {
+    font-size: clamp(14px, 3.8vw, 16px);
+  }
+}
+
+@media (max-width: 900px) and (max-height: 520px) {
+  .hero {
+    min-height: 500px;
+    height: auto;
+    overflow-y: auto;
+  }
 }
 
 /* =========================================

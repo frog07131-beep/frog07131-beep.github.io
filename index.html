@@ -8,10 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/home.css?v=20261213z16">
-  <link rel="stylesheet" href="./css/i18n.css">
+  <link rel="stylesheet" href="./css/home.css?v=20261214c">
+  <link rel="stylesheet" href="./css/i18n.css?v=20261214b">
   <!-- 音效開關按鈕樣式 -->
-  <link rel="stylesheet" href="./css/sound.css?v=20261210m">
+  <link rel="stylesheet" href="./css/sound.css?v=20261215g">
 </head>
 <body>
 
@@ -41,8 +41,39 @@
   <aside class="menu-drawer" id="menu-drawer" aria-hidden="true">
     <div class="menu-drawer-backdrop" id="menu-backdrop"></div>
     <nav class="menu-drawer-panel" aria-label="網站選單">
-      <button type="button" class="menu-close-btn" id="menu-close-btn" aria-label="關閉選單">✕</button>
+      <svg class="menu-orange-filter-def" width="0" height="0" aria-hidden="true">
+        <defs>
+          <filter id="menu-brand-orange-tint" color-interpolation-filters="sRGB">
+            <feColorMatrix type="matrix" values="0 0 0 0 0.898039  0 0 0 0 0.333333  0 0 0 0 0.050980  0 0 0 1 0"/>
+          </filter>
+        </defs>
+      </svg>
+      <div class="menu-drawer-header">
+        <a href="./index.html" class="menu-brand-link" aria-label="PLUG IN 首頁">
+          <img src="./img/button-logo.svg" alt="" class="menu-brand-logo" aria-hidden="true">
+          <span class="menu-brand-wordmark" data-no-i18n="true" role="img" aria-label="PLUG IN">
+            <span class="menu-brand-word">
+              <img src="./img/letter-P.png" alt="P">
+              <img src="./img/letter-L.png" alt="L">
+              <img src="./img/letter-U.png" alt="U">
+              <img src="./img/letter-G.png" alt="G">
+            </span>
+            <span class="menu-brand-word-gap" aria-hidden="true"></span>
+            <span class="menu-brand-word">
+              <img src="./img/letter-I.png" alt="I">
+              <img src="./img/letter-N.png" alt="N">
+            </span>
+          </span>
+        </a>
+        <button type="button" class="menu-close-btn" id="menu-close-btn" aria-label="關閉選單">✕</button>
+      </div>
       <ul class="menu-nav-list">
+        <li>
+          <a href="./index.html" class="is-current" aria-current="page">
+            <span>首頁</span>
+            <img src="./img/arrow-menu.svg" alt="" class="menu-nav-arrow" aria-hidden="true">
+          </a>
+        </li>
         <li>
           <a href="./guide.html?view=map">
             <span>插頭世界地圖</span>
@@ -310,10 +341,10 @@
     </div>
   </section>
 
-  <script src="./js/i18n.js?v=20261213u"></script>
+  <script src="./js/i18n.js?v=20261215c"></script>
   <script src="./js/home.js?v=20261213n"></script>
   <!-- 全站音效 -->
-  <script src="./js/sound.js?v=20261213a"></script>
-  <script src="./js/idle-redirect.js"></script>
+  <script src="./js/sound.js?v=20261215b"></script>
+  <script src="./js/idle-redirect.js?v=20261215a"></script>
 </body>
 </html>

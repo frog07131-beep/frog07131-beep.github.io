@@ -1280,4 +1280,138 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+
+  /* -----------------------------------------
+     11. 全站內頁左上角四圓 Logo「返回首頁」提示（首頁不顯示，於進場／閒置與 Hover 時顯示）
+     ----------------------------------------- */
+  const isHomePage =
+    Boolean(document.querySelector('main.hero')) ||
+    /(?:^|\/)index\.html$/i.test(window.location.pathname || '');
+  const navLogo = document.querySelector('.top-nav .nav-logo');
+
+  if (!isHomePage && navLogo && !navLogo.querySelector('.nav-logo-home-hint')) {
+    const ENTRANCE_DELAY_MS = 900;
+    const ENTRANCE_HOLD_MS = 2600;
+    const IDLE_DELAY_MS = 18000;
+    const IDLE_HOLD_MS = 2400;
+    const IDLE_ACTIVITY_EVENTS = ['click', 'pointerdown', 'touchstart', 'keydown', 'wheel', 'scroll'];
+
+    const hintEl = document.createElement('span');
+    hintEl.className = 'nav-logo-home-hint';
+    hintEl.setAttribute('aria-hidden', 'true');
+
+    const textSpan = document.createElement('span');
+    textSpan.textContent = window.PluginI18n ? window.PluginI18n.t('返回首頁') : '返回首頁';
+
+    hintEl.appendChild(textSpan);
+    navLogo.classList.add('has-home-hint');
+    navLogo.appendChild(hintEl);
+
+    const menuDrawer = document.getElementById('menu-drawer');
+    let showTimer = null;
+    let hideTimer = null;
+    let idleTimer = null;
+    let dismissedByHover = false;
+
+    function clearTimers(includeEntrance = true) {
+      if (includeEntrance && showTimer) {
+        clearTimeout(showTimer);
+        showTimer = null;
+      }
+      if (hideTimer) {
+        clearTimeout(hideTimer);
+        hideTimer = null;
+      }
+      if (idleTimer) {
+        clearTimeout(idleTimer);
+        idleTimer = null;
+      }
+    }
+
+    function stopAutoHint(includeEntrance = true) {
+      clearTimers(includeEntrance);
+      navLogo.classList.remove('is-hint-active');
+    }
+
+    function canAutoShowHint() {
+      return (
+        !dismissedByHover &&
+        !document.hidden &&
+        !(menuDrawer && menuDrawer.classList.contains('open')) &&
+        !document.querySelector('#plug-3d-modal.is-open, [role="dialog"][aria-hidden="false"]')
+      );
+    }
+
+    function scheduleIdleHint() {
+      if (idleTimer) {
+        clearTimeout(idleTimer);
+        idleTimer = null;
+      }
+      if (dismissedByHover || document.hidden) return;
+      idleTimer = setTimeout(() => {
+        idleTimer = null;
+        if (!canAutoShowHint()) {
+          scheduleIdleHint();
+          return;
+        }
+        pulseHint(IDLE_HOLD_MS, scheduleIdleHint);
+      }, IDLE_DELAY_MS);
+    }
+
+    function pulseHint(holdMs, onAfterHide) {
+      if (!canAutoShowHint()) {
+        if (onAfterHide) onAfterHide();
+        return;
+      }
+      navLogo.classList.add('is-hint-active');
+      if (hideTimer) clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => {
+        hideTimer = null;
+        navLogo.classList.remove('is-hint-active');
+        if (onAfterHide) onAfterHide();
+      }, holdMs);
+    }
+
+    // 進場短暫微亮一次，提醒訪客左上角四圓標誌可返回首頁
+    showTimer = setTimeout(() => {
+      showTimer = null;
+      pulseHint(ENTRANCE_HOLD_MS, scheduleIdleHint);
+    }, ENTRANCE_DELAY_MS);
+
+    // 滑鼠移入 Logo 後顯示原生 hover 提示並停止後續自動閒置閃現
+    navLogo.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'touch') return;
+      dismissedByHover = true;
+      stopAutoHint(true);
+    });
+
+    function onUserActivity() {
+      if (dismissedByHover) return;
+      if (idleTimer) {
+        clearTimeout(idleTimer);
+        idleTimer = null;
+      }
+      if (hideTimer) {
+        setTimeout(() => {
+          if (!canAutoShowHint()) stopAutoHint(false);
+        }, 0);
+      }
+      // 進場初次提示尚未結束前先保留提示，待結束後再重新計算閒置
+      if (!showTimer && !hideTimer) {
+        scheduleIdleHint();
+      }
+    }
+
+    IDLE_ACTIVITY_EVENTS.forEach((evt) => {
+      window.addEventListener(evt, onUserActivity, { passive: true, capture: true });
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopAutoHint(false);
+      } else if (!dismissedByHover && !showTimer && !hideTimer) {
+        scheduleIdleHint();
+      }
+    });
+  }
 });

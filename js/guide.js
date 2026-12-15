@@ -429,10 +429,193 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // 地圖規格按鈕與國家跑馬燈共用閒置循序閃爍控制器（對齊首頁 B-2，滑鼠移入即停止）
+  const IDLE_TRIGGER_EVENTS = ['click', 'pointerdown', 'touchstart', 'keydown'];
+  let mapIdleRescheduleTimer = null;
+
+  /** 建立可重用的閒置循序閃爍提示控制器（支援滑鼠移入即停與動態取得可視目標） */
+  function createIdleAttractController({
+    delayMs = 5000,
+    holdMs = 750,
+    stepIntervalMs = 1150,
+    canRun,
+    getTargets,
+    getClearScope,
+    isTargetStillValid,
+    onBeforeStart
+  }) {
+    let waitTimer = null;
+    const stepTimers = [];
+    let dismissed = false;
+
+    function clearHighlight() {
+      getClearScope().forEach((el) => el.classList.remove('is-idle-clicked'));
+    }
+
+    function stop() {
+      if (waitTimer) {
+        clearTimeout(waitTimer);
+        waitTimer = null;
+      }
+      while (stepTimers.length) {
+        clearTimeout(stepTimers.pop());
+      }
+      clearHighlight();
+    }
+
+    function isEligible() {
+      return !dismissed && !document.hidden && canRun();
+    }
+
+    function schedule() {
+      if (waitTimer) {
+        clearTimeout(waitTimer);
+        waitTimer = null;
+      }
+      if (!isEligible()) return;
+      waitTimer = setTimeout(() => {
+        waitTimer = null;
+        start();
+      }, delayMs);
+    }
+
+    function start() {
+      stop();
+      if (!isEligible()) return;
+      if (onBeforeStart) onBeforeStart();
+      const targets = getTargets();
+      if (!targets.length) return;
+
+      targets.forEach((el, index) => {
+        const startTimer = setTimeout(() => {
+          if (!isEligible()) {
+            stop();
+            return;
+          }
+          clearHighlight();
+          if (!isTargetStillValid || isTargetStillValid(el)) {
+            el.classList.add('is-idle-clicked');
+          }
+
+          const holdTimer = setTimeout(() => {
+            el.classList.remove('is-idle-clicked');
+            if (index === targets.length - 1) {
+              schedule();
+            }
+          }, holdMs);
+          stepTimers.push(holdTimer);
+        }, index * stepIntervalMs);
+
+        stepTimers.push(startTimer);
+      });
+    }
+
+    return {
+      stop,
+      schedule,
+      dismiss() {
+        dismissed = true;
+        stop();
+      },
+      resetDismissed() {
+        dismissed = false;
+      }
+    };
+  }
+
+  function canRunMapBaseIdle() {
+    return (
+      state.view === 'map' &&
+      !state.focusedCountry &&
+      !(menuDrawer && menuDrawer.classList.contains('open'))
+    );
+  }
+
+  function getVisibleCountryChips() {
+    if (!mapSpecCountries || !specCountryMarqueeTrack) return [];
+    const box = mapSpecCountries.getBoundingClientRect();
+    if (box.width <= 0 || box.height <= 0) return [];
+    const chips = Array.from(specCountryMarqueeTrack.querySelectorAll('.spec-country-chip'));
+    const edgeMargin = box.width * 0.05;
+    const measured = chips
+      .map((chip) => ({ chip, rect: chip.getBoundingClientRect() }))
+      .filter(({ rect }) => rect.width > 0 && rect.height > 0);
+    const inSafeBand = measured.filter(({ rect }) => {
+      const cx = rect.left + rect.width * 0.5;
+      return cx >= box.left + edgeMargin && cx <= box.right - edgeMargin;
+    });
+    const candidates = inSafeBand.length
+      ? inSafeBand
+      : measured.filter(({ rect }) => {
+          const cx = rect.left + rect.width * 0.5;
+          return cx >= box.left && cx <= box.right;
+        });
+    candidates.sort((a, b) => a.rect.left - b.rect.left);
+    return candidates.map((item) => item.chip);
+  }
+
+  const regionIdleAttract = createIdleAttractController({
+    delayMs: 5000,
+    holdMs: 750,
+    stepIntervalMs: 1150,
+    canRun: () =>
+      regionButtons.length > 0 &&
+      canRunMapBaseIdle() &&
+      Array.from(regionButtons).some((btn) => !btn.classList.contains('is-active')),
+    getTargets: () => Array.from(regionButtons).filter((btn) => !btn.classList.contains('is-active')),
+    getClearScope: () => regionButtons,
+    // 確保進場動畫已鎖定為完成態，避免後續切換閃爍樣式時觸發動畫重播
+    onBeforeStart: () => regionButtons.forEach((btn) => btn.classList.add('has-entered'))
+  });
+
+  const countryIdleAttract = createIdleAttractController({
+    delayMs: 800,
+    holdMs: 650,
+    stepIntervalMs: 750,
+    canRun: () =>
+      Boolean(
+        state.activeRegion &&
+          mapSpecCountries &&
+          specCountryMarqueeTrack &&
+          !mapMarqueeState.hovered &&
+          canRunMapBaseIdle() &&
+          specCountryMarqueeTrack.querySelector('.spec-country-chip') !== null
+      ),
+    getTargets: getVisibleCountryChips,
+    getClearScope: () =>
+      specCountryMarqueeTrack ? specCountryMarqueeTrack.querySelectorAll('.spec-country-chip') : [],
+    isTargetStillValid: (chip) => {
+      if (!chip.isConnected || !mapSpecCountries) return false;
+      const box = mapSpecCountries.getBoundingClientRect();
+      const rect = chip.getBoundingClientRect();
+      return rect.width > 0 && rect.right > box.left + 8 && rect.left < box.right - 8;
+    }
+  });
+
+  function stopAllMapIdleAttract() {
+    if (mapIdleRescheduleTimer) {
+      clearTimeout(mapIdleRescheduleTimer);
+      mapIdleRescheduleTimer = null;
+    }
+    regionIdleAttract.stop();
+    countryIdleAttract.stop();
+  }
+
+  function scheduleActiveMapIdleAttract() {
+    regionIdleAttract.schedule();
+    if (state.activeRegion) {
+      countryIdleAttract.schedule();
+    } else {
+      countryIdleAttract.stop();
+    }
+  }
+
   function triggerMapRowScan() {
     if (!mapStage) return;
     ensureMapScanVeil();
     clearMapScanVeil();
+    stopAllMapIdleAttract();
+    regionButtons.forEach((btn) => btn.classList.remove('has-entered'));
     const mapControls = views.map ? views.map.querySelector('.map-controls') : null;
     if (mapControls) {
       mapControls.classList.remove('is-map-entering');
@@ -442,6 +625,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (mapControls) {
       mapControls.classList.add('is-map-entering');
     }
+    regionIdleAttract.schedule();
     // 全部 37 排掃描結束後自動移除掃描狀態，避免殘留遮擋 z-index 1 白底
     mapScanEndTimer = setTimeout(() => {
       mapScanEndTimer = null;
@@ -473,10 +657,14 @@ document.addEventListener('DOMContentLoaded', () => {
         requestAnimationFrame(() => {
           measureMapMarquee(false);
           startMapMarquee();
+          countryIdleAttract.schedule();
         });
       }
     } else {
       clearMapScanVeil();
+      regionIdleAttract.resetDismissed();
+      countryIdleAttract.resetDismissed();
+      stopAllMapIdleAttract();
       stopMapMarquee();
       clearCountryFocus();
       if (state.view === 'gallery') {
@@ -650,7 +838,8 @@ document.addEventListener('DOMContentLoaded', () => {
     mapMarqueeState.lastTime = now;
 
     if (!mapMarqueeState.hovered && mapMarqueeState.width > 0 && specCountryMarqueeTrack) {
-      const speed = 58 * ((window.innerWidth || 1728) / 1728);
+      // 窄螢幕維持可讀下限速度，避免跑馬燈過慢
+      const speed = Math.max(34, 58 * ((window.innerWidth || 1728) / 1728));
       mapMarqueeState.pos -= speed * dt;
       if (mapMarqueeState.pos <= -mapMarqueeState.width) {
         mapMarqueeState.pos += mapMarqueeState.width;
@@ -674,6 +863,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!meta) {
       stopMapMarquee();
+      countryIdleAttract.stop();
       clearCountryFocus();
       mapSpecCountries.classList.remove('is-visible');
       mapSpecCountries.setAttribute('aria-hidden', 'true');
@@ -697,6 +887,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     mapSpecCountries.classList.add('is-visible');
     mapSpecCountries.setAttribute('aria-hidden', 'false');
+    countryIdleAttract.stop();
+    countryIdleAttract.schedule();
 
     requestAnimationFrame(() => {
       measureMapMarquee(true);
@@ -972,7 +1164,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updateMapConnector() {
     if (!mapConnectorSvg) return;
-    if (!state.focusedCountry || !activeZoomMeta || !mapStage || !mapFocusHud) {
+    // 平板與手機尺寸採底部浮動資訊卡，不繪製地圖跨側連線
+    if (window.innerWidth <= 1024 || !state.focusedCountry || !activeZoomMeta || !mapStage || !mapFocusHud) {
       mapConnectorSvg.classList.remove('is-visible');
       mapConnectorSvg.replaceChildren();
       return;
@@ -1080,6 +1273,9 @@ document.addEventListener('DOMContentLoaded', () => {
       mapFocusHud.setAttribute('aria-hidden', 'true');
     }
     syncMarqueeFocusState();
+    if (state.view === 'map' && state.activeRegion) {
+      countryIdleAttract.schedule();
+    }
   }
 
   function focusCountryOnMap(code) {
@@ -1090,6 +1286,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    countryIdleAttract.stop();
     state.focusedCountry = code;
 
     const rawDots = Array.isArray(c.mapDots) && c.mapDots.length > 0 ? c.mapDots : [[34, 15]];
@@ -1229,17 +1426,23 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (mapSpecCountries) {
-    mapSpecCountries.addEventListener('pointerenter', () => {
+    mapSpecCountries.addEventListener('pointerenter', (e) => {
       mapMarqueeState.hovered = true;
+      // 滑鼠移入國家跑馬燈列即停止提示閃爍效果（當次造訪地圖頁）
+      if (e.pointerType !== 'touch') {
+        countryIdleAttract.dismiss();
+      }
     });
     mapSpecCountries.addEventListener('pointerleave', () => {
       mapMarqueeState.hovered = false;
     });
     mapSpecCountries.addEventListener('focusin', () => {
       mapMarqueeState.hovered = true;
+      countryIdleAttract.stop();
     });
     mapSpecCountries.addEventListener('focusout', () => {
       mapMarqueeState.hovered = false;
+      countryIdleAttract.schedule();
     });
   }
 
@@ -1283,6 +1486,11 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.setAttribute('aria-checked', String(isActive));
     });
 
+    if (state.view === 'map') {
+      regionIdleAttract.stop();
+      regionIdleAttract.schedule();
+    }
+
     regionLayers.forEach((layer) => {
       const isVisible = layer.dataset.regionLayer === state.activeRegion;
       layer.classList.toggle('is-visible', isVisible);
@@ -1293,13 +1501,56 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   regionButtons.forEach((btn) => {
+    btn.addEventListener('animationend', (e) => {
+      if (e.animationName === 'mapBtnSlideInRight') {
+        btn.classList.add('has-entered');
+      }
+    });
+
+    // 滑鼠指標一移入規格按鈕即永久停止提示閃爍效果（當次造訪地圖頁）
+    btn.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'touch') return;
+      regionIdleAttract.dismiss();
+    });
+
     btn.addEventListener('click', () => {
       clearMapScanVeil();
+      regionIdleAttract.stop();
       const region = btn.dataset.region;
       // 單選邏輯：點擊未選項目直接切換；再次點擊已選項目則取消回到純白地圖
       state.activeRegion = state.activeRegion === region ? null : region;
       syncMapRegions();
     });
+  });
+
+  // 有操作時暫停提示並於閒置後重新計時；於 event bubble 結束後評估目前狀態
+  function onMapIdleUserActivity() {
+    if (state.view !== 'map') return;
+    stopAllMapIdleAttract();
+    mapIdleRescheduleTimer = setTimeout(() => {
+      mapIdleRescheduleTimer = null;
+      scheduleActiveMapIdleAttract();
+    }, 0);
+  }
+
+  IDLE_TRIGGER_EVENTS.forEach((evt) => {
+    document.addEventListener(evt, onMapIdleUserActivity, true);
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopAllMapIdleAttract();
+    } else {
+      scheduleActiveMapIdleAttract();
+    }
+  });
+
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) {
+      regionIdleAttract.resetDismissed();
+      countryIdleAttract.resetDismissed();
+      scheduleActiveMapIdleAttract();
+    }
   });
 
   mapToGalleryBtn.addEventListener('click', () => {
@@ -1324,6 +1575,12 @@ document.addEventListener('DOMContentLoaded', () => {
     specSlidingPill.classList.toggle('no-transition', useInstant);
     specSlidingPill.style.width = `${activeTab.offsetWidth}px`;
     specSlidingPill.style.transform = `translateX(${activeTab.offsetLeft}px)`;
+
+    // 窄螢幕可橫向捲動規格列時，自動將選中規格置入可視範圍
+    const tabsBar = specSlidingPill.parentElement;
+    if (tabsBar && tabsBar.scrollWidth > tabsBar.clientWidth + 2) {
+      activeTab.scrollIntoView({ behavior: useInstant ? 'auto' : 'smooth', block: 'nearest', inline: 'center' });
+    }
 
     if (useInstant) {
       // 強制 reflow 後再恢復動畫，確保初次進入不閃跳
@@ -1487,9 +1744,10 @@ document.addEventListener('DOMContentLoaded', () => {
     detailAppearance.textContent = data.appearance;
     detailSafety.textContent = data.safety;
 
-    // 進入 1-3 頁面時預設收回，點擊 button-turn on (+) 展開、按 button-turn off (×) 收回
-    setAccordionState(accordionSpecs, toggleSpecsBtn, dropdownSpecs, false, '技術規格');
-    setAccordionState(accordionSafety, toggleSafetyBtn, dropdownSafety, false, '安全指引與補充');
+    // 桌機維持進入 1-3 時預設收回；平板與手機等窄螢幕直接展開方便觸控閱讀
+    const defaultOpen = window.innerWidth <= 1024;
+    setAccordionState(accordionSpecs, toggleSpecsBtn, dropdownSpecs, defaultOpen, '技術規格');
+    setAccordionState(accordionSafety, toggleSafetyBtn, dropdownSafety, defaultOpen, '安全指引與補充');
   }
 
   // 滑鼠滑入「技術規格」或「安全指引與補充」欄位（含標題與正下方黑區）時各自自動展開；
@@ -1505,6 +1763,24 @@ document.addEventListener('DOMContentLoaded', () => {
       setAccordionState(accordionSafety, toggleSafetyBtn, dropdownSafety, true, '安全指引與補充');
     }
   });
+
+  // 觸控或點擊標題列空白與文字處亦可直接切換展開／收合
+  const specsHeading = accordionSpecs.querySelector('.accordion-heading');
+  const safetyHeading = accordionSafety.querySelector('.accordion-heading');
+  if (specsHeading) {
+    specsHeading.addEventListener('click', (e) => {
+      if (e.target.closest('.btn-turn-toggle')) return;
+      const nextOpen = !accordionSpecs.classList.contains('is-open');
+      setAccordionState(accordionSpecs, toggleSpecsBtn, dropdownSpecs, nextOpen, '技術規格');
+    });
+  }
+  if (safetyHeading) {
+    safetyHeading.addEventListener('click', (e) => {
+      if (e.target.closest('.btn-turn-toggle')) return;
+      const nextOpen = !accordionSafety.classList.contains('is-open');
+      setAccordionState(accordionSafety, toggleSafetyBtn, dropdownSafety, nextOpen, '安全指引與補充');
+    });
+  }
 
   toggleSpecsBtn.addEventListener('click', () => {
     const nextOpen = !accordionSpecs.classList.contains('is-open');

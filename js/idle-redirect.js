@@ -1,10 +1,10 @@
 // =========================================
-// 全站 3 分鐘無操作自動跳轉至 404 休眠畫面
+// 全站 10 分鐘無操作自動跳轉至 404 休眠畫面
 // =========================================
 (function () {
   if (window.location.pathname.endsWith('404.html')) return;
 
-  const IDLE_TIMEOUT_MS = 3 * 60 * 1000; // 3 分鐘（180,000 ms）
+  const IDLE_TIMEOUT_MS = 10 * 60 * 1000; // 10 分鐘（600,000 ms）
   const RETURN_URL_KEY = 'plugin_idle_return_url';
   const ACTIVITY_EVENTS = ['click', 'pointerdown', 'keydown', 'wheel', 'scroll', 'touchstart'];
 
@@ -61,10 +61,13 @@
     window.addEventListener(evt, recordActivity, { passive: true, capture: true });
   });
 
-  // 若使用者切換分頁超過 3 分鐘後再切回，立即檢查是否已逾時
+  // 若使用者切換分頁超過 10 分鐘後再切回，立即檢查是否已逾時；未逾時則重排檢查以免休眠計時漂移
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && Date.now() - lastActivityAt >= IDLE_TIMEOUT_MS) {
+    if (document.hidden) return;
+    if (Date.now() - lastActivityAt >= IDLE_TIMEOUT_MS) {
       goToSleep404();
+    } else {
+      scheduleIdleCheck();
     }
   });
 

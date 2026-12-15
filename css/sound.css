@@ -44,13 +44,177 @@
 }
 
 /* -----------------------------------------
+   1-2. 內頁左上角四圓 Logo 返回首頁膠囊提示（首頁不注入，僅內頁於進場／閒置與 Hover 時顯示）
+   ----------------------------------------- */
+.top-nav .nav-logo.has-home-hint {
+  position: relative;
+}
+
+.top-nav .nav-logo.has-home-hint:hover,
+.top-nav .nav-logo.has-home-hint:focus-visible {
+  transform: none;
+  opacity: 1;
+}
+
+.top-nav .nav-logo.has-home-hint:hover img,
+.top-nav .nav-logo.has-home-hint:focus-visible img {
+  transform: scale(1.06);
+  opacity: 0.92;
+}
+
+.nav-logo-home-hint {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 13px 6px calc(13px + 0.14em);
+  border-radius: 999px;
+  background-color: rgba(12, 12, 14, 0.94);
+  border: 1px solid rgba(229, 85, 13, 0.78);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.22);
+  color: #FFFFFF;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%) translateY(-4px);
+  transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-logo.has-home-hint:hover .nav-logo-home-hint,
+.nav-logo.has-home-hint:focus-visible .nav-logo-home-hint,
+.nav-logo.has-home-hint.is-hint-active .nav-logo-home-hint {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* -----------------------------------------
    2. 全站側邊選單 Menu 底部 10 格刻度尺音量控制器（0%～100%，每格 10%）
    ----------------------------------------- */
 .menu-drawer-panel {
   display: flex;
   flex-direction: column;
-  padding-bottom: 8.06vh; /* 90 / 1117 = 8.06vh，與設計稿 90h 對齊 */
+  padding: 28px 36px 8.06vh; /* 頂部對齊標誌列，底部與設計稿 90h (8.06vh) 對齊 */
+  overflow-y: auto;
+  scrollbar-width: none;
 }
+
+.menu-drawer-panel::-webkit-scrollbar {
+  display: none;
+}
+
+/* 隱藏的 SVG 橘色濾鏡容器（保持渲染樹有效且不佔排版空間） */
+.menu-orange-filter-def {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 側邊選單頂部標誌列：左側四圓 Logo (45h 高) + 幾何字標 PLUG IN (20 級)，右側關閉鈕 */
+.menu-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.menu-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(14px + 1.45vw); /* 原 +45w 縮減 20w 為 +25w (25 / 1728 = 1.45vw) */
+  text-decoration: none;
+  flex-shrink: 0;
+  opacity: 0;
+  transform: translateX(-28px);
+  transition: opacity 0.08s ease, transform 0.08s ease;
+}
+
+.menu-drawer.open .menu-brand-link {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 0.28s ease 0.04s,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.04s;
+}
+
+.menu-brand-logo {
+  height: clamp(28px, 4.03vh, 52px); /* 45 / 1117 = 4.03vh，精準對應 45h 高 */
+  width: auto;
+  aspect-ratio: 1 / 1;
+  display: block;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.menu-brand-link:hover .menu-brand-logo {
+  transform: scale(1.06);
+}
+
+.menu-brand-wordmark {
+  height: 20px; /* 20 級品牌幾何字標 */
+  display: inline-flex;
+  align-items: center;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.menu-brand-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 100%;
+}
+
+.menu-brand-word img {
+  height: 100%;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  filter: url(#menu-brand-orange-tint);
+}
+
+.menu-brand-word-gap {
+  display: inline-block;
+  width: 12px;
+}
+
+.menu-close-btn {
+  position: static;
+  top: auto;
+  right: auto;
+  margin-left: auto;
+  padding: 4px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* 選項列與上方 Logo / PLUG IN 精準間隔 45h (90h - 45h = 45 / 1117 = 4.03vh) */
+.menu-nav-list {
+  margin-top: 4.03vh;
+  gap: 18px;
+}
+
+.menu-nav-list a.is-current {
+  color: #E5550D;
+}
+
+/* 全站 6 項選單逐項進場延遲統一由共用層管理（含首頁共 6 項） */
+.menu-drawer.open .menu-nav-list > li:nth-child(1) { transition-delay: 0.075s; }
+.menu-drawer.open .menu-nav-list > li:nth-child(2) { transition-delay: 0.20s; }
+.menu-drawer.open .menu-nav-list > li:nth-child(3) { transition-delay: 0.325s; }
+.menu-drawer.open .menu-nav-list > li:nth-child(4) { transition-delay: 0.45s; }
+.menu-drawer.open .menu-nav-list > li:nth-child(5) { transition-delay: 0.575s; }
+.menu-drawer.open .menu-nav-list > li:nth-child(6) { transition-delay: 0.70s; }
 
 .menu-sound-control {
   position: relative;
@@ -89,8 +253,8 @@
   opacity: 1;
   transform: translateX(0);
   transition:
-    opacity 0.3s ease 0.72s,
-    transform 0.325s cubic-bezier(0.22, 1, 0.36, 1) 0.72s;
+    opacity 0.3s ease 0.78s,
+    transform 0.325s cubic-bezier(0.22, 1, 0.36, 1) 0.78s;
 }
 
 /* 刻度尺外層互動區：左右柔和漸淡，支援拖曳／點擊／滾輪／鍵盤 */
@@ -259,6 +423,11 @@
 
 /* 尊重使用者「減少動態效果」偏好 */
 @media (prefers-reduced-motion: reduce) {
+  .nav-logo-home-hint,
+  .top-nav .nav-logo.has-home-hint img,
+  .menu-brand-link,
+  .menu-drawer.open .menu-brand-link,
+  .menu-nav-list > li,
   .menu-sound-control,
   .menu-drawer.open .menu-sound-control,
   .sound-dial-odometer-reel,
@@ -268,5 +437,198 @@
   .hero-sound-cross {
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
+  }
+}
+
+/* =========================================
+   3. 全站共用頂部導覽列與側邊選單 RWD 調整（不影響 > 1024px 桌機版面）
+   ========================================= */
+@media (max-width: 1024px) {
+  .top-nav {
+    padding-left: clamp(22px, 4.2vw, 44px);
+    padding-right: clamp(22px, 4.2vw, 44px);
+  }
+
+  .nav-left {
+    margin-top: clamp(20px, 3vh, 34px);
+    gap: clamp(12px, 2vw, 20px);
+  }
+
+  .nav-logo {
+    width: clamp(42px, 5vw, 56px);
+    height: clamp(42px, 5vw, 56px);
+    margin-top: clamp(20px, 3vh, 34px);
+  }
+
+  .nav-left .nav-logo {
+    margin-top: 0;
+  }
+
+  .nav-menu-btn {
+    width: clamp(44px, 5.6vw, 62px);
+    min-height: 44px;
+    justify-content: center;
+    gap: 9px;
+    margin-top: clamp(18px, 2.8vh, 34px);
+  }
+
+  .menu-bar {
+    height: clamp(5px, 0.7vw, 8px);
+    border-radius: 2px;
+  }
+
+  .menu-drawer-panel {
+    width: min(440px, 86vw);
+    padding: 28px 28px max(28px, 5vh);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .menu-nav-list {
+    margin-top: 4.03vh;
+  }
+
+  .menu-drawer-panel::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .top-nav {
+    padding-left: clamp(16px, 4.8vw, 24px);
+    padding-right: clamp(16px, 4.8vw, 24px);
+  }
+
+  .nav-left {
+    margin-top: 16px;
+    gap: 12px;
+  }
+
+  .nav-logo {
+    width: 40px;
+    height: 40px;
+    margin-top: 16px;
+  }
+
+  .nav-left .nav-logo {
+    margin-top: 0;
+  }
+
+  .nav-menu-btn {
+    width: 42px;
+    min-height: 42px;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .menu-bar {
+    height: 5px;
+  }
+
+  .menu-drawer-panel {
+    width: min(380px, 88vw);
+    padding: 24px 22px max(24px, 4.5vh);
+  }
+
+  .menu-brand-link {
+    gap: calc(10px + 1.45vw); /* 手機同步按比例縮減為 +25w，避開關閉鈕 */
+  }
+
+  .menu-brand-wordmark {
+    height: clamp(16px, 4.4vw, 20px);
+  }
+
+  .menu-brand-word {
+    gap: 4px;
+  }
+
+  .menu-brand-word-gap {
+    width: 9px;
+  }
+
+  .menu-close-btn {
+    position: static;
+    top: auto;
+    right: auto;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .menu-nav-list {
+    margin-top: 4.03vh;
+    gap: 10px;
+  }
+
+  .menu-nav-list > li > a {
+    font-size: clamp(17px, 4.6vw, 20px);
+    padding: 12px 0;
+    letter-spacing: 0.1em;
+  }
+
+  .menu-chapter-dropdown {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .menu-chapter-sublist a {
+    font-size: 14px;
+    padding: 8px 0;
+  }
+
+  .menu-sound-control {
+    padding-top: 22px;
+  }
+
+  .sound-dial-viewport {
+    height: 98px;
+  }
+
+  .nav-logo-home-hint {
+    top: calc(100% + 8px);
+    padding: 5px 10px 5px calc(10px + 0.1em);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+  }
+
+  /* 英文標籤於窄螢幕靠左對齊標誌，以免置中超出左側邊距 */
+  html.lang-en .nav-logo-home-hint {
+    left: 0;
+    transform: translateY(-4px);
+  }
+
+  html.lang-en .nav-logo.has-home-hint:hover .nav-logo-home-hint,
+  html.lang-en .nav-logo.has-home-hint:focus-visible .nav-logo-home-hint,
+  html.lang-en .nav-logo.has-home-hint.is-hint-active .nav-logo-home-hint {
+    transform: translateY(0);
+  }
+}
+
+@media (max-height: 760px) {
+  .menu-drawer-panel {
+    overflow-y: auto;
+    padding-top: 22px;
+    padding-bottom: 20px;
+    scrollbar-width: none;
+  }
+
+  .menu-drawer-panel::-webkit-scrollbar {
+    display: none;
+  }
+
+  .menu-nav-list {
+    margin-top: 4.03vh;
+    gap: 10px;
+  }
+
+  .menu-nav-list > li > a {
+    padding: 11px 0;
+  }
+
+  .menu-sound-control {
+    padding-top: 16px;
   }
 }

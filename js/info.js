@@ -39,6 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const introCopy = document.getElementById('info-intro-copy');
   const whiteOrb = document.getElementById('info-white-orb');
   const boardReveal = document.getElementById('info-board-reveal');
+  const scrollCueBtn = document.getElementById('info-scroll-cue');
 
   // 將主標題拆成各自獨立的字元 span，讓滑鼠移過每個字時可像鋼琴鍵般獨立向上彈起
   if (mainTitle) {
@@ -99,10 +100,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // 計算白圈自右上角 (100vw, 0) 擴散至完整覆蓋整個螢幕所需的縮放倍率
+  // 依視窗比例計算白圈半徑：桌機維持 270 / 1117 高度比例，窄螢幕依寬度上限縮放避免超出畫面
+  function getOrbRadius(vw, vh) {
+    return Math.max(1, Math.min(vh * ORB_RADIUS_RATIO, vw * 0.38));
+  }
+
+  // 計算從右上角擴散至覆蓋全螢幕所需的縮放倍率（確保無死角）
   function getOrbFullScale() {
     const vw = window.innerWidth || 1;
     const vh = window.innerHeight || 1;
-    const r = Math.max(1, vh * ORB_RADIUS_RATIO);
+    const r = getOrbRadius(vw, vh);
     return Math.hypot(vw, vh) / r + 1.5;
   }
 
@@ -110,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function getOrbAnchor(stage) {
     const vw = window.innerWidth || 1;
     const vh = window.innerHeight || 1;
-    const r = vh * ORB_RADIUS_RATIO;
+    const r = getOrbRadius(vw, vh);
     if (stage === 0) {
       // 起點設於畫面左方中上位置之外，準備沿弧線滑入左下角
       return { x: -r - 24, y: vh * 0.35, opacity: 0, scale: 1 };
@@ -135,7 +142,9 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderOrb(x, y, opacity, scale = 1) {
     orbPos = { x, y, opacity, scale };
     if (!whiteOrb) return;
-    const r = (window.innerHeight || 1) * ORB_RADIUS_RATIO;
+    const vw = window.innerWidth || 1;
+    const vh = window.innerHeight || 1;
+    const r = getOrbRadius(vw, vh);
     whiteOrb.style.transform = `translate3d(${(x - r).toFixed(2)}px, ${(y - r).toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
     whiteOrb.style.opacity = opacity.toFixed(3);
   }
@@ -434,19 +443,27 @@ document.addEventListener('DOMContentLoaded', () => {
   // 依據目前捲動距離更新主標題垂直位置與關鍵字階段
   function updateScrollScene() {
     rafId = null;
+    const vw = window.innerWidth || 1;
     const vh = window.innerHeight || 1;
     const trackTop = storyTrack.getBoundingClientRect().top;
     // 在本軌道內已往下捲動的像素距離（向下為正）
     const scrolled = Math.max(0, -trackTop);
 
-    // 1. 計算主標題位置與縮放：由畫面正中央 (36 級) 平滑上移至 180h 並等比縮小至 20 級
+    // 開場 SCROLL 導引：停留於初始畫面時顯示，一旦開始向下捲動即平滑淡出
+    if (scrollCueBtn) {
+      const hideCue = scrolled > 24 || orbStage >= 1;
+      scrollCueBtn.classList.toggle('is-hidden', hideCue);
+    }
+
+    // 1. 計算主標題位置與縮放：由畫面正中央 (36 級) 平滑上移至 180h 並等比縮小至 20 級（窄螢幕保留可讀下限）
     const titleScrollDist = vh * TITLE_SCROLL_VH;
     const titleProgress = Math.min(1, Math.max(0, scrolled / titleScrollDist));
     const titleHeight = mainTitle.offsetHeight || 0;
     const startY = (vh - titleHeight) / 2;
     const stopY = vh * TITLE_STOP_RATIO;
     const currentY = startY + (stopY - startY) * titleProgress;
-    const currentScale = 1 + (TITLE_MIN_SCALE - 1) * titleProgress;
+    const minScale = vw <= 767 ? 0.78 : TITLE_MIN_SCALE;
+    const currentScale = 1 + (minScale - 1) * titleProgress;
     mainTitle.style.transform = `translate3d(-50%, ${currentY.toFixed(2)}px, 0) scale(${currentScale.toFixed(4)})`;
 
     // 2. 主標題到位後再往下滑約 2 下 (TITLE_HOLD_VH) 才開始依序切換 4 個關鍵字（上限為 3「...」）
@@ -494,6 +511,18 @@ document.addEventListener('DOMContentLoaded', () => {
   function requestSceneUpdate() {
     if (rafId !== null) return;
     rafId = window.requestAnimationFrame(updateScrollScene);
+  }
+
+  if (scrollCueBtn && storyTrack) {
+    scrollCueBtn.addEventListener('click', () => {
+      const vh = window.innerHeight || 1;
+      const trackAbsTop = storyTrack.getBoundingClientRect().top + window.scrollY;
+      const destY = Math.round(trackAbsTop + vh * (TITLE_SCROLL_VH + TITLE_HOLD_VH) + Math.max(8, vh * 0.02));
+      window.scrollTo({
+        top: destY,
+        behavior: prefersReducedMotion.matches ? 'auto' : 'smooth'
+      });
+    });
   }
 
   window.addEventListener('scroll', requestSceneUpdate, { passive: true });

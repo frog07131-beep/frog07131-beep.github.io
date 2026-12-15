@@ -12,14 +12,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
   <!-- 背景預先載入文章頁核心資源，縮短點擊卡片進入章節的載入時間 -->
   <link rel="prefetch" href="./article.html" as="document">
-  <link rel="prefetch" href="./css/article.css?v=20261213a" as="style">
-  <link rel="prefetch" href="./css/article4.css?v=20261213a" as="style">
-  <link rel="prefetch" href="./js/article.js?v=20261211f" as="script">
+  <link rel="prefetch" href="./css/article.css?v=20261214a" as="style">
+  <link rel="prefetch" href="./css/article4.css?v=20261214a" as="style">
+  <link rel="prefetch" href="./js/article.js?v=20261214a" as="script">
   <link rel="prefetch" href="./js/article4.js" as="script">
-  <link rel="stylesheet" href="./css/info.css?v=20261211m">
-  <link rel="stylesheet" href="./css/i18n.css">
+  <link rel="stylesheet" href="./css/info.css?v=20261215c">
+  <link rel="stylesheet" href="./css/i18n.css?v=20261214a">
   <!-- 音效開關按鈕樣式 -->
-  <link rel="stylesheet" href="./css/sound.css?v=20261210m">
+  <link rel="stylesheet" href="./css/sound.css?v=20261215g">
 </head>
 <body>
 
@@ -40,8 +40,39 @@
   <aside class="menu-drawer" id="menu-drawer" aria-hidden="true">
     <div class="menu-drawer-backdrop" id="menu-backdrop"></div>
     <nav class="menu-drawer-panel" aria-label="網站選單">
-      <button type="button" class="menu-close-btn" id="menu-close-btn" aria-label="關閉選單">✕</button>
+      <svg class="menu-orange-filter-def" width="0" height="0" aria-hidden="true">
+        <defs>
+          <filter id="menu-brand-orange-tint" color-interpolation-filters="sRGB">
+            <feColorMatrix type="matrix" values="0 0 0 0 0.898039  0 0 0 0 0.333333  0 0 0 0 0.050980  0 0 0 1 0"/>
+          </filter>
+        </defs>
+      </svg>
+      <div class="menu-drawer-header">
+        <a href="./index.html" class="menu-brand-link" aria-label="PLUG IN 首頁">
+          <img src="./img/button-logo.svg" alt="" class="menu-brand-logo" aria-hidden="true">
+          <span class="menu-brand-wordmark" data-no-i18n="true" role="img" aria-label="PLUG IN">
+            <span class="menu-brand-word">
+              <img src="./img/letter-P.png" alt="P">
+              <img src="./img/letter-L.png" alt="L">
+              <img src="./img/letter-U.png" alt="U">
+              <img src="./img/letter-G.png" alt="G">
+            </span>
+            <span class="menu-brand-word-gap" aria-hidden="true"></span>
+            <span class="menu-brand-word">
+              <img src="./img/letter-I.png" alt="I">
+              <img src="./img/letter-N.png" alt="N">
+            </span>
+          </span>
+        </a>
+        <button type="button" class="menu-close-btn" id="menu-close-btn" aria-label="關閉選單">✕</button>
+      </div>
       <ul class="menu-nav-list">
+        <li>
+          <a href="./index.html">
+            <span>首頁</span>
+            <img src="./img/arrow-menu.svg" alt="" class="menu-nav-arrow" aria-hidden="true">
+          </a>
+        </li>
         <li>
           <a href="./guide.html?view=map">
             <span>插頭世界地圖</span>
@@ -86,6 +117,16 @@
       <div class="info-story-stage" id="info-story-stage">
         <!-- 主標題：36 級、字距 40%，初始置中，往下滑動至距頂 180h 停住 -->
         <h1 class="info-main-title" id="info-main-title">你所不知道關於插頭的...</h1>
+
+        <!-- 開場下滑導引：SCROLL ＋ 向下箭頭（開始捲動後自動淡出，點擊即平滑推進至第一段關鍵字） -->
+        <button type="button" class="info-scroll-cue" id="info-scroll-cue" aria-label="往下滑動探索小知識與資訊文章">
+          <span class="info-scroll-cue-inner" aria-hidden="true">
+            <span class="info-scroll-cue-label" data-no-i18n>SCROLL</span>
+            <svg class="info-scroll-cue-svg" viewBox="0 0 32 40" fill="none">
+              <path d="M16 4V34M16 34L6 24M16 34L26 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </button>
 
         <!-- 四段關鍵字舞台：64 級、字距 60%，由左 ease-out 移入、向右 ease-in 移出（... 停駐不移出，再往下捲 2 下散開至 320%） -->
         <div class="info-keyword-stage" aria-live="polite">
@@ -305,10 +346,10 @@
     </section>
   </main>
 
-  <script src="./js/i18n.js?v=20261211o"></script>
-  <script src="./js/info.js?v=20261211d"></script>
+  <script src="./js/i18n.js?v=20261215c"></script>
+  <script src="./js/info.js?v=20261215a"></script>
   <!-- 全站音效 -->
-  <script src="./js/sound.js?v=20261213a"></script>
-  <script src="./js/idle-redirect.js"></script>
+  <script src="./js/sound.js?v=20261215b"></script>
+  <script src="./js/idle-redirect.js?v=20261215a"></script>
 </body>
 </html>

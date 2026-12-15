@@ -1184,6 +1184,11 @@
     const descEl = document.getElementById('plug-3d-desc');
     const presetBtns = Array.from(modal.querySelectorAll('.plug-3d-preset[data-preset]'));
     const autoSpinBtn = document.getElementById('plug-3d-autospin');
+    const rotLeftBtn = document.getElementById('plug-3d-rot-left');
+    const rotRightBtn = document.getElementById('plug-3d-rot-right');
+    const zoomDialEl = document.getElementById('plug-3d-zoom');
+    const zoomTrackEl = document.getElementById('plug-3d-zoom-track');
+    const zoomValueEl = document.getElementById('plug-3d-zoom-value');
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const getPlugMeta = typeof options.getPlugMeta === 'function' ? options.getPlugMeta : () => ({});
@@ -1211,14 +1216,44 @@
       side: { x: 8, y: -86 }
     };
 
+    // 縮放邊界對稱於預設值 5.4（3.6 = 1.50× 放大、5.4 = 1.0× 正中、7.2 = 0.75× 縮小），共 10 格 11 條刻度
+    const MIN_ZOOM_Z = 3.6;
+    const DEFAULT_ZOOM_Z = 5.4;
+    const MAX_ZOOM_Z = 7.2;
+    const DIAL_STEPS = 10;
+    const DIAL_STEP_PX = 16;
+
+    // 初始化底部鐘形滑動刻度盤（與側邊 Menu 音量尺相同機構）
+    let zoomTickBars = [];
+    let zoomTicks = [];
+    let lastSoundStep = 5;
+    let isDialDragging = false;
+
+    if (zoomTrackEl) {
+      zoomTrackEl.innerHTML = Array.from({ length: DIAL_STEPS + 1 }, (_, i) => {
+        const zAtStep = MAX_ZOOM_Z - (i / DIAL_STEPS) * (MAX_ZOOM_Z - MIN_ZOOM_Z);
+        const ratioAtStep = (DEFAULT_ZOOM_Z / zAtStep).toFixed(1);
+        return `
+          <button type="button" class="plug-3d-zoom-tick" data-zoom-step="${i}" tabindex="-1" aria-label="縮放 ${ratioAtStep}×">
+            <span class="plug-3d-zoom-tick-bar"></span>
+          </button>
+        `;
+      }).join('');
+      zoomTicks = Array.from(zoomTrackEl.querySelectorAll('.plug-3d-zoom-tick'));
+      zoomTickBars = zoomTicks.map((t) => t.querySelector('.plug-3d-zoom-tick-bar'));
+      zoomTicks.forEach((tick, idx) => {
+        tick.style.left = `${idx * DIAL_STEP_PX}px`;
+      });
+    }
+
     let rotX = PRESETS.iso.x;
     let rotY = PRESETS.iso.y;
     let velX = 0;
     let velY = 0;
     let targetX = null;
     let targetY = null;
-    let zoomZ = 5.4;
-    let targetZoomZ = 5.4;
+    let zoomZ = DEFAULT_ZOOM_Z;
+    let targetZoomZ = DEFAULT_ZOOM_Z;
     let isDragging = false;
     let autoSpin = false;
     let lastPtrX = 0;
@@ -1226,6 +1261,71 @@
 
     function clampX(v) {
       return Math.max(-82, Math.min(82, v));
+    }
+
+    function clampZoomZ(z) {
+      return Math.max(MIN_ZOOM_Z, Math.min(MAX_ZOOM_Z, z));
+    }
+
+    function posFromZoomZ(z) {
+      const clamped = clampZoomZ(z);
+      return ((MAX_ZOOM_Z - clamped) / (MAX_ZOOM_Z - MIN_ZOOM_Z)) * DIAL_STEPS;
+    }
+
+    function zoomZFromPos(pos) {
+      const clampedPos = Math.max(0, Math.min(DIAL_STEPS, pos));
+      return MAX_ZOOM_Z - (clampedPos / DIAL_STEPS) * (MAX_ZOOM_Z - MIN_ZOOM_Z);
+    }
+
+    function renderZoomDialAt(pos) {
+      if (!zoomTrackEl) return;
+      zoomTrackEl.style.transform = `translate3d(${(-pos * DIAL_STEP_PX).toFixed(2)}px, 0, 0)`;
+      const activeStep = Math.round(pos);
+      zoomTickBars.forEach((bar, idx) => {
+        const dist = Math.abs(idx - pos);
+        // 高斯鐘形曲線：靠近中央橘針拔高至 29px，兩側漸收至 11px
+        const bell = Math.exp(-(dist * dist) / (2 * 2.0 * 2.0));
+        const heightPx = 11 + 18 * bell;
+        // 正對中央指針的刻度略為隱藏，讓橘針乾淨呈現
+        const centerFade = dist < 0.28 ? dist / 0.28 : 1;
+        const opacity = (0.48 + 0.52 * bell) * centerFade;
+        bar.style.height = `${heightPx.toFixed(2)}px`;
+        bar.style.opacity = opacity.toFixed(3);
+        zoomTicks[idx].classList.toggle('is-filled', idx <= activeStep && activeStep > 0);
+      });
+    }
+
+    function syncZoomIndicator(currentZ) {
+      const z = clampZoomZ(currentZ);
+      const pos = posFromZoomZ(z);
+      const ratio = DEFAULT_ZOOM_Z / z;
+      const ratioText = `${ratio.toFixed(1)}×`;
+      const pct = Math.round(ratio * 100);
+      renderZoomDialAt(pos);
+      if (zoomValueEl && zoomValueEl.textContent !== ratioText) {
+        zoomValueEl.textContent = ratioText;
+      }
+      if (zoomDialEl) {
+        zoomDialEl.setAttribute('aria-valuenow', String(pct));
+        zoomDialEl.setAttribute('aria-valuetext', ratioText);
+      }
+    }
+
+    function setTargetZoom(nextZ, withTickSound = false) {
+      targetZoomZ = clampZoomZ(nextZ);
+      const nextStep = Math.round(posFromZoomZ(targetZoomZ));
+      if (withTickSound && nextStep !== lastSoundStep) {
+        lastSoundStep = nextStep;
+        if (window.PlugSound) {
+          window.PlugSound.play('counterTick', nextStep / DIAL_STEPS);
+        }
+      } else {
+        lastSoundStep = nextStep;
+      }
+      if (!hasWebGL || isDialDragging) {
+        zoomZ = targetZoomZ;
+        syncZoomIndicator(zoomZ);
+      }
     }
 
     function initWebGLOnce() {
@@ -1298,6 +1398,24 @@
       camera.updateProjectionMatrix();
     }
 
+    function rotateByDelta(deltaDeg) {
+      autoSpin = false;
+      if (autoSpinBtn) autoSpinBtn.setAttribute('aria-pressed', 'false');
+      presetBtns.forEach((b) => b.classList.remove('is-active'));
+      velX = 0;
+      velY = 0;
+      const baseX = targetX !== null ? targetX : rotX;
+      const baseY = targetY !== null ? targetY : rotY;
+      targetX = clampX(baseX);
+      targetY = baseY + deltaDeg;
+      if (prefersReducedMotion || !hasWebGL) {
+        rotX = targetX;
+        rotY = targetY;
+        targetX = null;
+        targetY = null;
+      }
+    }
+
     function animateToAngle(x, y) {
       autoSpin = false;
       if (autoSpinBtn) autoSpinBtn.setAttribute('aria-pressed', 'false');
@@ -1353,7 +1471,10 @@
         velY = 0;
         targetX = null;
         targetY = null;
-        targetZoomZ = 5.4;
+        zoomZ = DEFAULT_ZOOM_Z;
+        targetZoomZ = DEFAULT_ZOOM_Z;
+        lastSoundStep = Math.round(posFromZoomZ(DEFAULT_ZOOM_Z));
+        syncZoomIndicator(DEFAULT_ZOOM_Z);
       }
     }
 
@@ -1394,6 +1515,7 @@
 
       zoomZ += (targetZoomZ - zoomZ) * 0.14;
       camera.position.z = zoomZ;
+      syncZoomIndicator(zoomZ);
 
       const floatY = prefersReducedMotion ? 0 : Math.sin(clockT * 1.5) * 0.055;
       pivotGroup.position.y = floatY;
@@ -1443,25 +1565,30 @@
       }
     }
 
-    function stepType(delta) {
-      const idx = Math.max(0, PLUG_ORDER.indexOf(currentType));
-      const next = PLUG_ORDER[(idx + delta + PLUG_ORDER.length) % PLUG_ORDER.length];
-      loadPlugType(next, true);
-      onTypeChange(next);
-      if (window.PlugSound) {
-        window.PlugSound.play('page');
-      }
-    }
-
-    // 360° 拖曳旋轉；若僅輕點未拖曳（移動 <= 6px）則直接關閉返回詳細頁
+    // 360° 拖曳旋轉與雙指捏合縮放；若僅輕點未拖曳（移動 <= 6px）則直接關閉返回詳細頁
     let ptrDownX = 0;
     let ptrDownY = 0;
     let movedDist = 0;
     let suppressCloseClick = false;
+    const activePointers = new Map();
+    let lastPinchDist = null;
 
     if (stageEl) {
       stageEl.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('button')) return;
+        if (e.target.closest('button, .plug-3d-zoom')) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (stageEl.setPointerCapture) {
+          try { stageEl.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          isDragging = false;
+          movedDist = Math.max(movedDist, 12);
+          return;
+        }
+
         isDragging = true;
         autoSpin = false;
         targetX = null;
@@ -1476,12 +1603,25 @@
         lastPtrY = e.clientY;
         movedDist = 0;
         stageEl.classList.add('is-dragging');
-        if (stageEl.setPointerCapture) {
-          try { stageEl.setPointerCapture(e.pointerId); } catch (_) {}
-        }
       });
 
       stageEl.addEventListener('pointermove', (e) => {
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+
+        if (activePointers.size >= 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (lastPinchDist !== null && lastPinchDist > 0) {
+            const delta = dist - lastPinchDist;
+            setTargetZoom(targetZoomZ - delta * 0.012);
+          }
+          lastPinchDist = dist;
+          movedDist = Math.max(movedDist, 12);
+          return;
+        }
+
         if (!isDragging) return;
         const dx = e.clientX - lastPtrX;
         const dy = e.clientY - lastPtrY;
@@ -1497,14 +1637,24 @@
       });
 
       const endDrag = (e, isCancel) => {
-        if (!isDragging) return;
-        isDragging = false;
-        stageEl.classList.remove('is-dragging');
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) {
+          lastPinchDist = null;
+        }
         if (stageEl.releasePointerCapture) {
           try { stageEl.releasePointerCapture(e.pointerId); } catch (_) {}
         }
+        if (activePointers.size === 1) {
+          const remaining = Array.from(activePointers.values())[0];
+          lastPtrX = remaining.x;
+          lastPtrY = remaining.y;
+          return;
+        }
+        if (!isDragging && movedDist <= 6) return;
+        isDragging = false;
+        stageEl.classList.remove('is-dragging');
         if (movedDist > 6) {
-          // 剛剛是在旋轉模型，避免放開瞬間觸發外層點擊關閉
+          // 剛剛是在旋轉或縮放模型，避免放開瞬間觸發外層點擊關閉
           suppressCloseClick = true;
           window.setTimeout(() => { suppressCloseClick = false; }, 60);
         } else if (!isCancel) {
@@ -1520,8 +1670,114 @@
       stageEl.addEventListener('wheel', (e) => {
         if (!isOpen || !hasWebGL) return;
         e.preventDefault();
-        targetZoomZ = Math.max(3.6, Math.min(7.8, targetZoomZ + e.deltaY * 0.0032));
+        setTargetZoom(targetZoomZ + e.deltaY * 0.0032);
       }, { passive: false });
+    }
+
+    // 左右 360° 旋轉提示按鈕：點擊順／逆時針旋轉目前 3D 模型（不切換型號）
+    if (rotLeftBtn) {
+      rotLeftBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        rotateByDelta(-60);
+      });
+    }
+
+    if (rotRightBtn) {
+      rotRightBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        rotateByDelta(60);
+      });
+    }
+
+    // 右下角 Menu 同款刻度縮放盤互動：往左拖曳放大、往右拖曳縮小、滾輪微調與點擊中央膠囊重設 1.0×
+    syncZoomIndicator(DEFAULT_ZOOM_Z);
+
+    if (zoomValueEl) {
+      zoomValueEl.addEventListener('pointerdown', (e) => e.stopPropagation());
+      zoomValueEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setTargetZoom(DEFAULT_ZOOM_Z, true);
+      });
+    }
+
+    if (zoomDialEl) {
+      let dialPtrId = null;
+      let dialStartX = 0;
+      let dialStartPos = posFromZoomZ(zoomZ);
+      let dialMoved = false;
+
+      zoomDialEl.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        if (e.target.closest('.plug-3d-zoom-badge-btn')) return;
+        dialPtrId = e.pointerId;
+        dialStartX = e.clientX;
+        dialStartPos = posFromZoomZ(zoomZ);
+        dialMoved = false;
+        isDialDragging = true;
+        zoomDialEl.classList.add('is-dragging');
+        if (zoomDialEl.setPointerCapture) {
+          try { zoomDialEl.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+      });
+
+      zoomDialEl.addEventListener('pointermove', (e) => {
+        if (!isDialDragging || e.pointerId !== dialPtrId) return;
+        const dx = e.clientX - dialStartX;
+        if (Math.abs(dx) > 4) dialMoved = true;
+        const nextPos = Math.max(0, Math.min(DIAL_STEPS, dialStartPos - dx / DIAL_STEP_PX));
+        setTargetZoom(zoomZFromPos(nextPos), true);
+      });
+
+      const finishDialDrag = (e) => {
+        if (!isDialDragging || (e && e.pointerId !== dialPtrId)) return;
+        isDialDragging = false;
+        zoomDialEl.classList.remove('is-dragging');
+        if (dialPtrId !== null && zoomDialEl.hasPointerCapture && zoomDialEl.hasPointerCapture(dialPtrId)) {
+          try { zoomDialEl.releasePointerCapture(dialPtrId); } catch (_) {}
+        }
+        dialPtrId = null;
+
+        // 若僅輕點軌道而非拖曳，依點擊位置對應刻度步進
+        if (!dialMoved && e) {
+          const rect = zoomDialEl.getBoundingClientRect();
+          const centerX = rect.left + rect.width / 2;
+          const clickedPos = Math.max(0, Math.min(DIAL_STEPS, Math.round(posFromZoomZ(zoomZ) + (e.clientX - centerX) / DIAL_STEP_PX)));
+          setTargetZoom(zoomZFromPos(clickedPos), true);
+        }
+      };
+
+      zoomDialEl.addEventListener('pointerup', finishDialDrag);
+      zoomDialEl.addEventListener('pointercancel', finishDialDrag);
+      zoomDialEl.addEventListener('click', (e) => e.stopPropagation());
+
+      zoomDialEl.addEventListener('wheel', (e) => {
+        if (!isOpen) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const dir = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : -e.deltaY) > 0 ? 1 : -1;
+        const nextPos = Math.max(0, Math.min(DIAL_STEPS, posFromZoomZ(targetZoomZ) + dir * 0.8));
+        setTargetZoom(zoomZFromPos(nextPos), true);
+      }, { passive: false });
+
+      zoomDialEl.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          e.stopPropagation();
+          setTargetZoom(zoomZFromPos(posFromZoomZ(targetZoomZ) + 1), true);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          e.stopPropagation();
+          setTargetZoom(zoomZFromPos(posFromZoomZ(targetZoomZ) - 1), true);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          e.stopPropagation();
+          setTargetZoom(MAX_ZOOM_Z, true);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          e.stopPropagation();
+          setTargetZoom(MIN_ZOOM_Z, true);
+        }
+      });
     }
 
     // 快捷視角與自動旋轉
@@ -1553,7 +1809,7 @@
     if (modalBox) {
       modalBox.addEventListener('click', (e) => {
         if (suppressCloseClick) return;
-        if (e.target.closest('button')) return;
+        if (e.target.closest('button, .plug-3d-zoom')) return;
         if (e.target.closest('#plug-3d-stage')) return; // 舞台純點擊已於 pointerup 處理
         close();
       });
@@ -1563,6 +1819,12 @@
       if (!isOpen) return;
       if (e.key === 'Escape') {
         close();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        rotateByDelta(-45);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        rotateByDelta(45);
       }
     });
 

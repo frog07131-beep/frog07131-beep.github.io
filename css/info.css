@@ -19,7 +19,7 @@
   /* 主標題停駐位置：距頂 180h (180 / 1117 = 16.11vh)、45h 間距與 540h 白圈直徑（原本 360h 的 1.5 倍） */
   --title-stop-top: 16.11vh;
   --space-45-h: 4.03vh;     /* 45 / 1117 */
-  --orb-size: 48.34vh;      /* 540 / 1117 */
+  --orb-size: min(48.34vh, 76vw); /* 桌機 540 / 1117，窄螢幕以 76vw 為上限避免超出畫面 */
 
   /* 文章架構頁左右淨空區與精準間距變數 (1728 × 1117 基準) */
   --space-90-w: 5.21vw;         /* 90 / 1728 */
@@ -322,6 +322,75 @@ body {
 
 .title-char:hover {
   transform: translateY(-0.45em);
+}
+
+/* 開場下滑導引：與全站文章頁一致的橘色 SCROLL ＋ 向下箭頭，開始捲動後自動淡出 */
+.info-scroll-cue {
+  position: absolute;
+  bottom: var(--space-180-h); /* 180 / 1117 = 16.11vh：在原 90h 基礎上再加 90h */
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  padding: 8px 14px 0;
+  background: transparent;
+  border: none;
+  color: var(--brand-orange);
+  cursor: pointer;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.35s ease,
+    visibility 0.35s ease,
+    color 0.2s ease;
+}
+
+.info-scroll-cue:hover,
+.info-scroll-cue:focus-visible {
+  color: var(--pure-white);
+  outline: none;
+}
+
+.info-scroll-cue.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.info-scroll-cue-inner {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.4vh, 18px);
+  animation: infoCueFloat 1.9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.info-scroll-cue-label {
+  font-family: 'Inter', sans-serif;
+  font-size: max(11px, 0.75vw);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.28em;
+  padding-left: 0.28em; /* 補償尾字字距維持視覺置中 */
+  white-space: nowrap;
+}
+
+.info-scroll-cue-svg {
+  width: max(28px, 2.2vw);
+  height: max(35px, 3.8vh);
+  display: block;
+}
+
+@keyframes infoCueFloat {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
 }
 
 /* =========================================
@@ -895,8 +964,290 @@ body:has(.info-board-reveal.is-revealed .info-card:last-child:focus-visible) .ba
   .info-card-meta,
   .info-card-kicker,
   .info-card-title,
-  .info-card-sub {
+  .info-card-sub,
+  .info-scroll-cue {
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
+  }
+
+  .info-scroll-cue-inner {
+    animation: none !important;
+  }
+}
+
+/* =========================================
+12. RWD 響應式斷點（不改變桌機 >1024px 原有視覺與結構）
+   ========================================= */
+
+/* 觸控裝置無法 Hover 時直接顯示卡片副標 */
+@media (hover: none) and (max-width: 1024px) {
+  .info-card-sub {
+    position: static;
+    opacity: 1;
+    transform: none;
+    color: rgba(255, 255, 255, 0.72);
+    margin-top: 0.4vh;
+  }
+
+  .info-card:hover .info-card-num,
+  .info-card:hover .info-card-meta {
+    transform: none;
+  }
+}
+
+/* 平板尺寸（<= 1024px）：字級下限保護與 2×2 四欄板塊重排 */
+@media (max-width: 1024px) {
+  :root {
+    --font-64: clamp(32px, 5.2vw, 52px);
+    --font-36: clamp(20px, 3vw, 28px);
+    --title-stop-top: 15vh;
+    --space-45-h: 28px;
+  }
+
+  .info-main-title {
+    max-width: 90vw;
+    white-space: normal;
+    justify-content: center;
+    flex-wrap: wrap;
+    text-align: center;
+    letter-spacing: 0.24em;
+    line-height: 1.5;
+    padding-inline: 16px;
+    line-break: strict;
+    text-wrap: pretty;
+  }
+
+  .info-scroll-cue {
+    bottom: var(--space-180-h);
+  }
+
+  .info-scroll-cue-svg {
+    width: 28px;
+    height: 34px;
+  }
+
+  .info-keyword {
+    padding: 48px 24px;
+    letter-spacing: 0.35em;
+    max-width: 92vw;
+    text-align: center;
+  }
+
+  .info-keyword-inner {
+    padding-left: 0.35em;
+  }
+
+  .info-keyword-dots.is-spread .dot-left {
+    transform: translate3d(-2.3em, 0, 0);
+  }
+
+  .info-keyword-dots.is-spread .dot-right {
+    transform: translate3d(2.3em, 0, 0);
+  }
+
+  .info-intro-copy {
+    top: calc(36vh + 0.625 * var(--font-64) + 28px);
+    width: min(86vw, 620px);
+    white-space: normal;
+    letter-spacing: 0.14em;
+    line-height: 1.75;
+    line-break: strict;
+    text-wrap: pretty;
+  }
+
+  .info-board-reveal {
+    display: block;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-top: 84px;
+  }
+
+  .info-board-layout {
+    height: auto;
+    min-height: calc(100vh - 84px);
+    min-height: calc(100dvh - 84px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .info-card,
+  .info-card:first-child,
+  .info-card:last-child {
+    height: auto;
+    min-height: 42vh;
+    padding: 36px 32px;
+    gap: 28px;
+  }
+
+  .info-card:nth-child(odd) {
+    border-right: 1.5px solid var(--pure-white);
+  }
+
+  .info-card:nth-child(even) {
+    border-right: none;
+  }
+
+  .info-card:nth-child(1),
+  .info-card:nth-child(2) {
+    border-bottom: 1.5px solid var(--pure-white);
+  }
+
+  .info-card-num {
+    font-size: clamp(26px, 3vw, 34px);
+  }
+
+  .info-card-kicker {
+    font-size: clamp(13px, 1.5vw, 16px);
+  }
+
+  .info-card-title {
+    font-size: clamp(20px, 2.5vw, 26px);
+    white-space: normal;
+  }
+
+  .info-card-sub {
+    font-size: clamp(13px, 1.5vw, 15px);
+  }
+
+  .info-art-01-tr { width: 150px; top: 36px; right: -20px; }
+  .info-art-01-bl { width: 88px; bottom: 48px; left: -6px; }
+  .info-art-02-tr { width: 168px; top: 32px; right: -36px; }
+  .info-art-02-bl { width: 120px; bottom: 48px; left: -28px; }
+  .info-art-03-tr { width: 170px; top: 44px; right: -6px; }
+  .info-art-03-bl { width: 165px; bottom: 48px; left: -6px; }
+  .info-art-04-tr { width: 220px; top: 24px; right: -64px; }
+  .info-art-04-bl { width: 150px; bottom: 44px; left: -28px; }
+}
+
+/* 手機尺寸（<= 767px）：關鍵字縮放收斂、引言可讀性與單欄章節卡片列表 */
+@media (max-width: 767px) {
+  :root {
+    --font-64: clamp(28px, 8.5vw, 40px);
+    --font-36: clamp(17px, 4.6vw, 21px);
+    --space-45-h: 22px;
+  }
+
+  .info-main-title {
+    width: min(90vw, 420px);
+    letter-spacing: 0.14em;
+    line-height: 1.55;
+    padding-inline: 12px;
+  }
+
+  .info-scroll-cue {
+    bottom: var(--space-180-h);
+  }
+
+  .info-scroll-cue-inner {
+    gap: 10px;
+  }
+
+  .info-scroll-cue-label {
+    font-size: 11px;
+  }
+
+  .info-scroll-cue-svg {
+    width: 24px;
+    height: 30px;
+  }
+
+  .info-keyword {
+    padding: 36px 16px;
+    letter-spacing: 0.22em;
+  }
+
+  .info-keyword-inner {
+    padding-left: 0.22em;
+  }
+
+  /* 手機窄螢幕限制關鍵字提示放大倍率，避免超出視窗左右邊界 */
+  .info-keyword.is-active:not(.is-spread):hover .info-keyword-inner,
+  .info-keyword.is-active:not(.is-spread):focus-visible .info-keyword-inner,
+  .info-keyword.is-active:not(.is-spread).is-auto-zoom .info-keyword-inner {
+    transform: scale(1.2);
+  }
+
+  .info-keyword-dots.is-active.is-spread {
+    transform: translate3d(-50%, calc(-50% - 16vh), 0);
+  }
+
+  .info-keyword-dots.is-spread .dot-left {
+    transform: translate3d(-1.85em, 0, 0);
+  }
+
+  .info-keyword-dots.is-spread .dot-right {
+    transform: translate3d(1.85em, 0, 0);
+  }
+
+  .info-intro-copy {
+    top: calc(34vh + 0.625 * var(--font-64) + 22px);
+    width: min(88vw, 440px);
+    font-size: clamp(16px, 4.3vw, 20px);
+    letter-spacing: 0.12em;
+    line-height: 1.75;
+  }
+
+  .info-board-reveal {
+    padding-top: 76px;
+  }
+
+  .info-board-layout {
+    min-height: calc(100vh - 76px);
+    min-height: calc(100dvh - 76px);
+    grid-template-columns: 1fr;
+  }
+
+  .info-card,
+  .info-card:first-child,
+  .info-card:last-child {
+    min-height: 175px;
+    padding: 26px 24px;
+    gap: 20px;
+    border-right: none;
+    border-bottom: 1.5px solid var(--pure-white);
+  }
+
+  .info-card:last-child {
+    border-bottom: none;
+  }
+
+  .info-card-num {
+    font-size: 26px;
+  }
+
+  .info-card-meta {
+    gap: 8px;
+  }
+
+  .info-card-kicker {
+    font-size: 13px;
+    letter-spacing: 0.14em;
+  }
+
+  .info-card-title {
+    font-size: clamp(20px, 5.6vw, 24px);
+    letter-spacing: 0.08em;
+    white-space: normal;
+  }
+
+  .info-card-sub {
+    position: static;
+    opacity: 1;
+    transform: none;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    line-height: 1.5;
+    margin-top: 2px;
+  }
+
+  .info-card:hover .info-card-num,
+  .info-card:focus-visible .info-card-num,
+  .info-card:hover .info-card-meta,
+  .info-card:focus-visible .info-card-meta {
+    transform: none;
+  }
+
+  .info-card-art {
+    opacity: 0.32;
   }
 }

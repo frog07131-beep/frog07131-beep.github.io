@@ -950,14 +950,16 @@ document.addEventListener('DOMContentLoaded', () => {
       function measureClusterOffsets() {
         const gridW = whyGrid.offsetWidth;
         const gridH = whyGrid.offsetHeight;
+        // 窄螢幕縮減聚攏隨機擴散振幅，避免膠囊超出卡片左右邊界
+        const jitterScale = window.innerWidth <= 767 ? 0.42 : (window.innerWidth <= 1024 ? 0.72 : 1);
         pillOffsets = whyPills.map((pill, idx) => {
           const preset = clusterPresets[idx % clusterPresets.length];
           pill.style.zIndex = String(preset.z);
           const pillCenterX = pill.offsetLeft + pill.offsetWidth / 2;
           const pillCenterY = pill.offsetTop + pill.offsetHeight / 2;
           return {
-            x: gridW / 2 - pillCenterX + (preset.jx / 100) * window.innerWidth,
-            y: gridH / 2 - pillCenterY + (preset.jy / 100) * window.innerHeight,
+            x: gridW / 2 - pillCenterX + (preset.jx * jitterScale / 100) * window.innerWidth,
+            y: gridH / 2 - pillCenterY + (preset.jy * jitterScale / 100) * window.innerHeight,
             rot: preset.rot,
             scale: preset.scale,
             stagger: preset.stagger
@@ -1428,7 +1430,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
 
-        const baseSpeed = 58 * (window.innerWidth / 1728);
+        const baseSpeed = Math.max(32, 58 * ((window.innerWidth || 1728) / 1728));
         const speed = baseSpeed + scrollBoost;
 
         marqueeRows.forEach((row) => {
@@ -1576,6 +1578,7 @@ document.addEventListener('DOMContentLoaded', () => {
           node.card.style.visibility = 'visible';
 
           const sign = d < 0 ? -1 : 1;
+          const spreadScale = (window.innerWidth || 1728) <= 767 ? 1.55 : ((window.innerWidth || 1728) <= 1024 ? 1.2 : 1);
           let xVw = 0;
           let outerScale = 1;
           let innerScale = 1;
@@ -1585,7 +1588,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
           if (abs <= 1) {
             // 中央（0）↔ 內側次圓（±1）：0 → ±315w、450w → 270w、內橘圓 270w → 180w
-            xVw = sign * lerp(0, 18.23, abs);
+            xVw = sign * lerp(0, 18.23 * spreadScale, abs);
             outerScale = lerp(1, 0.6, abs);
             innerScale = lerp(1, 1.1111, abs);
             ringScale = lerp(1, 1.042, abs);
@@ -1593,7 +1596,7 @@ document.addEventListener('DOMContentLoaded', () => {
           } else if (abs <= 2) {
             // 內側次圓（±1）↔ 外側小圓（±2）：±315w → ±465w、270w → 180w、內橘圓 180w → 135w
             const t = abs - 1;
-            xVw = sign * lerp(18.23, 26.91, t);
+            xVw = sign * lerp(18.23 * spreadScale, 26.91 * spreadScale, t);
             outerScale = lerp(0.6, 0.4, t);
             innerScale = lerp(1.1111, 1.25, t);
             ringScale = 1.042;
@@ -1601,7 +1604,7 @@ document.addEventListener('DOMContentLoaded', () => {
           } else {
             // 外側小圓（±2）↔ 收進後方淡出（±3）
             const t = abs - 2;
-            xVw = sign * lerp(26.91, 29.5, t);
+            xVw = sign * lerp(26.91 * spreadScale, 29.5 * spreadScale, t);
             outerScale = lerp(0.4, 0.28, t);
             innerScale = 1.25;
             ringScale = 1.042;
@@ -1719,8 +1722,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (isDragging && dx !== 0) {
-          // 1 張卡的基準拖曳距離對齊設計稿中央與次圓間距 315w (18.23vw)
-          const dragUnitPx = Math.max(120, window.innerWidth * 0.1823);
+          // 1 張卡的基準拖曳距離對齊設計稿中央與次圓間距；手機端依比例調整靈敏度
+          const unitRatio = (window.innerWidth || 1728) <= 767 ? 0.28 : 0.1823;
+          const dragUnitPx = Math.max(100, window.innerWidth * unitRatio);
           const deltaCards = -dx / dragUnitPx;
           carouselPos += deltaCards;
           targetPos = carouselPos;
@@ -1794,8 +1798,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
 
-      // 初始化定位於 TYPE-A
+      // 初始化定位於 TYPE-A，視窗跨越桌機／手機斷點時同步重算圓盤展開間距
       updateCardsLayout();
+      window.addEventListener('resize', updateCardsLayout);
     }
 
     // =========================================

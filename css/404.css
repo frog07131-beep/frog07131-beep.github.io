@@ -25,12 +25,13 @@
 html,
 body {
   width: 100%;
-  height: 100%;
+  min-height: 100%;
   background-color: var(--bg-black);
   color: var(--brand-orange);
   font-family: 'Inter', 'Noto Sans TC', sans-serif;
   line-break: strict; /* 避頭點禁則處理：行首禁止出現標點符號 */
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -143,5 +144,53 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .slot-reel {
     transition: none !important;
+  }
+}
+
+/* =========================================
+4. 響應式斷點（平板 <= 1024px / 手機 <= 767px / 小手機 <= 480px）
+   ========================================= */
+@media (max-width: 1024px) {
+  :root {
+    --slot-h: clamp(130px, 19vw, 220px);
+    --slot-gap: clamp(32px, 6.5vw, 88px);
+    --space-270-h: clamp(56px, 12vh, 140px);
+    --font-20: clamp(18px, 2.2vw, 22px);
+    --font-14: clamp(14px, 1.5vw, 16px);
+  }
+
+  .sleep-copy {
+    max-width: min(640px, 84vw);
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --slot-h: clamp(86px, 21vw, 136px);
+    --slot-gap: clamp(16px, 4.5vw, 34px);
+    --space-270-h: clamp(36px, 7vh, 68px);
+    --font-20: clamp(17px, 4.6vw, 20px);
+    --font-14: clamp(14px, 3.6vw, 15px);
+  }
+
+  .sleep-404 {
+    padding: 32px 20px;
+  }
+
+  .sleep-copy {
+    max-width: min(440px, 90vw);
+    gap: 12px;
+  }
+
+  .sleep-subtitle,
+  .sleep-body {
+    letter-spacing: 0.1em;
+  }
+}
+
+@media (max-width: 420px) {
+  :root {
+    --slot-h: clamp(72px, 20vw, 96px);
+    --slot-gap: 14px;
   }
 }

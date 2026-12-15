@@ -1456,3 +1456,482 @@ body[data-stage="question"] .bar-orange {
 @media (prefers-reduced-motion: reduce) {
   .detail-card { animation: none; }
 }
+
+/* ========================================================================
+   10. RWD 響應式斷點（維持桌機 >1024px 單屏幾何缺角背板體驗）
+   ======================================================================== */
+
+@media (max-width: 1024px) {
+  :root {
+    --line-weight: 2px;
+    --nav-pad-x: 28px;
+    --logo-size: 48px;
+    --board-radius: 24px;
+    --circle-btn-size: 80px;
+    --font-64: clamp(32px, 5vw, 48px);
+    --font-48: clamp(26px, 4vw, 36px);
+    --font-40: clamp(24px, 3.6vw, 34px);
+    --font-36: clamp(20px, 3vw, 28px);
+    --font-32: clamp(18px, 2.6vw, 24px);
+    --font-24: clamp(16px, 2.2vw, 20px);
+    --font-20: clamp(14px, 1.9vw, 18px);
+    --font-16: clamp(13px, 1.6vw, 15px);
+  }
+
+  html,
+  body {
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .quiz-stage {
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: visible;
+  }
+
+  .stage-intro.is-active,
+  .stage-question.is-active {
+    padding: 96px 24px 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .board-bg-img {
+    display: none;
+  }
+
+  .notched-board {
+    width: 100%;
+    max-width: 780px;
+    height: auto;
+    background-color: var(--bg-black);
+    border-radius: 28px;
+    padding: 36px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    overflow: visible;
+  }
+
+  /* ---- Stage 1：說明頁 ---- */
+  .intro-headline,
+  .intro-content {
+    position: static;
+    left: auto;
+    top: auto;
+    width: 100%;
+  }
+
+  .intro-headline h1 {
+    letter-spacing: 0.2em;
+    padding-left: 0.2em;
+  }
+
+  .intro-divider {
+    margin-top: 16px;
+  }
+
+  .intro-content {
+    gap: 24px;
+  }
+
+  .intro-block {
+    gap: 12px;
+  }
+
+  .intro-text,
+  .rule-steps,
+  .tier-row {
+    letter-spacing: 0.08em;
+    line-height: 1.7;
+  }
+
+  .intro-rule-grid {
+    gap: 28px;
+  }
+
+  .rule-steps {
+    width: auto;
+    flex: 1;
+    gap: 10px;
+  }
+
+  .rule-tiers {
+    margin-right: 0;
+    gap: 10px;
+  }
+
+  .tier-row {
+    column-gap: 16px;
+  }
+
+  .btn-play {
+    position: static;
+    left: auto;
+    top: auto;
+    width: 100%;
+    max-width: 280px;
+    height: 58px;
+    align-self: center;
+    background-color: var(--brand-orange);
+    border-color: var(--brand-orange);
+    color: var(--bg-black);
+    font-size: 22px;
+    letter-spacing: 0.26em;
+    padding-left: 0.26em;
+  }
+
+  /* ---- Stage 2：題目頁 ---- */
+  .question-area {
+    position: static;
+    left: auto;
+    top: auto;
+    width: 100%;
+  }
+
+  .question-meta-row {
+    margin-bottom: 16px;
+  }
+
+  .question-number {
+    gap: 8px;
+    letter-spacing: 0.14em;
+  }
+
+  .question-progress {
+    padding: 6px 14px;
+    font-size: 14px;
+  }
+
+  .question-body {
+    gap: 18px;
+  }
+
+  .question-visual {
+    width: 88px;
+    height: 88px;
+  }
+
+  .options-row {
+    position: static;
+    left: auto;
+    top: auto;
+    width: 100%;
+    gap: 16px;
+  }
+
+  .option-card {
+    min-height: 120px;
+    padding: 18px 16px;
+    border-radius: 18px;
+    border-color: rgba(229, 85, 13, 0.35);
+    gap: 12px;
+  }
+
+  .option-head {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .option-card.is-image-option .option-head {
+    width: auto;
+    flex: 1;
+  }
+
+  .option-sublabel {
+    margin-top: 6px;
+    font-size: 15px;
+    white-space: normal;
+  }
+
+  .option-plug-wrap {
+    width: 72px;
+    height: 72px;
+  }
+
+  .quiz-feedback {
+    position: static;
+    left: auto;
+    top: auto;
+    width: 100%;
+    display: none;
+    transform: none;
+    padding: 18px 20px;
+    border-radius: 18px;
+    border: 1.5px solid rgba(229, 85, 13, 0.45);
+    background-color: rgba(255, 255, 255, 0.04);
+  }
+
+  .quiz-feedback.is-visible {
+    display: block;
+    transform: none;
+  }
+
+  .feedback-head {
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .feedback-verdict {
+    padding: 5px 14px;
+    font-size: 14px;
+    letter-spacing: 0.14em;
+  }
+
+  .feedback-answer {
+    padding-top: 2px;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+  }
+
+  .quiz-hint {
+    position: static;
+    left: auto;
+    top: auto;
+    transform: none;
+    text-align: center;
+    color: var(--brand-orange);
+    white-space: normal;
+    display: none;
+  }
+
+  .quiz-hint.is-visible {
+    display: block;
+    transform: none;
+  }
+
+  .question-nav-buttons {
+    position: static;
+    left: auto;
+    top: auto;
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 8px;
+  }
+
+  .quiz-circle-btn {
+    border-color: var(--brand-orange);
+  }
+
+  .circle-btn-text {
+    font-size: 12px;
+  }
+
+  /* ---- Stage 3：載入頁 ---- */
+  .loading-bar-track {
+    width: min(520px, 76vw);
+  }
+
+  /* ---- Stage 4：結算頁 ---- */
+  .stage-result {
+    padding: 96px 24px 48px;
+  }
+
+  .stage-result.is-active {
+    display: block;
+  }
+
+  .result-panel {
+    width: 100%;
+    max-width: 780px;
+    max-height: none;
+    gap: 18px;
+  }
+
+  .result-hero {
+    padding: 24px 24px;
+    gap: 14px;
+  }
+
+  .result-score-pill {
+    padding: 6px 14px;
+    font-size: 14px;
+  }
+
+  .result-grade-letters img {
+    height: clamp(32px, 5vw, 48px);
+  }
+
+  .result-actions {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .result-btn {
+    width: auto;
+    min-width: 160px;
+    flex: 1;
+    height: 48px;
+    font-size: 15px;
+    padding: 0 18px;
+  }
+
+  .result-dots {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .result-dot {
+    width: 42px;
+    height: 42px;
+    font-size: 16px;
+  }
+
+  .result-detail {
+    height: auto;
+    overflow: visible;
+  }
+
+  .detail-card {
+    height: auto;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 24px 22px;
+    overflow: visible;
+  }
+
+  .detail-card .dot-tip-explain {
+    padding-top: 12px;
+  }
+
+  .detail-card .tip-tiles {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .detail-card .tip-tile {
+    width: 100%;
+    height: auto;
+    min-height: 124px;
+    padding: 36px 14px 16px;
+    border-radius: 16px;
+  }
+
+  .detail-card .tip-tile-label {
+    top: 12px;
+    left: 14px;
+    font-size: 13px;
+  }
+
+  .detail-card .tip-tile-img {
+    width: 52px;
+    height: 52px;
+  }
+
+  .detail-card .tip-q-img {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --nav-pad-x: 18px;
+    --logo-size: 40px;
+    --board-radius: 20px;
+    --circle-btn-size: 68px;
+    --font-64: clamp(28px, 7.6vw, 36px);
+    --font-48: clamp(22px, 5.8vw, 28px);
+    --font-40: clamp(20px, 5.2vw, 26px);
+    --font-36: clamp(18px, 4.8vw, 23px);
+    --font-32: clamp(17px, 4.4vw, 21px);
+    --font-24: clamp(16px, 4.1vw, 19px);
+    --font-20: clamp(14px, 3.6vw, 16px);
+    --font-16: 14px;
+  }
+
+  .stage-intro.is-active,
+  .stage-question.is-active {
+    padding: 82px 16px 28px;
+  }
+
+  .notched-board {
+    border-radius: 22px;
+    padding: 26px 18px;
+    gap: 22px;
+  }
+
+  .intro-headline h1 {
+    letter-spacing: 0.14em;
+    padding-left: 0.14em;
+  }
+
+  .intro-rule-grid {
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .btn-play {
+    height: 54px;
+    font-size: 20px;
+  }
+
+  .question-visual {
+    width: 70px;
+    height: 70px;
+  }
+
+  /* 手機螢幕三張選項卡垂直單欄堆疊，方便拇指單手點選 */
+  .options-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .option-card {
+    min-height: 78px;
+    padding: 16px 16px;
+    border-radius: 16px;
+    gap: 8px;
+  }
+
+  .option-plug-wrap {
+    width: 62px;
+    height: 62px;
+  }
+
+  .quiz-feedback {
+    padding: 16px 16px;
+    border-radius: 16px;
+  }
+
+  .stage-result {
+    padding: 82px 16px 36px;
+  }
+
+  .result-hero {
+    padding: 20px 18px;
+    border-radius: 20px;
+  }
+
+  .result-dots {
+    gap: 8px;
+  }
+
+  .result-dot {
+    width: 38px;
+    height: 38px;
+    font-size: 14px;
+  }
+
+  .detail-card {
+    padding: 20px 16px;
+    border-radius: 20px;
+  }
+
+  .detail-card .tip-tile {
+    min-height: 112px;
+    padding: 32px 10px 12px;
+  }
+}

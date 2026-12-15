@@ -1,0 +1,1253 @@
+/* =========================================
+1. 浮動比例變數 (對齊全站 Figma 1728 × 1117 基準)
+   ========================================= */
+:root {
+  /* 色彩規範 */
+  --bg-black: #000000;
+  --brand-orange: #E5550D;
+  --card-gray: #BEBBBA; /* 統一對齊全站標準中性灰 #BEBBBA */
+  --pure-white: #FFFFFF;
+
+  /* 導覽列比例 (與 guide.css / travel.css 同步) */
+  --nav-pad-x: 4.63vw;      /* 80 / 1728 */
+  --logo-size: 4.05vw;      /* 70 / 1728 */
+
+  /* 3-1-0 字級比例 (vw) */
+  --font-64: 3.70vw;        /* 64 / 1728 */
+  --font-36: 2.08vw;        /* 36 / 1728 */
+
+  /* 主標題停駐位置：距頂 180h (180 / 1117 = 16.11vh)、45h 間距與 540h 白圈直徑（原本 360h 的 1.5 倍） */
+  --title-stop-top: 16.11vh;
+  --space-45-h: 4.03vh;     /* 45 / 1117 */
+  --orb-size: min(48.34vh, 76vw); /* 桌機 540 / 1117，窄螢幕以 76vw 為上限避免超出畫面 */
+
+  /* 文章架構頁左右淨空區與精準間距變數 (1728 × 1117 基準) */
+  --space-90-w: 5.21vw;         /* 90 / 1728 */
+  --space-45-w: 2.60vw;         /* 45 / 1728 */
+  --space-90-h: 8.06vh;         /* 90 / 1117 */
+  --space-135-h: 12.09vh;       /* 135 / 1117 */
+  --space-180-h: 16.11vh;       /* 180 / 1117 */
+}
+
+/* =========================================
+2. 全域重置與可捲動畫布
+   ========================================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scrollbar-gutter: stable;
+  background-color: var(--bg-black);
+}
+
+body {
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--bg-black);
+  color: var(--brand-orange);
+  /* 全站字體：英數優先 Inter，中文自動銜接 Noto Sans TC */
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  line-break: strict; /* 避頭點禁則處理：行首禁止出現標點符號 */
+  overflow-x: clip; /* 使用 clip 避免破壞內部 position: sticky 黏滯效果 */
+}
+
+/* =========================================
+3. 固定頂部導覽列 (Logo + Menu 固定於最上層，捲動時永不被覆蓋)
+   ========================================= */
+.top-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 0 var(--nav-pad-x);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  z-index: 120;
+  pointer-events: none;
+}
+
+.nav-logo,
+.nav-menu-btn {
+  pointer-events: auto;
+}
+
+.nav-logo {
+  display: block;
+  margin-top: 3.58vh; /* 40 / 1117 */
+  width: var(--logo-size);
+  height: var(--logo-size);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.nav-logo:hover {
+  transform: scale(1.06);
+  opacity: 0.9;
+}
+
+.nav-logo img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  transition: filter 0.3s ease;
+}
+
+.nav-menu-btn {
+  margin-top: 3.67vh; /* 41 / 1117 */
+  width: 5.79vw;      /* 100 / 1728 */
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1.34vh;        /* 15 / 1117 */
+  padding: 0;
+}
+
+.menu-bar {
+  display: block;
+  height: 1.07vh;     /* 12 / 1117 */
+  border-radius: 0.174vw;
+  transition: transform 0.2s ease, width 0.2s ease, background-color 0.45s ease;
+}
+
+.bar-orange {
+  width: 100%;
+  background-color: var(--brand-orange);
+}
+
+.bar-white {
+  width: 50%;
+  background-color: var(--pure-white);
+}
+
+.nav-menu-btn:hover .bar-white {
+  width: 75%;
+}
+
+/* =========================================
+4. 側邊選單抽屜 (與全站其他頁面同步，層級高於導覽列與主視覺)
+   ========================================= */
+.menu-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.menu-drawer.open {
+  pointer-events: auto;
+  opacity: 1;
+}
+
+.menu-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.72);
+}
+
+.menu-drawer-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(420px, 85vw);
+  height: 100%;
+  background-color: var(--bg-black);
+  border-left: 3px solid var(--brand-orange);
+  padding: 48px 36px;
+  overflow-x: hidden;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.menu-drawer.open .menu-drawer-panel {
+  transform: translateX(0);
+}
+
+.menu-close-btn {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  background: transparent;
+  border: none;
+  color: var(--brand-orange);
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.menu-nav-list {
+  list-style: none;
+  margin-top: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* 選單選項預設（收合）狀態：向左偏移並隱藏 */
+.menu-nav-list li {
+  opacity: 0;
+  transform: translateX(-28px);
+  transition: opacity 0.08s ease, transform 0.08s ease;
+  transition-delay: 0s;
+}
+
+/* 選單開啟狀態：由左至右逐項進場 */
+.menu-drawer.open .menu-nav-list li {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 0.3s ease,
+    transform 0.325s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.menu-drawer.open .menu-nav-list li:nth-child(1) { transition-delay: 0.075s; }
+.menu-drawer.open .menu-nav-list li:nth-child(2) { transition-delay: 0.225s; }
+.menu-drawer.open .menu-nav-list li:nth-child(3) { transition-delay: 0.375s; }
+.menu-drawer.open .menu-nav-list li:nth-child(4) { transition-delay: 0.525s; }
+.menu-drawer.open .menu-nav-list li:nth-child(5) { transition-delay: 0.675s; }
+
+.menu-nav-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  color: var(--pure-white);
+  text-decoration: none;
+  font-size: 20px;
+  letter-spacing: 0.15em;
+  border-bottom: 1px solid var(--brand-orange);
+  transition: color 0.15s ease, padding-left 0.15s ease;
+}
+
+.menu-nav-list a:hover {
+  color: var(--brand-orange);
+  padding-left: 8px;
+}
+
+/* 目前所在頁面（資訊與文章）：選單文字顯示品牌橘色 */
+.menu-nav-list a.is-current {
+  color: var(--brand-orange);
+}
+
+.menu-nav-arrow {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: block;
+  object-fit: contain;
+  transition: transform 0.18s ease;
+}
+
+.menu-nav-list a:hover .menu-nav-arrow {
+  transform: translateX(4px);
+}
+
+/* =========================================
+5. 3-1-0 ～ 3-1-0-3 開場捲動軌道與 Sticky 舞台
+   ========================================= */
+.info-main {
+  width: 100%;
+}
+
+/* 捲動軌道總高 435vh（可捲動行程 335vh）：
+   0~35vh 主標題由中央上移至 180h；
+   35~55vh 主標題停駐緩衝（再滑約 2 下）；
+   55~90vh 小知識；90~125vh 資訊；125~160vh 更多；160~180vh ...（約 2 下）；
+   180~200vh ... 散開至 320% 並於下方 45h 浮現引言（約 2 下）；
+   200~220vh 直徑 360h 白圈自左方中上移入左下角（約 2 下）；
+   220~240vh 白圈沿下弧線軌跡移至畫面置中下移 90h，前景文字上移漸淡（約 2 下）；
+   240~260vh 白圈移至右上角僅露左下 1/4 圓（約 2 下）；
+   260~335vh 白圈擴散覆蓋全螢幕並刷屏揭露文章網站框架 */
+.info-story-track {
+  position: relative;
+  width: 100%;
+  height: 435vh;
+  background-color: var(--bg-black);
+}
+
+/* Sticky 舞台固定佔滿單屏寬高，層級低於固定導覽列 (z-index: 120) */
+.info-story-stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  z-index: 10;
+}
+
+/* =========================================
+6. 主標題「你所不知道關於插頭的...」(初始 36 級、字距 40%，上移至 180h 過程等比縮小至 20 級，逐字鋼琴彈跳)
+   ========================================= */
+.info-main-title {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 20;
+  display: inline-flex;
+  align-items: baseline;
+  transform-origin: center top; /* 以頂部水平中點為縮放原點，確保縮小至 20 級時頂緣精準停在 180h */
+  /* 預設（JS 初始化前）垂直水平置中；捲動後由 JS 以 translate3d + scale 平滑移至 180h (16.11vh) */
+  transform: translate3d(-50%, calc(50vh - 50%), 0) scale(1);
+  translate: 0 0; /* 獨立位移屬性：白球進場時平滑上移淡出，不與 JS transform 衝突 */
+  font-size: var(--font-36);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0; /* 改由單字 .title-char 左右各 0.2em 組成等距 40% 字距，方便逐字無縫滑過 */
+  color: var(--brand-orange);
+  white-space: nowrap;
+  text-align: center;
+  will-change: transform, opacity;
+  user-select: none;
+  transition:
+    translate 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.75s ease;
+}
+
+/* 單一字元鋼琴鍵互動：各自獨立感應滑鼠移入並向上回彈 */
+.title-char {
+  display: inline-block;
+  padding: 0.15em 0.2em; /* 相鄰兩字合計 0.4em = 40% 字距，同時消除滑鼠橫掃時的空隙斷點 */
+  transform: translateY(0);
+  will-change: transform;
+  transition: transform 0.24s cubic-bezier(0.22, 1.45, 0.36, 1);
+}
+
+.title-char:hover {
+  transform: translateY(-0.45em);
+}
+
+/* 開場下滑導引：與全站文章頁一致的橘色 SCROLL ＋ 向下箭頭，開始捲動後自動淡出 */
+.info-scroll-cue {
+  position: absolute;
+  bottom: var(--space-180-h); /* 180 / 1117 = 16.11vh：在原 90h 基礎上再加 90h */
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  padding: 8px 14px 0;
+  background: transparent;
+  border: none;
+  color: var(--brand-orange);
+  cursor: pointer;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.35s ease,
+    visibility 0.35s ease,
+    color 0.2s ease;
+}
+
+.info-scroll-cue:hover,
+.info-scroll-cue:focus-visible {
+  color: var(--pure-white);
+  outline: none;
+}
+
+.info-scroll-cue.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.info-scroll-cue-inner {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.4vh, 18px);
+  animation: infoCueFloat 1.9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.info-scroll-cue-label {
+  font-family: 'Inter', sans-serif;
+  font-size: max(11px, 0.75vw);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.28em;
+  padding-left: 0.28em; /* 補償尾字字距維持視覺置中 */
+  white-space: nowrap;
+}
+
+.info-scroll-cue-svg {
+  width: max(28px, 2.2vw);
+  height: max(35px, 3.8vh);
+  display: block;
+}
+
+@keyframes infoCueFloat {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
+
+/* =========================================
+7. 四段關鍵字舞台 (64 級、字距 60%，左進 ease-out、右出 ease-in)
+   ========================================= */
+.info-keyword-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  will-change: transform, opacity;
+  transition:
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.75s ease;
+}
+
+/* 關鍵字基礎與「移出」狀態：皆大於 0.5 秒並強化 ease-in 加速離場（向下向右移出、向上退回左側）
+   四周向外擴大 90h (8.06vh) 作為滑鼠感應區 */
+.info-keyword {
+  position: absolute;
+  top: 50vh;
+  left: 50%;
+  padding: 8.06vh; /* 90 / 1117：觸發區域向外各增加 90h */
+  font-size: var(--font-64);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: 0.6em;
+  color: var(--brand-orange);
+  white-space: nowrap;
+  text-align: center;
+  will-change: transform, opacity;
+  user-select: none;
+  transition:
+    transform 0.68s cubic-bezier(0.76, 0, 0.92, 0.2), /* 明顯 ease-in：慢起步、尾段加速滑出 */
+    opacity 0.58s cubic-bezier(0.76, 0, 0.92, 0.2);
+}
+
+/* 尚未登場：待命於畫面左側之外 */
+.info-keyword.is-before {
+  transform: translate3d(calc(-50% - 62vw), -50%, 0);
+  opacity: 0;
+}
+
+/* 當前登場：停駐於畫面正中央，大於 0.5 秒並強化 ease-out 減速煞停（向下由左移入、向上由右移回），滑鼠移入即可放大 */
+.info-keyword.is-active {
+  transform: translate3d(-50%, -50%, 0);
+  opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
+  transition:
+    transform 0.85s cubic-bezier(0.08, 0.96, 0.18, 1), /* 明顯 ease-out：快速進場、柔和減速定格 */
+    opacity 0.65s cubic-bezier(0.08, 0.96, 0.18, 1);
+}
+
+/* 內層文字獨立負責滑鼠移入放大（與外層水平進出場動畫分離，並補償尾字 letter-spacing 保持視覺置中） */
+.info-keyword-inner {
+  display: inline-block;
+  padding-left: 0.6em; /* 補償尾字 letter-spacing，維持於 90h 感應區正中央 */
+  transform: scale(1);
+  transform-origin: center center;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 首次自動放大與自動縮回期間：縮放時間放慢一倍（0.35s → 0.7s），不影響手動 hover 速度 */
+.info-keyword.is-auto-zoom-slow .info-keyword-inner {
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 滑鼠移到當前關鍵字（或鍵盤聚焦、首次登場自動提示 .is-auto-zoom）立即平滑放大至 1.5 倍（散開態不放大以免超寬） */
+.info-keyword.is-active:not(.is-spread):hover .info-keyword-inner,
+.info-keyword.is-active:not(.is-spread):focus-visible .info-keyword-inner,
+.info-keyword.is-active:not(.is-spread).is-auto-zoom .info-keyword-inner {
+  transform: scale(1.5);
+}
+
+/* 「...」改以三顆獨立 .dot-char 搭配純 GPU translate3d 展開，避免動畫 letter-spacing / top 造成重影 */
+.info-keyword-dots .dots-group {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0;
+  padding-left: 0;
+}
+
+/* 向上捲回收合點點時延遲 0.25s（待下方引言先退場後再緩慢收攏，避免雙向重疊） */
+.dot-char {
+  display: inline-block;
+  will-change: transform;
+  transition: transform 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.25s;
+}
+
+/* 收合預設：維持 60% (0.6em) 字距 */
+.dot-left {
+  transform: translate3d(-0.6em, 0, 0);
+}
+
+.dot-mid {
+  transform: translate3d(0, 0, 0);
+}
+
+.dot-right {
+  transform: translate3d(0.6em, 0, 0);
+}
+
+/* 展開態：外框以 1.25s 純 transform 優雅上移 14vh（50vh → 36vh），左右兩點同步以 1.25s 散開至 320% */
+.info-keyword-dots.is-active.is-spread {
+  transform: translate3d(-50%, calc(-50% - 14vh), 0);
+  cursor: default;
+  transition:
+    transform 1.25s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.65s cubic-bezier(0.08, 0.96, 0.18, 1);
+}
+
+.info-keyword-dots.is-spread .dot-char {
+  transition: transform 1.25s cubic-bezier(0.16, 1, 0.3, 1) 0s;
+}
+
+.info-keyword-dots.is-spread .dot-left {
+  transform: translate3d(-3.2em, 0, 0);
+}
+
+.info-keyword-dots.is-spread .dot-right {
+  transform: translate3d(3.2em, 0, 0);
+}
+
+/* =========================================
+8. 點點散開後下方間隔 45h 之引言文字 (36 級、字距 20%、置中)
+   ========================================= */
+.info-intro-copy {
+  position: absolute;
+  /* 精準對位：散開後點點中心 36vh + 64 級半行高 (0.625 × 3.70vw) + 下方間隔 45h (4.03vh) */
+  top: calc(36vh + 0.625 * var(--font-64) + var(--space-45-h));
+  left: 50%;
+  transform: translate3d(-50%, 2.4vh, 0);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 15;
+  font-size: var(--font-36);
+  font-weight: 400;
+  line-height: 1.65;
+  letter-spacing: 0.2em; /* 20% 字距 */
+  padding-left: 0.2em;   /* 補償尾字字距維持視覺正中 */
+  color: var(--brand-orange);
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+  will-change: transform, opacity;
+  /* 向上捲回時優先於 0.45s 內迅速淡出，讓上方點點收合時完全不重疊 */
+  transition:
+    opacity 0.45s cubic-bezier(0.76, 0, 0.92, 0.2) 0s,
+    transform 0.45s cubic-bezier(0.76, 0, 0.92, 0.2) 0s;
+}
+
+.info-intro-copy.is-visible {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
+  pointer-events: auto;
+  /* 待點點確實上移並散開（延遲 0.75s）後再以 0.85s ease-out 浮現，徹底消除半路重疊 */
+  transition:
+    opacity 0.85s cubic-bezier(0.08, 0.96, 0.18, 1) 0.75s,
+    transform 0.85s cubic-bezier(0.08, 0.96, 0.18, 1) 0.75s;
+}
+
+/* 已離場：滑出至畫面右側之外（最後的「...」不會套用此狀態） */
+.info-keyword.is-after {
+  transform: translate3d(calc(-50% + 62vw), -50%, 0);
+  opacity: 0;
+}
+
+/* =========================================
+9. 直徑 360h 白圈（先自左移入左下角，再沿下弧線軌跡移至置中下移 90h）
+   ========================================= */
+.info-white-orb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--orb-size);
+  height: var(--orb-size);
+  border-radius: 50%;
+  background-color: var(--pure-white);
+  overflow: hidden;
+  z-index: 12; /* 低於固定 Logo / Menu (z-index: 120) */
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* 白圈內緣 20 級、字距 20% 三組 PLUG IN 動態殘影旋轉：依速度自然伸縮間距（快段散開、慢段靠緊） */
+.orb-brand-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  transition: opacity 0.22s ease;
+  will-change: opacity;
+}
+
+.orb-brand-runner {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: orbBrandSpin 2.2s cubic-bezier(0.73, 0, 0.27, 1) infinite;
+  will-change: transform;
+}
+
+.orb-brand-runner--1 {
+  animation-delay: -2.055s; /* 滯後 0.145s：高速區拉開間距、低速區貼合收攏於主字後方 */
+}
+
+.orb-brand-runner--2 {
+  animation-delay: -1.91s;  /* 滯後 0.290s：等差時間差呈現完整收合與散開動態 */
+}
+
+.info-white-orb.is-wiping .orb-brand-ring {
+  opacity: 0;
+}
+
+@keyframes orbBrandSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-brand-runner {
+    animation: none;
+  }
+
+  .orb-brand-trail {
+    display: none;
+  }
+}
+
+/* 白圈沿下弧線移至中央時，同步將主標題、散開點點與 5 行橘色陳述往上平滑移動並漸淡（向上捲回時降回浮現） */
+.info-story-stage.is-orb-centered .info-main-title {
+  translate: 0 -20vh;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.info-story-stage.is-orb-centered .info-keyword-stage {
+  transform: translate3d(0, -24vh, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.info-story-stage.is-orb-centered .info-intro-copy,
+.info-story-stage.is-orb-centered .info-intro-copy.is-visible {
+  transform: translate3d(-50%, -24vh, 0);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.75s ease;
+}
+
+/* =========================================
+10. 刷屏揭露層與文章網站四欄架構（左右各 90w 淨空區，中間均分 4 欄＋3 條貫穿全屏純白垂直線）
+   ========================================= */
+.info-board-reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 30; /* 蓋過擴散白圈 (z-index: 12)，仍低於固定 Logo / Menu (z-index: 120) */
+  background-color: var(--bg-black);
+  padding: 0; /* 滿寬呈現，將左右 90w 淨空區納入首尾欄互動範圍，三條白線仍維持中央均分位置 */
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  pointer-events: none;
+  /* 預設收束於右上角圓點（0%），向上捲回時以 ease-in 刷回右上角露出白波 */
+  clip-path: circle(0% at 100% 0%);
+  will-change: clip-path;
+  transition: clip-path 0.58s cubic-bezier(0.76, 0, 0.92, 0.2);
+}
+
+/* 隨白圈擴散後以圓形刷屏從右上角掃過全螢幕，揭露出文章框架 */
+.info-board-reveal.is-revealed {
+  clip-path: circle(160% at 100% 0%);
+  pointer-events: auto;
+  transition: clip-path 0.82s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.info-board-layout {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  /* 四欄視覺完全均分全螢幕寬度（各 25%：白線精準落在 25% / 50% / 75%），同時首尾欄內距仍保有 90w 左右淨空 */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+}
+
+/* 四組全高文章縱欄：純黑底白字，第 1～3 欄右側以貫穿全屏純白垂直線區隔 */
+.info-card {
+  position: relative;
+  height: 100%;
+  overflow: hidden; /* 讓 Hover 移入之底圖精準裁切於各欄白線內（呼應圖二效果） */
+  /* 頂距：Logo 底部下方精準 90h（原 135h 上移 45h）；左距白線 45w；底距螢幕底緣精準 180h */
+  padding: calc(3.58vh + var(--logo-size) + var(--space-90-h)) 1.85vw var(--space-180-h) var(--space-45-w);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  text-decoration: none;
+  color: var(--pure-white);
+  background-color: var(--bg-black);
+  cursor: pointer;
+  transition: background-color 0.34s ease;
+}
+
+/* 第 1 欄文字保留左 90w 淨空起點（對齊 Logo 左緣）；第 4 欄右側保留 90w 淨空緩衝 */
+.info-card:first-child {
+  padding-left: var(--space-90-w);
+}
+
+.info-card:last-child {
+  padding-right: var(--space-90-w);
+}
+
+/* 第 1～3 欄右側繪製 3 條貫穿全螢幕高度之純白垂直分割線 */
+.info-card:not(:last-child) {
+  border-right: max(1.5px, 0.116vw) solid var(--pure-white);
+}
+
+.info-card:hover,
+.info-card:focus-visible {
+  background-color: var(--brand-orange); /* Hover 整欄改為實心品牌橘 #E5550D */
+  outline: none;
+}
+
+.info-card:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--pure-white);
+}
+
+/* 章節 01～03 Hover 浮現之瑞士純黑對角向量裝飾圖層（平時隱藏於左右邊界外，Hover 橘底時滑入） */
+.info-card-art {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.info-art-piece {
+  position: absolute;
+  display: block;
+  height: auto;
+  opacity: 0;
+  will-change: transform, opacity;
+  /* 滑鼠離開時柔順收回 */
+  transition:
+    transform 0.65s cubic-bezier(0.25, 0.8, 0.25, 1),
+    opacity 0.45s ease;
+}
+
+.info-art-tr {
+  transform: translate3d(42%, -5%, 0) rotate(var(--art-rot, 0deg));
+}
+
+.info-art-bl {
+  transform: translate3d(-42%, 5%, 0) rotate(var(--art-rot, 0deg));
+}
+
+.info-card:hover .info-art-tr,
+.info-card:focus-visible .info-art-tr,
+.info-card:hover .info-art-bl,
+.info-card:focus-visible .info-art-bl {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotate(var(--art-rot, 0deg));
+  /* 移入時放慢節奏並拉長 ease-out 尾段，到達定位後仍持續緩緩滑行一段再柔和停住 */
+  transition:
+    transform 2.1s cubic-bezier(0.12, 0.84, 0.18, 1),
+    opacity 0.75s ease;
+}
+
+/* 01：右上大問號（-22°）＋ 左下小問號（+40°），維持原尺寸並使視覺最外緣距左右邊各內縮約 5w（0.29vw）不切邊 */
+.info-art-01-tr {
+  --art-rot: -22deg;
+  top: 16vh;
+  right: -2.35vw;
+  width: 15.8vw;
+}
+
+.info-art-01-bl {
+  --art-rot: 40deg;
+  bottom: 24vh;
+  left: -0.29vw;
+  width: 8.6vw;
+}
+
+/* 02：右上大 Type-A 雙孔插座（-22°）＋ 左下小 Type-B 三孔插座（+34°） */
+.info-art-02-tr {
+  --art-rot: -22deg;
+  top: 15vh;
+  right: -4.62vw;
+  width: 18.2vw;
+}
+
+.info-art-02-bl {
+  --art-rot: 34deg;
+  bottom: 24vh;
+  left: -3.62vw;
+  width: 13.4vw;
+}
+
+/* 03：右上 S 曲線插頭 ＋ 左下對稱 S 曲線插頭（切齊欄位左右邊線） */
+.info-art-03-tr {
+  --art-rot: 0deg;
+  top: 20vh;
+  right: -0.4vw;
+  width: 19.6vw;
+}
+
+.info-art-03-bl {
+  --art-rot: 0deg;
+  bottom: 24vh;
+  left: -0.4vw;
+  width: 19.2vw;
+}
+
+/* 04：右上大萬用插頭（切右緣一角）＋ 左下較小鏡像換邊萬用插頭（與 01～03 對角呼應） */
+.info-art-04-tr {
+  --art-rot: 0deg;
+  top: 9vh;
+  right: -8.6vw;
+  width: 28.5vw;
+  overflow: visible;
+}
+
+.info-art-04-bl {
+  --art-rot: 0deg;
+  bottom: 20vh;
+  left: -3.6vw;
+  width: 17.5vw;
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .info-art-piece {
+    transition: opacity 0.2s ease;
+    transform: translate3d(0, 0, 0) rotate(var(--art-rot, 0deg));
+  }
+}
+
+/* 上方章節數字（01 / 02 / 03 / 04）：平時 32 級 Regular，鼠標移入時放大、轉粗體並上移 45h */
+.info-card-num {
+  position: relative;
+  z-index: 4;
+  display: inline-block;
+  transform-origin: left top;
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: 1.85vw; /* 32 / 1728 */
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--pure-white);
+  transition: color 0.28s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 下方章節小標與主標題組 */
+.info-card-meta {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5vh;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.info-card-kicker {
+  font-size: 0.93vw; /* 16 / 1728 */
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.78);
+  transition: color 0.28s ease;
+}
+
+.info-card-title {
+  font-size: 1.50vw; /* ~26px @ 1728w，四欄標題切齊單行水平基線 */
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  color: var(--pure-white);
+  white-space: nowrap;
+  transition: color 0.28s ease;
+}
+
+/* 副標平時隱藏且不佔高度（確保主標底緣精準維持 180h），滑鼠移入時平滑浮現 */
+.info-card-sub {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 1.2vh);
+  font-size: 0.93vw; /* 16 / 1728，與章節小標一致維持細緻層次 */
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  color: var(--bg-black);
+  text-wrap: pretty; /* 避免副標換行殘留一兩字孤行 */
+  opacity: 0;
+  transform: translateY(0.8vh);
+  pointer-events: none;
+  transition:
+    opacity 0.34s ease,
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.info-card:hover .info-card-num,
+.info-card:focus-visible .info-card-num {
+  color: var(--bg-black);
+  font-weight: 700; /* 鼠標移入才轉為粗體 */
+  transform: translateY(calc(-1 * var(--space-45-h))) scale(1.45); /* 上移 45h 並平滑放大 */
+}
+
+.info-card:hover .info-card-kicker,
+.info-card:focus-visible .info-card-kicker,
+.info-card:hover .info-card-title,
+.info-card:focus-visible .info-card-title {
+  color: var(--bg-black);
+}
+
+.info-card:hover .info-card-sub,
+.info-card:focus-visible .info-card-sub {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.info-card:hover .info-card-meta,
+.info-card:focus-visible .info-card-meta {
+  transform: translateY(var(--space-45-h)); /* 下方章節與標題下移 45h (4.03vh) */
+}
+
+/* Hover 第 1 欄或第 4 欄變為品牌橘底時，同步將重疊其上的 Logo／橘色選單線轉為純黑維持高對比 */
+body:has(.info-board-reveal.is-revealed .info-card:first-child:hover) .nav-logo img,
+body:has(.info-board-reveal.is-revealed .info-card:first-child:focus-visible) .nav-logo img {
+  filter: brightness(0);
+}
+
+body:has(.info-board-reveal.is-revealed .info-card:last-child:hover) .bar-orange,
+body:has(.info-board-reveal.is-revealed .info-card:last-child:focus-visible) .bar-orange {
+  background-color: var(--bg-black);
+}
+
+/* =========================================
+11. 無障礙：尊重使用者「減少動態效果」偏好
+   ========================================= */
+@media (prefers-reduced-motion: reduce) {
+  .menu-drawer,
+  .menu-drawer-panel,
+  .menu-nav-list li,
+  .info-main-title,
+  .title-char,
+  .info-keyword-stage,
+  .info-keyword,
+  .info-keyword.is-active,
+  .info-keyword-inner,
+  .dot-char,
+  .info-intro-copy,
+  .info-intro-copy.is-visible,
+  .info-board-reveal,
+  .info-board-reveal.is-revealed,
+  .info-card,
+  .info-card-num,
+  .info-card-meta,
+  .info-card-kicker,
+  .info-card-title,
+  .info-card-sub,
+  .info-scroll-cue {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+
+  .info-scroll-cue-inner {
+    animation: none !important;
+  }
+}
+
+/* =========================================
+12. RWD 響應式斷點（不改變桌機 >1024px 原有視覺與結構）
+   ========================================= */
+
+/* 觸控裝置無法 Hover 時直接顯示卡片副標 */
+@media (hover: none) and (max-width: 1024px) {
+  .info-card-sub {
+    position: static;
+    opacity: 1;
+    transform: none;
+    color: rgba(255, 255, 255, 0.72);
+    margin-top: 0.4vh;
+  }
+
+  .info-card:hover .info-card-num,
+  .info-card:hover .info-card-meta {
+    transform: none;
+  }
+}
+
+/* 平板尺寸（<= 1024px）：字級下限保護與 2×2 四欄板塊重排 */
+@media (max-width: 1024px) {
+  :root {
+    --font-64: clamp(32px, 5.2vw, 52px);
+    --font-36: clamp(20px, 3vw, 28px);
+    --title-stop-top: 15vh;
+    --space-45-h: 28px;
+  }
+
+  .info-main-title {
+    max-width: 90vw;
+    white-space: normal;
+    justify-content: center;
+    flex-wrap: wrap;
+    text-align: center;
+    letter-spacing: 0.24em;
+    line-height: 1.5;
+    padding-inline: 16px;
+    line-break: strict;
+    text-wrap: pretty;
+  }
+
+  .info-scroll-cue {
+    bottom: var(--space-180-h);
+  }
+
+  .info-scroll-cue-svg {
+    width: 28px;
+    height: 34px;
+  }
+
+  .info-keyword {
+    padding: 48px 24px;
+    letter-spacing: 0.35em;
+    max-width: 92vw;
+    text-align: center;
+  }
+
+  .info-keyword-inner {
+    padding-left: 0.35em;
+  }
+
+  .info-keyword-dots.is-spread .dot-left {
+    transform: translate3d(-2.3em, 0, 0);
+  }
+
+  .info-keyword-dots.is-spread .dot-right {
+    transform: translate3d(2.3em, 0, 0);
+  }
+
+  .info-intro-copy {
+    top: calc(36vh + 0.625 * var(--font-64) + 28px);
+    width: min(86vw, 620px);
+    white-space: normal;
+    letter-spacing: 0.14em;
+    line-height: 1.75;
+    line-break: strict;
+    text-wrap: pretty;
+  }
+
+  .info-board-reveal {
+    display: block;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-top: 84px;
+  }
+
+  .info-board-layout {
+    height: auto;
+    min-height: calc(100vh - 84px);
+    min-height: calc(100dvh - 84px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .info-card,
+  .info-card:first-child,
+  .info-card:last-child {
+    height: auto;
+    min-height: 42vh;
+    padding: 36px 32px;
+    gap: 28px;
+  }
+
+  .info-card:nth-child(odd) {
+    border-right: 1.5px solid var(--pure-white);
+  }
+
+  .info-card:nth-child(even) {
+    border-right: none;
+  }
+
+  .info-card:nth-child(1),
+  .info-card:nth-child(2) {
+    border-bottom: 1.5px solid var(--pure-white);
+  }
+
+  .info-card-num {
+    font-size: clamp(26px, 3vw, 34px);
+  }
+
+  .info-card-kicker {
+    font-size: clamp(13px, 1.5vw, 16px);
+  }
+
+  .info-card-title {
+    font-size: clamp(20px, 2.5vw, 26px);
+    white-space: normal;
+  }
+
+  .info-card-sub {
+    font-size: clamp(13px, 1.5vw, 15px);
+  }
+
+  .info-art-01-tr { width: 150px; top: 36px; right: -20px; }
+  .info-art-01-bl { width: 88px; bottom: 48px; left: -6px; }
+  .info-art-02-tr { width: 168px; top: 32px; right: -36px; }
+  .info-art-02-bl { width: 120px; bottom: 48px; left: -28px; }
+  .info-art-03-tr { width: 170px; top: 44px; right: -6px; }
+  .info-art-03-bl { width: 165px; bottom: 48px; left: -6px; }
+  .info-art-04-tr { width: 220px; top: 24px; right: -64px; }
+  .info-art-04-bl { width: 150px; bottom: 44px; left: -28px; }
+}
+
+/* 手機尺寸（<= 767px）：關鍵字縮放收斂、引言可讀性與單欄章節卡片列表 */
+@media (max-width: 767px) {
+  :root {
+    --font-64: clamp(28px, 8.5vw, 40px);
+    --font-36: clamp(17px, 4.6vw, 21px);
+    --space-45-h: 22px;
+  }
+
+  .info-main-title {
+    width: min(90vw, 420px);
+    letter-spacing: 0.14em;
+    line-height: 1.55;
+    padding-inline: 12px;
+  }
+
+  .info-scroll-cue {
+    bottom: var(--space-180-h);
+  }
+
+  .info-scroll-cue-inner {
+    gap: 10px;
+  }
+
+  .info-scroll-cue-label {
+    font-size: 11px;
+  }
+
+  .info-scroll-cue-svg {
+    width: 24px;
+    height: 30px;
+  }
+
+  .info-keyword {
+    padding: 36px 16px;
+    letter-spacing: 0.22em;
+  }
+
+  .info-keyword-inner {
+    padding-left: 0.22em;
+  }
+
+  /* 手機窄螢幕限制關鍵字提示放大倍率，避免超出視窗左右邊界 */
+  .info-keyword.is-active:not(.is-spread):hover .info-keyword-inner,
+  .info-keyword.is-active:not(.is-spread):focus-visible .info-keyword-inner,
+  .info-keyword.is-active:not(.is-spread).is-auto-zoom .info-keyword-inner {
+    transform: scale(1.2);
+  }
+
+  .info-keyword-dots.is-active.is-spread {
+    transform: translate3d(-50%, calc(-50% - 16vh), 0);
+  }
+
+  .info-keyword-dots.is-spread .dot-left {
+    transform: translate3d(-1.85em, 0, 0);
+  }
+
+  .info-keyword-dots.is-spread .dot-right {
+    transform: translate3d(1.85em, 0, 0);
+  }
+
+  .info-intro-copy {
+    top: calc(34vh + 0.625 * var(--font-64) + 22px);
+    width: min(88vw, 440px);
+    font-size: clamp(16px, 4.3vw, 20px);
+    letter-spacing: 0.12em;
+    line-height: 1.75;
+  }
+
+  .info-board-reveal {
+    padding-top: 76px;
+  }
+
+  .info-board-layout {
+    min-height: calc(100vh - 76px);
+    min-height: calc(100dvh - 76px);
+    grid-template-columns: 1fr;
+  }
+
+  .info-card,
+  .info-card:first-child,
+  .info-card:last-child {
+    min-height: 175px;
+    padding: 26px 24px;
+    gap: 20px;
+    border-right: none;
+    border-bottom: 1.5px solid var(--pure-white);
+  }
+
+  .info-card:last-child {
+    border-bottom: none;
+  }
+
+  .info-card-num {
+    font-size: 26px;
+  }
+
+  .info-card-meta {
+    gap: 8px;
+  }
+
+  .info-card-kicker {
+    font-size: 13px;
+    letter-spacing: 0.14em;
+  }
+
+  .info-card-title {
+    font-size: clamp(20px, 5.6vw, 24px);
+    letter-spacing: 0.08em;
+    white-space: normal;
+  }
+
+  .info-card-sub {
+    position: static;
+    opacity: 1;
+    transform: none;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    line-height: 1.5;
+    margin-top: 2px;
+  }
+
+  .info-card:hover .info-card-num,
+  .info-card:focus-visible .info-card-num,
+  .info-card:hover .info-card-meta,
+  .info-card:focus-visible .info-card-meta {
+    transform: none;
+  }
+
+  .info-card-art {
+    opacity: 0.32;
+  }
+}

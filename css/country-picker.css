@@ -286,6 +286,10 @@ html.lang-en .country-chip-name {
   .country-group-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
+
+  html.lang-en .country-chip-name {
+    font-size: clamp(11px, 1.5vw, 13.5px);
+  }
 }
 
 @media (max-width: 600px) {
@@ -295,6 +299,17 @@ html.lang-en .country-chip-name {
 
   .country-group-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  html.lang-en .country-chip-name {
+    font-size: clamp(11px, 2.8vw, 13.5px);
+  }
+}
+
+/* 較窄手機（<= 430px）：改為 2 欄避免英文與長國名折行過擠 */
+@media (max-width: 430px) {
+  .country-group-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

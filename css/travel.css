@@ -953,3 +953,320 @@ body.is-loading .main-title {
     animation: none;
   }
 }
+
+/* =========================================
+11. RWD 響應式斷點（維持桌機 >1024px 原有比例與對位）
+   ========================================= */
+
+@media (max-width: 1024px) {
+  :root {
+    --nav-pad-x: 28px;
+    --logo-size: 48px;
+    --nav-h: 92px;
+    --gap-top: 24px;
+    --space-45-w: 20px;
+    --space-90-w: 24px;
+    --space-45-h: 24px;
+    --space-90-h: 40px;
+    --font-36: clamp(22px, 3vw, 28px);
+    --font-32: clamp(18px, 2.5vw, 24px);
+    --font-24: clamp(16px, 2.1vw, 20px);
+    --font-20: clamp(15px, 1.9vw, 18px);
+    --font-14: clamp(12px, 1.5vw, 14px);
+  }
+
+  body {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .nav-left {
+    margin-top: 0;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .main-title {
+    font-size: clamp(20px, 3vw, 28px);
+    letter-spacing: 0.24em;
+  }
+
+  .canvas {
+    min-height: calc(100vh - 92px);
+    min-height: calc(100dvh - 92px);
+    padding: 28px 0 40px;
+  }
+
+  .query-grid {
+    gap: 44px;
+  }
+
+  .row-middle {
+    height: auto;
+    padding: 12px 28px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .search-action-area {
+    width: 100%;
+    height: 64px;
+  }
+
+  .input-pill {
+    width: calc(50% - 14px);
+  }
+
+  .pill-trigger {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .pill-text,
+  .input-pill.has-value .pill-text {
+    font-size: clamp(18px, 2.6vw, 24px);
+    letter-spacing: 0.22em;
+  }
+
+  .input-pill.has-value .pill-trigger {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+
+  .pill-sublabel {
+    left: 22px;
+    bottom: calc(100% + 8px);
+    font-size: 14px;
+    letter-spacing: 0.1em;
+  }
+
+  .btn-submit {
+    width: 100%;
+    height: 58px;
+    font-size: 22px;
+    letter-spacing: 0.32em;
+    padding-left: 0.32em;
+  }
+
+  .row-bottom {
+    height: auto;
+    padding: 0 28px;
+    gap: 16px;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+  }
+
+  .box-guide-label {
+    width: auto;
+    height: auto;
+    padding: 14px 24px;
+    border: 2px solid var(--brand-orange);
+    border-radius: 999px;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .box-guide-steps {
+    width: 100%;
+    height: auto;
+    padding: 14px 24px;
+    border: 2px solid var(--brand-orange);
+    border-radius: 28px;
+  }
+
+  .step-list {
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+
+  .step-list li {
+    white-space: normal;
+  }
+
+  .travel-marquee {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    margin-top: 28px;
+    height: 44px;
+  }
+
+  .travel-marquee-item {
+    gap: 12px;
+    padding-right: 32px;
+  }
+
+  .travel-marquee-word {
+    gap: 4px;
+  }
+
+  .travel-marquee-letter {
+    height: 18px;
+  }
+
+  .travel-marquee-dash {
+    width: 7px;
+    height: 2px;
+  }
+
+  .travel-marquee-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .loading-bar-track {
+    width: min(520px, 76vw);
+    height: 40px;
+    padding: 5px;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --nav-pad-x: 18px;
+    --logo-size: 40px;
+    --nav-h: 76px;
+    --font-36: clamp(20px, 5.2vw, 24px);
+    --font-32: clamp(18px, 4.6vw, 22px);
+    --font-24: clamp(16px, 4.2vw, 19px);
+    --font-20: clamp(14px, 3.8vw, 16px);
+    --font-14: 12px;
+  }
+
+  .nav-left {
+    gap: 12px;
+  }
+
+  .main-title {
+    font-size: clamp(18px, 5vw, 22px);
+    letter-spacing: 0.14em;
+  }
+
+  .canvas {
+    min-height: calc(100vh - 76px);
+    min-height: calc(100dvh - 76px);
+    padding: 18px 0 28px;
+  }
+
+  .query-grid {
+    gap: 32px;
+  }
+
+  .row-middle {
+    padding: 8px 18px;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .search-action-area {
+    height: auto;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .input-pill {
+    width: 100%;
+    height: 58px;
+  }
+
+  .pill-trigger,
+  .input-pill.has-value .pill-trigger {
+    padding: 0 20px;
+    gap: 10px;
+  }
+
+  .pill-text,
+  .input-pill.has-value .pill-text {
+    font-size: 19px;
+    letter-spacing: 0.14em;
+  }
+
+  /* 手機垂直堆疊時將小標籤移入膠囊左側，避免與上方出發地膠囊重疊 */
+  .pill-sublabel {
+    position: static;
+    display: none;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--brand-orange);
+    flex-shrink: 0;
+  }
+
+  .input-pill.has-value .pill-sublabel {
+    display: inline-block;
+  }
+
+  .btn-swap {
+    position: static;
+    transform: rotate(90deg);
+    width: 44px;
+    height: 44px;
+    margin: -12px auto;
+  }
+
+  .btn-swap.rotated {
+    transform: rotate(270deg);
+  }
+
+  .btn-submit {
+    height: 54px;
+    font-size: 20px;
+    letter-spacing: 0.24em;
+    padding-left: 0.24em;
+  }
+
+  .row-bottom {
+    padding: 0 18px;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 14px;
+  }
+
+  .box-guide-label {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 10px 18px;
+  }
+
+  .box-guide-steps {
+    padding: 14px 18px;
+    border-radius: 20px;
+  }
+
+  .step-list {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .m3-dialog-box {
+    width: 92vw;
+    height: auto;
+    min-height: 240px;
+    max-height: 82vh;
+    max-height: 82dvh;
+    padding: 26px 20px;
+    border-radius: 24px;
+    gap: 18px;
+  }
+
+  .m3-dialog-chip {
+    height: auto;
+    min-height: 40px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    gap: 8px;
+  }
+
+  .loading-bar-track {
+    width: 82vw;
+    height: 32px;
+    padding: 4px;
+    gap: 3px;
+  }
+
+  .loading-percent {
+    font-size: 18px;
+  }
+}

@@ -143,8 +143,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }, SPIN_INTERVAL_MS);
 
-  // 點擊畫面任意處或按下任意鍵：喚醒並精準返回閒置前所在的原本頁面
+  // 點擊畫面任意處或按下任意鍵：喚醒並精準返回閒置前所在的原本頁面；若停留超過 5 分鐘無人操作則自動返回首頁
+  const HOME_IDLE_TIMEOUT_MS = 5 * 60 * 1000; // 5 分鐘（300,000 ms）
+  const HOME_IDLE_EVENTS = ['click', 'pointerdown', 'keydown', 'wheel', 'scroll', 'touchstart'];
   let isReturning = false;
+  let last404ActivityAt = Date.now();
+  let last404ThrottleAt = 0;
+  let homeRedirectTimer = null;
 
   function resolveReturnUrl() {
     // 1. 優先讀取網址 ?from= 參數（於 file:// 與 http:// 皆 100% 生效）
@@ -177,9 +182,57 @@ document.addEventListener('DOMContentLoaded', () => {
     return null;
   }
 
+  function clearHomeIdleTimer() {
+    if (homeRedirectTimer !== null) {
+      window.clearTimeout(homeRedirectTimer);
+      homeRedirectTimer = null;
+    }
+  }
+
+  function goToHomeAfterIdle() {
+    if (isReturning) return;
+    isReturning = true;
+    clearHomeIdleTimer();
+    try {
+      window.sessionStorage.removeItem(RETURN_URL_KEY);
+    } catch (_) {
+      // 忽略受限環境下的 storage 存取錯誤
+    }
+    const langSuffix = (window.PluginI18n && window.PluginI18n.getLang() === 'en') ? '?lang=en' : '';
+    window.location.replace(`./index.html${langSuffix}`);
+  }
+
+  function scheduleHomeIdleRedirect() {
+    if (isReturning) return;
+    clearHomeIdleTimer();
+    const elapsed = Date.now() - last404ActivityAt;
+    const remaining = HOME_IDLE_TIMEOUT_MS - elapsed;
+    if (remaining <= 0) {
+      goToHomeAfterIdle();
+      return;
+    }
+    homeRedirectTimer = window.setTimeout(() => {
+      if (Date.now() - last404ActivityAt >= HOME_IDLE_TIMEOUT_MS) {
+        goToHomeAfterIdle();
+      } else {
+        scheduleHomeIdleRedirect();
+      }
+    }, remaining + 100);
+  }
+
+  function record404Activity() {
+    if (isReturning) return;
+    const now = Date.now();
+    if (now - last404ThrottleAt < 500) return;
+    last404ThrottleAt = now;
+    last404ActivityAt = now;
+    scheduleHomeIdleRedirect();
+  }
+
   function wakeAndReturn() {
     if (isReturning) return;
     isReturning = true;
+    clearHomeIdleTimer();
 
     const targetUrl = resolveReturnUrl();
     if (targetUrl) {
@@ -196,6 +249,22 @@ document.addEventListener('DOMContentLoaded', () => {
     // 4. 直接單獨開啟 404.html 時返回首頁
     window.location.replace('./index.html');
   }
+
+  HOME_IDLE_EVENTS.forEach((evt) => {
+    window.addEventListener(evt, record404Activity, { passive: true, capture: true });
+  });
+
+  // 切換回 404 分頁時若閒置已滿 5 分鐘則立即回首頁，否則重排計時
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || isReturning) return;
+    if (Date.now() - last404ActivityAt >= HOME_IDLE_TIMEOUT_MS) {
+      goToHomeAfterIdle();
+    } else {
+      scheduleHomeIdleRedirect();
+    }
+  });
+
+  scheduleHomeIdleRedirect();
 
   document.addEventListener('click', wakeAndReturn);
 

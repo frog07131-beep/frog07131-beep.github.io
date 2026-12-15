@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PLUG IN - 旅行查詢器</title>
+    <link rel="icon" href="./img/button-logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/travel.css?v=20261214a">
+  <link rel="stylesheet" href="./css/country-picker.css?v=20261214a">
+  <link rel="stylesheet" href="./css/i18n.css?v=20261214a">
+  <!-- 音效開關按鈕樣式 -->
+  <link rel="stylesheet" href="./css/sound.css?v=20261215g">
+</head>
+<body>
+
+  <!-- 精準品牌橘 (#E5550D) SVG 濾鏡：讓底部跑馬燈的字母與插座 PNG 精確著色為 #E5550D -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <filter id="travel-orange-tint" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="0 0 0 0 0.898039  0 0 0 0 0.333333  0 0 0 0 0.050980  0 0 0 1 0"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- ==================== 頂部導覽列 ==================== -->
+  <header class="top-nav">
+    <div class="nav-left">
+      <a href="./index.html" class="nav-logo" aria-label="PLUG IN 首頁">
+        <img src="./img/button-logo.svg" alt="PLUG IN Logo">
+      </a>
+      <h1 class="main-title">旅行查詢器</h1>
+    </div>
+
+    <button type="button" id="menu-btn" class="nav-menu-btn" aria-label="開啟選單" aria-expanded="false">
+      <span class="menu-bar bar-orange"></span>
+      <span class="menu-bar bar-orange"></span>
+      <span class="menu-bar bar-white"></span>
+    </button>
+  </header>
+
+  <!-- ==================== 側邊選單遮罩 ==================== -->
+  <aside class="menu-drawer" id="menu-drawer" aria-hidden="true">
+    <div class="menu-drawer-backdrop" id="menu-backdrop"></div>
+    <nav class="menu-drawer-panel" aria-label="網站選單">
+      <svg class="menu-orange-filter-def" width="0" height="0" aria-hidden="true">
+        <defs>
+          <filter id="menu-brand-orange-tint" color-interpolation-filters="sRGB">
+            <feColorMatrix type="matrix" values="0 0 0 0 0.898039  0 0 0 0 0.333333  0 0 0 0 0.050980  0 0 0 1 0"/>
+          </filter>
+        </defs>
+      </svg>
+      <div class="menu-drawer-header">
+        <a href="./index.html" class="menu-brand-link" aria-label="PLUG IN 首頁">
+          <img src="./img/button-logo.svg" alt="" class="menu-brand-logo" aria-hidden="true">
+          <span class="menu-brand-wordmark" data-no-i18n="true" role="img" aria-label="PLUG IN">
+            <span class="menu-brand-word">
+              <img src="./img/letter-P.png" alt="P">
+              <img src="./img/letter-L.png" alt="L">
+              <img src="./img/letter-U.png" alt="U">
+              <img src="./img/letter-G.png" alt="G">
+            </span>
+            <span class="menu-brand-word-gap" aria-hidden="true"></span>
+            <span class="menu-brand-word">
+              <img src="./img/letter-I.png" alt="I">
+              <img src="./img/letter-N.png" alt="N">
+            </span>
+          </span>
+        </a>
+        <button type="button" class="menu-close-btn" id="menu-close-btn" aria-label="關閉選單">✕</button>
+      </div>
+      <ul class="menu-nav-list">
+        <li>
+          <a href="./index.html">
+            <span>首頁</span>
+            <img src="./img/arrow-menu.svg" alt="" class="menu-nav-arrow" aria-hidden="true">
+          </a>
+        </li>
+        <li>
+          <a href="./guide.html?view=map">
+            <span>插頭世界地圖</span>
+            <img src="./img/arrow-menu.svg" alt="" class="menu-nav-arrow" aria-hidden="true">
+          </a>
+        </li>
+        <li>
+          <a href="./guide.html?view=gallery&spec=all&page=1">
+            <span>插頭圖鑑</span>
+            <img src="./img/arrow-menu.svg" alt="" class="menu-nav-arrow" aria-hidden="true">
+          </a>
+        </li>
+        <li>
+          <a href="./travel.html" class="is-current" aria-current="page">
+            <span>旅行查詢器</span>
+            <img src="./img/arrow-menu.svg" alt="" class="menu-nav-arrow" aria-hidden="true">
+          </a>
+        </li>
+        <li>
+          <a href="./info.html">
+            <span>資訊與文章</span>
+            <img src="./img/arrow-menu.svg" alt="" class="menu-nav-arrow" aria-hidden="true">
+          </a>
+        </li>
+        <li>
+          <a href="./quiz.html">
+            <span>用電安全隨堂考</span>
+            <img src="./img/arrow-menu.svg" alt="" class="menu-nav-arrow" aria-hidden="true">
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- ==================== 主體內容 ==================== -->
+  <main class="canvas">
+    <!-- 主視覺區塊 -->
+    <section class="query-grid" aria-label="旅行查詢器">
+
+      <!-- 中排：高度 135h，左右內縮 80w -->
+      <div class="row-middle">
+        <div class="search-action-area">
+
+          <!-- ==================== 出發地選單框 ==================== -->
+          <div class="input-pill" id="origin-pill">
+            <div class="pill-trigger" id="origin-trigger" role="button" tabindex="0" aria-label="選擇出發地" aria-haspopup="dialog" aria-controls="country-picker">
+              <span class="pill-sublabel" aria-hidden="true">出發地</span>
+              <span class="pill-text" id="origin-text" data-placeholder="出發地">出發地</span>
+            </div>
+          </div>
+
+          <!-- ==================== 中間交換按鈕 ==================== -->
+          <button type="button" id="btn-swap" class="btn-swap" aria-label="交換出發地與目的地">
+            <img src="./img/button-compare-arrows.svg" alt="交換出發地與目的地">
+          </button>
+
+          <!-- ==================== 目的地選單框 ==================== -->
+          <div class="input-pill" id="dest-pill">
+            <div class="pill-trigger" id="dest-trigger" role="button" tabindex="0" aria-label="選擇目的地" aria-haspopup="dialog" aria-controls="country-picker">
+              <span class="pill-sublabel" aria-hidden="true">目的地</span>
+              <span class="pill-text" id="dest-text" data-placeholder="目的地">目的地</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 查詢按鈕 -->
+        <button type="button" id="search-btn" class="btn-submit">查詢</button>
+      </div>
+
+      <!-- 下排：高度 180h (與上排同高) -->
+      <footer class="row-bottom">
+        <!-- 左框：長 484w -->
+        <div class="box-guide-label">
+          <span>使用說明</span>
+        </div>
+        <!-- 右框：長 1155w -->
+        <div class="box-guide-steps">
+          <ol class="step-list">
+            <li>01 選擇出發與目的地</li>
+            <li>02 點擊查詢</li>
+            <li>03 檢視轉接器與用電指引</li>
+          </ol>
+        </div>
+      </footer>
+
+      <!-- 底部 TYPE-A～TYPE-O 無縫跑馬燈（距使用說明橘色底線精準 45h，高度 45h） -->
+      <section class="travel-marquee" id="travel-marquee" aria-label="世界上的 15 種插頭規格（TYPE-A 至 TYPE-O）">
+        <div class="travel-marquee-track" id="travel-marquee-track"></div>
+      </section>
+
+    </section>
+  </main>
+
+  <!-- ==================== 查詢加載中遮罩（與隨堂考 Stage 3 同款 3s Loading） ==================== -->
+  <section class="travel-loading" id="travel-loading" aria-label="插頭規格比對中" aria-live="polite" aria-hidden="true">
+    <div class="loading-center">
+      <div class="loading-top">
+        <!-- 與首頁／隨堂考同款之四圓順時針循環動態 Logo（270h / 270w） -->
+        <svg class="loading-logo" viewBox="0 0 70 70" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path class="loading-logo-piece loading-logo-tl" d="M31 15.5C31 24.0604 24.0604 31 15.5 31C6.93959 31 0 24.0604 0 15.5C0 6.93959 6.93959 0 15.5 0C24.0604 0 31 6.93959 31 15.5Z" fill="#E5550D"/>
+          <path class="loading-logo-piece loading-logo-tr" d="M62 15.5C62 11.3579 58.6421 8 54.5 8C50.3579 8 47 11.3579 47 15.5C47 19.6421 50.3579 23 54.5 23V31C45.9396 31 39 24.0604 39 15.5C39 6.93959 45.9396 0 54.5 0C63.0604 0 70 6.93959 70 15.5C70 24.0604 63.0604 31 54.5 31V23C58.6421 23 62 19.6421 62 15.5Z" fill="#E5550D"/>
+          <path class="loading-logo-piece loading-logo-bl" d="M23 54.5C23 50.3579 19.6421 47 15.5 47C11.3579 47 8 50.3579 8 54.5C8 58.6421 11.3579 62 15.5 62V70C6.93959 70 0 63.0604 0 54.5C0 45.9396 6.93959 39 15.5 39C24.0604 39 31 45.9396 31 54.5C31 63.0604 24.0604 70 15.5 70V62C19.6421 62 23 58.6421 23 54.5Z" fill="#E5550D"/>
+          <path class="loading-logo-piece loading-logo-br" d="M70 54.5C70 63.0604 63.0604 70 54.5 70C45.9396 70 39 63.0604 39 54.5C39 45.9396 45.9396 39 54.5 39C63.0604 39 70 45.9396 70 54.5Z" fill="#E5550D"/>
+        </svg>
+
+        <p class="loading-subtitle">正在為你比對各國插座與電壓規格…</p>
+      </div>
+
+      <!-- 底部膠囊狀 20 格分段進度條與百分比（距螢幕底緣 180h） -->
+      <div class="loading-bottom">
+        <div class="loading-bar-track" id="travel-loading-bar" aria-hidden="true"></div>
+        <span class="loading-percent" id="travel-loading-percent">0%</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 原生 JavaScript 互動控制 -->
+  <!-- ==================== 未選擇提示框（M3 dialog） ==================== -->
+  <div class="m3-dialog" id="missing-dialog" aria-hidden="true">
+    <div class="m3-dialog-scrim" id="missing-scrim"></div>
+    <div class="m3-dialog-box" role="alertdialog" aria-modal="true" aria-labelledby="missing-title" aria-describedby="missing-text" tabindex="-1">
+      <div class="m3-dialog-top">
+        <h2 class="m3-dialog-title" id="missing-title">還差一步</h2>
+      </div>
+      <p class="m3-dialog-text" id="missing-text">選好出發地和目的地，就能查到需要的轉接頭。</p>
+      <div class="m3-dialog-chips" id="missing-chips"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 底部滑出分區國家選擇器（點擊旁邊即關閉） ==================== -->
+  <aside class="country-picker" id="country-picker" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="country-picker-title">
+    <div class="country-picker-backdrop" id="country-picker-backdrop"></div>
+    <div class="country-picker-panel">
+      <div class="country-picker-header">
+        <h2 class="country-picker-title" id="country-picker-title">你想從哪裡出發？</h2>
+        <span class="country-picker-badge" id="country-picker-badge">出發地</span>
+      </div>
+      <div class="country-picker-body" id="country-picker-body"></div>
+    </div>
+  </aside>
+
+  <script src="./js/countries-data.js?v=20261211h"></script>
+  <script src="./js/i18n.js?v=20261215c"></script>
+  <script src="./js/script.js?v=20261210c"></script>
+  <!-- 全站音效 -->
+  <script src="./js/sound.js?v=20261215b"></script>
+  <script src="./js/idle-redirect.js?v=20261215a"></script>
+</body>
+</html>
