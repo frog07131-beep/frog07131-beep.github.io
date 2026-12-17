@@ -571,7 +571,8 @@ html.lang-en .hero-about-cue {
 
   .hero-about-cue,
   .hero-about-cue.is-visible,
-  .hero-about-dot {
+  .hero-about-dot,
+  .hero-dot-tip {
     transition: none;
     transition-delay: 0s;
   }
@@ -583,16 +584,63 @@ html.lang-en .hero-about-cue {
   }
 }
 
-/* 左下角橘底上的兩顆黑色圓點 (x1=13.38%, x2=25.39%, y=82.08%) */
+/* 左下角橘底上的三顆黑色圓鈕（聲音／EN／關於我們）：高於黑色背景流線，避開右側斜線 */
 .hero-bottom-dots {
   position: absolute;
-  left: 13.38vw;
+  left: 12.5vw;
   top: 82.08vh;
-  z-index: 2;
+  z-index: 12;
   display: flex;
   align-items: center;
-  gap: 5.2vw;
+  gap: 2.8vw;
   pointer-events: none;
+}
+
+.hero-dot-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* 鼠標移入各按鈕上方時出現之功能介紹膠囊提示（比照內頁返回首頁膠囊樣式） */
+.hero-dot-tip {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 13px 6px calc(13px + 0.14em);
+  border-radius: 999px;
+  background-color: rgba(12, 12, 14, 0.94);
+  border: 1px solid rgba(229, 85, 13, 0.78);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.22);
+  color: var(--pure-white);
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%) translateY(4px);
+  transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.lang-en .hero-dot-tip {
+  padding: 6px 13px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+.hero-circle-btn:hover + .hero-dot-tip,
+.hero-circle-btn:focus-visible + .hero-dot-tip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }
 
 .hero-dot {
@@ -642,14 +690,21 @@ html.lang-en .hero-about-cue {
   display: block;
 }
 
-/* 第 2 顆黑圓：全站中英文切換按鈕（EN / 中文） */
+/* 第 2 顆黑圓：全站中英文切換按鈕（EN / 中文，對齊 36 級標註） */
 .hero-lang-btn {
-  padding-left: 0.08em;
+  padding-left: 0.06em;
   font-family: 'Inter', 'Noto Sans TC', sans-serif;
-  font-size: min(1.85vw, 2.8vh);
+  font-size: min(2.08vw, 3.22vh);
   font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
+}
+
+/* 第 3 顆黑圓：人頭關於我們按鈕圖示 */
+.hero-about-icon {
+  width: 52%;
+  height: 52%;
+  display: block;
 }
 
 /* -----------------------------------------
@@ -736,7 +791,7 @@ html.lang-en .hero-about-cue {
   }
 
   .hero-lang-btn {
-    font-size: clamp(15px, 1.9vw, 20px);
+    font-size: clamp(17px, 2.2vw, 24px);
   }
 }
 
@@ -806,14 +861,31 @@ html.lang-en .hero-about-cue {
   }
 
   .hero-bottom-dots {
-    left: 8vw;
+    left: 6vw;
     bottom: 3vh;
-    gap: 16px;
+    gap: 11px;
+  }
+
+  .hero-dot-item:first-child .hero-dot-tip {
+    left: 0;
+    transform: translateY(4px);
+  }
+
+  .hero-dot-item:first-child .hero-circle-btn:hover + .hero-dot-tip,
+  .hero-dot-item:first-child .hero-circle-btn:focus-visible + .hero-dot-tip {
+    transform: translateY(0);
+  }
+
+  .hero-dot-tip {
+    font-size: 12px;
+    padding: 5px 11px 5px calc(11px + 0.1em);
+    letter-spacing: 0.1em;
+    bottom: calc(100% + 9px);
   }
 
   .hero-dot {
-    width: clamp(46px, 13vw, 56px);
-    height: clamp(46px, 13vw, 56px);
+    width: clamp(42px, 11.5vw, 50px);
+    height: clamp(42px, 11.5vw, 50px);
   }
 
   .hero-lang-btn {

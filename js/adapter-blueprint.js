@@ -35,6 +35,13 @@
 
   // 開場三段式導覽運鏡關鍵影格：總體呈現（合體旋轉並展開）→ 特寫掃視 → 退回預設分解畫面
   const INTRO_DURATION = 3850;
+  // 動畫完成後自動依序展開 01 → 02 → 03 說明卡之延遲與輪播間隔（ms）
+  const AUTO_PART_SEQUENCE = ['plug', 'adapter', 'socket'];
+  const AUTO_EXPAND_DELAY_MS = 300;
+  const AUTO_CYCLE_INTERVAL_MS = 3000;
+  // 右下角展開程度刻度盤參數（0% 聚攏 ～ 100% 完全分解，共 10 格 11 條刻度）
+  const EXPAND_DIAL_STEPS = 10;
+  const EXPAND_DIAL_STEP_PX = 14;
   const INTRO_CAM_FRAMES = [
     { ms: 0,    yaw: -46, pitch: 34, panX: -34, panY: -46, zoom: 1.06, pinOpacity: 0.24 },
     { ms: 1600, yaw: 10,  pitch: 19, panX: 4,   panY: 10,  zoom: 0.95, pinOpacity: 0.22 },
@@ -1305,8 +1312,9 @@
   let initialFlipTimer = null;
   let animFrameId = null;
   let activeIntroCancel = null;
+  let activeShowcaseDispose = null;
 
-  function stopBlueprintCycle() {
+  function clearShowcaseTimers() {
     if (autoCycleTimer !== null) {
       clearInterval(autoCycleTimer);
       autoCycleTimer = null;
@@ -1314,6 +1322,15 @@
     if (initialFlipTimer !== null) {
       clearTimeout(initialFlipTimer);
       initialFlipTimer = null;
+    }
+  }
+
+  function stopBlueprintCycle() {
+    clearShowcaseTimers();
+    if (typeof activeShowcaseDispose === 'function') {
+      const dispose = activeShowcaseDispose;
+      activeShowcaseDispose = null;
+      dispose();
     }
     if (animFrameId !== null) {
       cancelAnimationFrame(animFrameId);
@@ -1344,6 +1361,11 @@
     let introPinOpacity = introStart ? introStart.pinOpacity : 1;
     let activePart = null;
     let renderScheduled = false;
+    let showcaseStoppedByUser = false;
+    let showcaseDisposed = false;
+    activeShowcaseDispose = () => {
+      showcaseDisposed = true;
+    };
 
     const initialScene = buildSceneContent(card, cam, currentT, {
       activePart: null,
@@ -1377,9 +1399,32 @@
               <div class="bp-part-chips"></div>
             </aside>
           </div>
+
+          <!-- 右下角同款展開程度刻度盤（0% 聚攏 ↔ 100% 完全分解，支援拖曳與點擊停在任意程度） -->
+          <div
+            class="bp-expand-dial"
+            data-no-i18n
+            role="slider"
+            tabindex="0"
+            aria-label="展開程度"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="100"
+            aria-valuetext="100%"
+          >
+            <div class="bp-expand-ruler-mask">
+              <div class="bp-expand-track"></div>
+            </div>
+            <div class="bp-expand-needle">
+              <svg class="bp-expand-needle-svg" viewBox="0 0 88 108" aria-hidden="true">
+                <path class="bp-expand-needle-shape" d="M29 2 H59 A19 19 0 0 1 59 40 H54 C48 40, 46 44, 46 52 V104 A2 2 0 0 1 42 104 V52 C42 44, 40 40, 34 40 H29 A19 19 0 0 1 29 2 Z"/>
+              </svg>
+              <button type="button" class="bp-expand-badge-btn" title="點擊切換完全分解／聚攏" aria-label="點擊切換完全分解／聚攏">100%</button>
+            </div>
+          </div>
         </div>
 
-        <!-- 底部兩段式分解／聚攏開關（僅分解 0 與聚攏 1 兩個階段，無過渡狀態） -->
+        <!-- 底部展開程度控制列（兩端點可切換 100% 分解／0% 聚攏，拖曳可停留任意百分比） -->
         <div class="bp-control-bar">
           <button type="button" class="bp-end-label" data-bp-jump="0">分解</button>
           <div
@@ -1439,6 +1484,29 @@
     const sliderTrack = containerEl.querySelector('.bp-slider-track');
     const jumpExplodeBtn = containerEl.querySelector('[data-bp-jump="0"]');
     const jumpConnectBtn = containerEl.querySelector('[data-bp-jump="1"]');
+    const expandDialEl = containerEl.querySelector('.bp-expand-dial');
+    const expandTrackEl = containerEl.querySelector('.bp-expand-track');
+    const expandValueEl = containerEl.querySelector('.bp-expand-badge-btn');
+
+    let expandTicks = [];
+    let expandTickBars = [];
+    let lastDialSoundStep = Math.round((1 - currentT) * EXPAND_DIAL_STEPS);
+
+    if (expandTrackEl) {
+      expandTrackEl.innerHTML = Array.from({ length: EXPAND_DIAL_STEPS + 1 }, (_, i) => {
+        const pctAtStep = Math.round((i / EXPAND_DIAL_STEPS) * 100);
+        return `
+          <button type="button" class="bp-expand-tick" data-expand-step="${i}" tabindex="-1" aria-label="展開程度 ${pctAtStep}%">
+            <span class="bp-expand-tick-bar"></span>
+          </button>
+        `;
+      }).join('');
+      expandTicks = Array.from(expandTrackEl.querySelectorAll('.bp-expand-tick'));
+      expandTickBars = expandTicks.map((t) => t.querySelector('.bp-expand-tick-bar'));
+      expandTicks.forEach((tick, idx) => {
+        tick.style.left = `${idx * EXPAND_DIAL_STEP_PX}px`;
+      });
+    }
 
     function getActivePortSvgPoint(spec) {
       if (!spec) return null;
@@ -1460,6 +1528,38 @@
       };
     }
 
+    function renderExpandDialAt(pos) {
+      if (!expandTrackEl) return;
+      expandTrackEl.style.transform = `translate3d(${(-pos * EXPAND_DIAL_STEP_PX).toFixed(2)}px, 0, 0)`;
+      const activeStep = Math.round(pos);
+      expandTickBars.forEach((bar, idx) => {
+        const dist = Math.abs(idx - pos);
+        const bell = Math.exp(-(dist * dist) / (2 * 2.0 * 2.0));
+        const heightPx = 10 + 16 * bell;
+        const centerFade = dist < 0.28 ? dist / 0.28 : 1;
+        const opacity = (0.48 + 0.52 * bell) * centerFade;
+        bar.style.height = `${heightPx.toFixed(2)}px`;
+        bar.style.opacity = opacity.toFixed(3);
+        expandTicks[idx].classList.toggle('is-filled', idx <= activeStep && activeStep > 0);
+      });
+    }
+
+    function syncExpandDial(ratio) {
+      const clampedRatio = clamp(ratio, 0, 1);
+      const pos = clampedRatio * EXPAND_DIAL_STEPS;
+      const pct = Math.round(clampedRatio * 100);
+      const pctText = `${pct}%`;
+      renderExpandDialAt(pos);
+      panel.setAttribute('data-expand-zero', pct === 0 ? 'true' : 'false');
+      if (expandValueEl && expandValueEl.textContent !== pctText) {
+        expandValueEl.textContent = pctText;
+      }
+      if (expandDialEl) {
+        expandDialEl.setAttribute('aria-valuenow', String(pct));
+        expandDialEl.setAttribute('aria-valuetext', pctText);
+      }
+    }
+
     function getGoalIsConverged() {
       return (tTween ? tTween.to : currentT) >= 0.5;
     }
@@ -1473,8 +1573,9 @@
       if (sliderWrap) {
         sliderWrap.setAttribute('aria-checked', String(goalConverged));
       }
-      if (jumpExplodeBtn) jumpExplodeBtn.classList.toggle('is-active', !goalConverged);
-      if (jumpConnectBtn) jumpConnectBtn.classList.toggle('is-active', goalConverged);
+      if (jumpExplodeBtn) jumpExplodeBtn.classList.toggle('is-active', currentT <= 0.05);
+      if (jumpConnectBtn) jumpConnectBtn.classList.toggle('is-active', currentT >= 0.95);
+      syncExpandDial(1 - currentT);
     }
 
     function redrawFrame() {
@@ -1534,6 +1635,7 @@
             introPinOpacity = 1;
             activeIntroCancel = null;
             panel.classList.remove('is-intro');
+            scheduleAutoShowcase();
           } else {
             running = true;
           }
@@ -1579,6 +1681,31 @@
       animFrameId = requestAnimationFrame(tick);
     }
 
+    function stopAutoShowcase() {
+      showcaseStoppedByUser = true;
+      clearShowcaseTimers();
+    }
+
+    function scheduleAutoShowcase() {
+      if (showcaseDisposed || showcaseStoppedByUser) return;
+      clearShowcaseTimers();
+      initialFlipTimer = setTimeout(() => {
+        initialFlipTimer = null;
+        if (showcaseDisposed || showcaseStoppedByUser || !document.body.contains(panel)) return;
+        let seqIndex = 0;
+        selectPart(AUTO_PART_SEQUENCE[seqIndex], { stopAuto: false });
+        if (prefersReducedMotion) return;
+        autoCycleTimer = setInterval(() => {
+          if (showcaseDisposed || showcaseStoppedByUser || !document.body.contains(panel)) {
+            clearShowcaseTimers();
+            return;
+          }
+          seqIndex = (seqIndex + 1) % AUTO_PART_SEQUENCE.length;
+          selectPart(AUTO_PART_SEQUENCE[seqIndex], { stopAuto: false });
+        }, AUTO_CYCLE_INTERVAL_MS);
+      }, AUTO_EXPAND_DELAY_MS);
+    }
+
     function cancelIntroSequence(settleExploded = false) {
       if (!introTween) return;
       introTween = null;
@@ -1600,28 +1727,119 @@
       ensureTickLoop();
     }
 
-    function animateProgressTo(target, animate = true) {
-      const goal = target >= 0.5 ? 1 : 0;
+    function animateProgressTo(target, animate = true, duration = 580) {
+      const goal = clamp(target, 0, 1);
       if (!animate || prefersReducedMotion) {
         tTween = null;
         currentT = goal;
         redrawFrame();
         return;
       }
-      if (tTween && tTween.to === goal) return;
+      if (tTween && Math.abs(tTween.to - goal) < 0.001) return;
       if (!tTween && Math.abs(currentT - goal) < 0.001) return;
       tTween = {
         from: currentT,
         to: goal,
         startTime: performance.now(),
-        duration: 580
+        duration
       };
       ensureTickLoop();
     }
 
     function tweenCameraTo(nextCam, duration = 420) {
       const merged = { ...DEFAULT_CAM, ...nextCam };
-      if (prefersReducedMotion) {
+      if (expandValueEl) {
+      expandValueEl.addEventListener('pointerdown', (e) => e.stopPropagation());
+      expandValueEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isAlreadyFull = (1 - currentT) >= 0.95;
+        setExpandRatio(isAlreadyFull ? 0 : 1, { animate: true, withTickSound: true, duration: 480 });
+      });
+    }
+
+    if (expandDialEl) {
+      let dialPtrId = null;
+      let dialStartX = 0;
+      let dialStartPos = (1 - currentT) * EXPAND_DIAL_STEPS;
+      let dialMoved = false;
+      let isDialDragging = false;
+
+      expandDialEl.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        if (e.target.closest('.bp-expand-badge-btn')) return;
+        stopAutoShowcase();
+        cancelIntroSequence(false);
+        dialPtrId = e.pointerId;
+        dialStartX = e.clientX;
+        dialStartPos = (1 - currentT) * EXPAND_DIAL_STEPS;
+        dialMoved = false;
+        isDialDragging = true;
+        expandDialEl.classList.add('is-dragging');
+        if (expandDialEl.setPointerCapture) {
+          try { expandDialEl.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+      });
+
+      expandDialEl.addEventListener('pointermove', (e) => {
+        if (!isDialDragging || e.pointerId !== dialPtrId) return;
+        const dx = e.clientX - dialStartX;
+        if (Math.abs(dx) > 4) dialMoved = true;
+        const nextPos = clamp(dialStartPos - dx / EXPAND_DIAL_STEP_PX, 0, EXPAND_DIAL_STEPS);
+        setExpandRatio(nextPos / EXPAND_DIAL_STEPS, { animate: false, withTickSound: true });
+      });
+
+      const finishDialDrag = (e) => {
+        if (!isDialDragging || (e && e.pointerId !== dialPtrId)) return;
+        isDialDragging = false;
+        expandDialEl.classList.remove('is-dragging');
+        if (dialPtrId !== null && expandDialEl.hasPointerCapture && expandDialEl.hasPointerCapture(dialPtrId)) {
+          try { expandDialEl.releasePointerCapture(dialPtrId); } catch (_) {}
+        }
+        dialPtrId = null;
+
+        if (!dialMoved && e) {
+          const tickBtn = e.target && e.target.closest ? e.target.closest('.bp-expand-tick[data-expand-step]') : null;
+          let clickedStep;
+          if (tickBtn) {
+            clickedStep = Number(tickBtn.getAttribute('data-expand-step'));
+          } else {
+            const rect = expandDialEl.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            clickedStep = Math.round((1 - currentT) * EXPAND_DIAL_STEPS + (e.clientX - centerX) / EXPAND_DIAL_STEP_PX);
+          }
+          const nextRatio = clamp(clickedStep, 0, EXPAND_DIAL_STEPS) / EXPAND_DIAL_STEPS;
+          setExpandRatio(nextRatio, { animate: true, withTickSound: true, duration: 260 });
+        }
+      };
+
+      expandDialEl.addEventListener('pointerup', finishDialDrag);
+      expandDialEl.addEventListener('pointercancel', finishDialDrag);
+      expandDialEl.addEventListener('click', (e) => e.stopPropagation());
+
+      expandDialEl.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const dir = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : -e.deltaY) > 0 ? 1 : -1;
+        const curPos = (1 - currentT) * EXPAND_DIAL_STEPS;
+        const nextRatio = clamp(curPos + dir * 0.8, 0, EXPAND_DIAL_STEPS) / EXPAND_DIAL_STEPS;
+        setExpandRatio(nextRatio, { animate: false, withTickSound: true });
+      }, { passive: false });
+
+      expandDialEl.addEventListener('keydown', (e) => {
+        const curStep = Math.round((1 - currentT) * EXPAND_DIAL_STEPS);
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          e.stopPropagation();
+          setExpandRatio(clamp(curStep + 1, 0, EXPAND_DIAL_STEPS) / EXPAND_DIAL_STEPS, { animate: true, withTickSound: true, duration: 220 });
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          e.stopPropagation();
+          setExpandRatio(clamp(curStep - 1, 0, EXPAND_DIAL_STEPS) / EXPAND_DIAL_STEPS, { animate: true, withTickSound: true, duration: 220 });
+        }
+      });
+    }
+
+    if (prefersReducedMotion) {
         camTween = null;
         targetCam = null;
         Object.assign(cam, merged);
@@ -1641,8 +1859,12 @@
       tweenCameraTo(DEFAULT_CAM, 420);
     }
 
-    function selectPart(partKey) {
+    function selectPart(partKey, options = {}) {
+      const { stopAuto = true } = options;
       cancelIntroSequence(false);
+      if (stopAuto) {
+        stopAutoShowcase();
+      }
       const spec = partKey && partDetails[partKey] ? partDetails[partKey] : null;
       if (!spec) {
         activePart = null;
@@ -1656,15 +1878,6 @@
         tweenCameraTo(DEFAULT_CAM, 380);
         requestRender();
         return;
-      }
-
-      if (autoCycleTimer !== null) {
-        clearInterval(autoCycleTimer);
-        autoCycleTimer = null;
-      }
-      if (initialFlipTimer !== null) {
-        clearTimeout(initialFlipTimer);
-        initialFlipTimer = null;
       }
 
       activePart = spec.key;
@@ -1690,26 +1903,45 @@
       }
 
       if (getGoalIsConverged() || currentT > 0.02) {
-        setMode('exploded');
+        setMode('exploded', true, { stopAuto });
       }
       tweenCameraTo(spec.camBias, 420);
       requestRender();
       requestAnimationFrame(() => requestRender());
     }
 
-    function setMode(mode, animate = true) {
+    function setMode(mode, animate = true, options = {}) {
+      const { stopAuto = true } = options;
       cancelIntroSequence(false);
-      stopBlueprintCycle();
+      if (stopAuto) {
+        stopAutoShowcase();
+      }
       const targetStage = mode === 'connected' ? 1 : 0;
       panel.setAttribute('data-mode', targetStage === 1 ? 'connected' : 'exploded');
       animateProgressTo(targetStage, animate);
     }
 
+    function setExpandRatio(nextRatio, options = {}) {
+      const { animate = false, withTickSound = true, duration = 320 } = options;
+      const clampedRatio = clamp(nextRatio, 0, 1);
+      cancelIntroSequence(false);
+      stopAutoShowcase();
+      const nextStep = Math.round(clampedRatio * EXPAND_DIAL_STEPS);
+      if (withTickSound && nextStep !== lastDialSoundStep) {
+        lastDialSoundStep = nextStep;
+        if (window.PlugSound) {
+          window.PlugSound.play('counterTick', nextStep / EXPAND_DIAL_STEPS);
+        }
+      } else {
+        lastDialSoundStep = nextStep;
+      }
+      const nextT = 1 - clampedRatio;
+      panel.setAttribute('data-mode', nextT >= 0.5 ? 'connected' : 'exploded');
+      animateProgressTo(nextT, animate, duration);
+    }
+
     function applyScrubValue(value) {
-      const nextMode = value >= 0.5 ? 'connected' : 'exploded';
-      const nextGoal = nextMode === 'connected' ? 1 : 0;
-      if ((tTween ? tTween.to : (currentT >= 0.5 ? 1 : 0)) === nextGoal && !tTween) return;
-      setMode(nextMode);
+      setExpandRatio(1 - clamp(value, 0, 1), { animate: false, withTickSound: true });
     }
 
     function updateScrubFromClientX(clientX) {
@@ -1748,6 +1980,7 @@
         if (e.target.closest('.bp-part-card')) return;
         const partTarget = e.target.closest('[data-bp-part]');
         downPart = partTarget ? partTarget.dataset.bpPart : null;
+        stopAutoShowcase();
         cancelIntroSequence(true);
         camTween = null;
         targetCam = null;
@@ -1824,6 +2057,7 @@
 
       stageCanvas.addEventListener('dblclick', (e) => {
         if (e.target.closest('.bp-part-card') || e.target.closest('.bp-pin-node')) return;
+        stopAutoShowcase();
         cancelIntroSequence(true);
         activePart ? selectPart(null) : resetCamera();
       });
@@ -1831,6 +2065,7 @@
       stageCanvas.addEventListener('wheel', (e) => {
         if (e.target.closest('.bp-part-card')) return;
         e.preventDefault();
+        stopAutoShowcase();
         cancelIntroSequence(true);
         camTween = null;
         targetCam = null;
@@ -1897,9 +2132,101 @@
       });
     }
 
+    if (expandValueEl) {
+      expandValueEl.addEventListener('pointerdown', (e) => e.stopPropagation());
+      expandValueEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isAlreadyFull = (1 - currentT) >= 0.95;
+        setExpandRatio(isAlreadyFull ? 0 : 1, { animate: true, withTickSound: true, duration: 480 });
+      });
+    }
+
+    if (expandDialEl) {
+      let dialPtrId = null;
+      let dialStartX = 0;
+      let dialStartPos = (1 - currentT) * EXPAND_DIAL_STEPS;
+      let dialMoved = false;
+      let isDialDragging = false;
+
+      expandDialEl.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        if (e.target.closest('.bp-expand-badge-btn')) return;
+        stopAutoShowcase();
+        cancelIntroSequence(false);
+        dialPtrId = e.pointerId;
+        dialStartX = e.clientX;
+        dialStartPos = (1 - currentT) * EXPAND_DIAL_STEPS;
+        dialMoved = false;
+        isDialDragging = true;
+        expandDialEl.classList.add('is-dragging');
+        if (expandDialEl.setPointerCapture) {
+          try { expandDialEl.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+      });
+
+      expandDialEl.addEventListener('pointermove', (e) => {
+        if (!isDialDragging || e.pointerId !== dialPtrId) return;
+        const dx = e.clientX - dialStartX;
+        if (Math.abs(dx) > 4) dialMoved = true;
+        const nextPos = clamp(dialStartPos - dx / EXPAND_DIAL_STEP_PX, 0, EXPAND_DIAL_STEPS);
+        setExpandRatio(nextPos / EXPAND_DIAL_STEPS, { animate: false, withTickSound: true });
+      });
+
+      const finishDialDrag = (e) => {
+        if (!isDialDragging || (e && e.pointerId !== dialPtrId)) return;
+        isDialDragging = false;
+        expandDialEl.classList.remove('is-dragging');
+        if (dialPtrId !== null && expandDialEl.hasPointerCapture && expandDialEl.hasPointerCapture(dialPtrId)) {
+          try { expandDialEl.releasePointerCapture(dialPtrId); } catch (_) {}
+        }
+        dialPtrId = null;
+
+        if (!dialMoved && e) {
+          const tickBtn = e.target && e.target.closest ? e.target.closest('.bp-expand-tick[data-expand-step]') : null;
+          let clickedStep;
+          if (tickBtn) {
+            clickedStep = Number(tickBtn.getAttribute('data-expand-step'));
+          } else {
+            const rect = expandDialEl.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            clickedStep = Math.round((1 - currentT) * EXPAND_DIAL_STEPS + (e.clientX - centerX) / EXPAND_DIAL_STEP_PX);
+          }
+          const nextRatio = clamp(clickedStep, 0, EXPAND_DIAL_STEPS) / EXPAND_DIAL_STEPS;
+          setExpandRatio(nextRatio, { animate: true, withTickSound: true, duration: 260 });
+        }
+      };
+
+      expandDialEl.addEventListener('pointerup', finishDialDrag);
+      expandDialEl.addEventListener('pointercancel', finishDialDrag);
+      expandDialEl.addEventListener('click', (e) => e.stopPropagation());
+
+      expandDialEl.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const dir = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : -e.deltaY) > 0 ? 1 : -1;
+        const curPos = (1 - currentT) * EXPAND_DIAL_STEPS;
+        const nextRatio = clamp(curPos + dir * 0.8, 0, EXPAND_DIAL_STEPS) / EXPAND_DIAL_STEPS;
+        setExpandRatio(nextRatio, { animate: false, withTickSound: true });
+      }, { passive: false });
+
+      expandDialEl.addEventListener('keydown', (e) => {
+        const curStep = Math.round((1 - currentT) * EXPAND_DIAL_STEPS);
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          e.stopPropagation();
+          setExpandRatio(clamp(curStep + 1, 0, EXPAND_DIAL_STEPS) / EXPAND_DIAL_STEPS, { animate: true, withTickSound: true, duration: 220 });
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          e.stopPropagation();
+          setExpandRatio(clamp(curStep - 1, 0, EXPAND_DIAL_STEPS) / EXPAND_DIAL_STEPS, { animate: true, withTickSound: true, duration: 220 });
+        }
+      });
+    }
+
     if (prefersReducedMotion) {
       syncSliderAndState();
-      setMode('exploded', false);
+      setMode('exploded', false, { stopAuto: false });
+      scheduleAutoShowcase();
     } else {
       startIntroSequence();
     }

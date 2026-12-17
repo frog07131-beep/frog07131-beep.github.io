@@ -147,6 +147,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // =========================================
   const heroLogo = document.querySelector('.hero-logo');
   const heroAboutCue = document.getElementById('hero-about-cue');
+  const heroAboutBtn = document.getElementById('hero-about-btn');
   const eggLogoBack = document.getElementById('easter-egg-logo-back');
 
   if (heroLogo && easterEggScreen) {
@@ -160,6 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let isTransitioning = false;
     let isEggOpen = false;
     let isLogoArmed = false;
+    let activeWipeOriginEl = heroLogo;
     let wipeTimerId = null;
     let cueHideTimerId = null;
 
@@ -481,8 +483,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    function syncWipeOrigin() {
-      const rect = heroLogo.getBoundingClientRect();
+    function syncWipeOrigin(originEl = activeWipeOriginEl) {
+      const targetEl = originEl && typeof originEl.getBoundingClientRect === 'function' ? originEl : heroLogo;
+      const rect = targetEl.getBoundingClientRect();
       const vw = window.innerWidth || 1;
       const vh = window.innerHeight || 1;
       const cx = rect.width ? rect.left + rect.width / 2 : vw * 0.81;
@@ -521,14 +524,16 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    function openEasterEgg() {
+    function openEasterEgg(originEl = heroLogo) {
       if (isTransitioning || isEggOpen) return;
       disarmLogoCue();
+      activeWipeOriginEl = originEl || heroLogo;
       isTransitioning = true;
       isEggOpen = true;
       clearWipeTimer();
       stopAttractSequence();
-      syncWipeOrigin();
+      syncWipeOrigin(activeWipeOriginEl);
+      heroAboutBtn?.setAttribute('aria-expanded', 'true');
       pulseLogoConnect(true);
 
       if (reduceMotion) {
@@ -541,7 +546,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // 階段 1：白波先從四圓標誌中心擴散刷屏
+      // 階段 1：白波先從觸發來源（四圓標誌或左下人頭按鈕）中心擴散刷屏
       resetConceptTypewriter();
       easterEggWipe?.classList.add('is-wiping');
       // 階段 2：240ms 後全螢幕黑底彩蛋畫面緊接圓形刷入，待雙欄淡入時啟動打字機
@@ -566,20 +571,25 @@ document.addEventListener('DOMContentLoaded', () => {
       clearWipeTimer();
       pauseConceptTypewriter();
       closeAllAccordions();
-      syncWipeOrigin();
+      syncWipeOrigin(activeWipeOriginEl);
+      heroAboutBtn?.setAttribute('aria-expanded', 'false');
+
+      const returnFocusEl = activeWipeOriginEl && typeof activeWipeOriginEl.focus === 'function'
+        ? activeWipeOriginEl
+        : heroLogo;
 
       if (reduceMotion) {
         easterEggScreen.classList.remove('is-revealed');
         easterEggScreen.setAttribute('aria-hidden', 'true');
         easterEggWipe?.classList.remove('is-wiping');
         resetConceptTypewriter();
-        if (typeof heroLogo.focus === 'function') heroLogo.focus();
+        returnFocusEl?.focus();
         scheduleIdleAttract();
         isTransitioning = false;
         return;
       }
 
-      // 反向刷屏：先將黑底收束回標誌露出白波，220ms 後白波再同步縮回標誌原點
+      // 反向刷屏：先將黑底收束回觸發來源露出白波，220ms 後白波再同步縮回原點
       easterEggScreen.classList.remove('is-revealed');
       easterEggScreen.setAttribute('aria-hidden', 'true');
 
@@ -588,7 +598,7 @@ document.addEventListener('DOMContentLoaded', () => {
         easterEggWipe?.classList.remove('is-wiping');
         window.setTimeout(() => {
           resetConceptTypewriter();
-          if (typeof heroLogo.focus === 'function') heroLogo.focus();
+          returnFocusEl?.focus();
           scheduleIdleAttract();
           isTransitioning = false;
         }, 540);
@@ -616,7 +626,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // 點擊「● 關於我們」提示膠囊本身等同於第二下點擊，直接進入彩蛋頁
     heroAboutCue?.addEventListener('click', () => {
       if (isTransitioning || isEggOpen) return;
-      openEasterEgg();
+      openEasterEgg(heroLogo);
+    });
+
+    // 點擊左下角 EN 旁「人頭」關於我們按鈕：直接開啟關於我們頁（並由按鈕原點刷屏展開）
+    heroAboutBtn?.addEventListener('click', () => {
+      if (isTransitioning || isEggOpen) return;
+      openEasterEgg(heroAboutBtn);
     });
 
     // 點擊頁面其他非標誌／提示區域時自動收合預備提示

@@ -233,6 +233,16 @@ html.lang-en .pill-sublabel {
   white-space: nowrap;
 }
 
+/* 英文版旅行查詢器使用說明 4 步驟：微調字級與間距確保單列完整容納 */
+html.lang-en .step-list {
+  gap: 1.5vw;
+}
+
+html.lang-en .step-list li {
+  font-size: 0.94vw;
+  letter-spacing: 0.02em;
+}
+
 html.lang-en .btn-submit {
   letter-spacing: 0.12em;
   padding-left: 0.12em;
@@ -597,6 +607,15 @@ html.lang-en .sleep-body {
   html.lang-en .input-pill.has-value .pill-text {
     font-size: clamp(16px, 2.2vw, 22px);
     letter-spacing: 0.04em;
+  }
+
+  html.lang-en .step-list {
+    gap: 8px 18px;
+  }
+
+  html.lang-en .step-list li {
+    font-size: 14px;
+    letter-spacing: 0.02em;
   }
 
   /* 隨堂考 Quiz */

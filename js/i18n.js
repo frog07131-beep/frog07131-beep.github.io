@@ -114,6 +114,8 @@
     '建置各國規格篩選與旅途檢索邏輯': 'Powers country filter & travel lookup logic',
     '返回首頁': 'Back to Home',
     '關於我們': 'About Us',
+    '音效開關': 'Sound Toggle',
+    '中英文切換': 'Language Switch',
     '臺藝無理': 'NTUA Wuli',
     '網站核心設計原則': 'Core Design Principles',
     '編輯人員名單': 'Editorial Staff',
@@ -350,7 +352,8 @@
     '使用說明': 'How to Use',
     '01 選擇出發與目的地': '01  Select origin & destination',
     '02 點擊查詢': '02  Click Check',
-    '03 檢視轉接器與用電指引': '03  Review adapter & voltage guide',
+    '03 了解是否需要轉接頭': '03  Check adapter need',
+    '04 檢視轉接器與用電指引': '04  View adapter & voltage guide',
     '還差一步': 'Almost There',
     '選好出發地和目的地，就能查到需要的轉接頭。': 'Select both origin and destination to check which adapter you need.',
     '需要轉接頭': 'Adapter Needed',
@@ -1383,7 +1386,7 @@
       if (btn.textContent !== label) btn.textContent = label;
       btn.setAttribute('aria-pressed', String(lang === 'en'));
       btn.setAttribute('aria-label', lang === 'en' ? 'Switch to Traditional Chinese' : '切換為英文 (Switch to English)');
-      btn.setAttribute('title', lang === 'en' ? '切換為繁體中文' : 'Switch to English');
+      btn.removeAttribute('title');
     });
   }
 

@@ -46,8 +46,14 @@
 /* -----------------------------------------
    1-2. 內頁左上角四圓 Logo 返回首頁膠囊提示（首頁不注入，僅內頁於進場／閒置與 Hover 時顯示）
    ----------------------------------------- */
+/* 確保內頁頂部導覽列與 Logo「返回首頁」提示維持在內容、下拉面板與浮動元件最上方（仍低於選單抽屜 z-index: 200 與全螢幕彈窗） */
+.top-nav:has(.nav-logo.has-home-hint) {
+  z-index: 190;
+}
+
 .top-nav .nav-logo.has-home-hint {
   position: relative;
+  z-index: 190;
 }
 
 .top-nav .nav-logo.has-home-hint:hover,
@@ -66,7 +72,7 @@
   position: absolute;
   top: calc(100% + 10px);
   left: 50%;
-  z-index: 10;
+  z-index: 999; /* 在 .top-nav 堆疊上下文內置頂，防止被同層標題或鄰近元件覆蓋 */
   display: inline-flex;
   align-items: center;
   justify-content: center;
